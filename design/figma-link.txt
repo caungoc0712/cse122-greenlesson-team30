@@ -1,0 +1,19 @@
+# Link thiết kế Figma / Canva – GreenLesson
+
+Link (quyền xem: Anyone with the link – Can view):
+[DÁN LINK FIGMA TẠI ĐÂY – nhớ đổi quyền chia sẻ sang "Anyone with the link can view"]
+
+## Phạm vi đã thiết kế (Mốc 1)
+
+- 01 frame sitemap toàn hệ thống (24 màn hình theo 4 vai trò + khối dùng chung)
+- 16 wireframe desktop (1440px) cho màn hình nghiệp vụ, mức low-fi:
+  - Khách: index, air quality news, recycle guide
+  - Sinh viên: dashboard, lesson view, sensor dashboard, exercise do, recycle sim
+  - Giảng viên: dashboard, lesson manage, station manage, exercise build, grading
+  - Admin: dashboard, user management, recycle management
+- 1 frame bản mobile mẫu (375px) cho 4 màn đại diện: index, sensor dashboard, grading, user management
+- Ghi chú trên frame: trạng thái Rỗng / Đang tải / Lỗi cho các màn đọc dữ liệu
+
+## Cập nhật lần cuối
+
+[dd/mm/yyyy]
