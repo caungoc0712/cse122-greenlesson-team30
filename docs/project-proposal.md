@@ -10,8 +10,8 @@
 | Nhóm thực hiện | [Team 30] – 3 sinh viên |
 | Loại sản phẩm | Web frontend nhiều vai trò (nguyên mẫu), CRUD, responsive, tương tác JavaScript |
 | Dữ liệu | Mock API: JSON Server / LocalStorage, kèm `db.json` |
-| Kho mã nguồn | [dán link GitHub] |
-| Thiết kế | [dán link Figma] |
+| Kho mã nguồn | https://github.com/caungoc0712/cse122-greenlesson-team30 |
+| Thiết kế | https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wireframe |
 
 ## 2. Ngữ cảnh
 

@@ -18,8 +18,8 @@ Chi tiết phân công: `docs/team-assignment.md`.
 
 ## Liên kết
 
-- Kho mã nguồn: [dán link GitHub tại đây]
-- Thiết kế Figma: [dán link Figma tại đây] (đã mở quyền xem)
+- Kho mã nguồn: https://github.com/caungoc0712/cse122-greenlesson-team30
+- Thiết kế Figma: https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wireframe (đã mở quyền xem)
 - Bản demo: cập nhật ở Mốc 4
 - Video OBS giảng giải: cập nhật ở Mốc 4
 

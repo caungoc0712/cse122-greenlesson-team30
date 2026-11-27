@@ -1,7 +1,7 @@
 # Link thiết kế Figma / Canva – GreenLesson
 
 Link (quyền xem: Anyone with the link – Can view):
-[DÁN LINK FIGMA TẠI ĐÂY – nhớ đổi quyền chia sẻ sang "Anyone with the link can view"]
+https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wireframe
 
 ## Phạm vi đã thiết kế (Mốc 1)
 
@@ -21,4 +21,4 @@ Link (quyền xem: Anyone with the link – Can view):
 
 ## Cập nhật lần cuối
 
-[dd/mm/yyyy]
+27/11/2026
