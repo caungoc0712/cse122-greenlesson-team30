@@ -2,7 +2,7 @@
 
 - **Môn học:** CSE122 – Phát triển ứng dụng web cơ bản
 - **Mã đề tài:** BTL-30
-- **Nhóm:** [Team ] 30– 3 sinh viên
+- **Nhóm:** 30 – 3 sinh viên
 - **Loại sản phẩm:** Web frontend nhiều vai trò (nguyên mẫu), dữ liệu qua mock API (JSON Server / LocalStorage)
 - **Trạng thái hiện tại:** Mốc 1 – Chốt đề tài, phân tích nghiệp vụ, thiết kế Figma, chuẩn bị kho mã nguồn
 
@@ -10,9 +10,9 @@
 
 | Thành viên | Vai trò chính | Màn hình phụ trách |
 |---|---|---|
-| [SV1 – Nguyễn Tuấn Việt] | Khách + Sinh viên | 8 màn (3 khách, 5 sinh viên), biểu đồ Canvas |
-| [SV2 – Nguyễn Văn Anh Tuấn] | Giảng viên | 5 màn giảng viên, tầng dữ liệu (db.json, api.js), review PR |
-| [SV3 – Phạm Hải Đăng] | Quản trị viên + Tích hợp | 3 màn admin, 8 màn dùng chung, layout chung, deploy |
+| SV1 – Nguyễn Tuấn Việt | Khách + Sinh viên | 8 màn (3 khách, 5 sinh viên), biểu đồ Canvas |
+| SV2 – Nguyễn Văn Anh Tuấn | Giảng viên | 5 màn giảng viên, tầng dữ liệu (db.json, api.js), review PR |
+| SV3 – Phạm Hải Đăng | Quản trị viên + Tích hợp | 3 màn admin, 8 màn dùng chung, layout chung, deploy |
 
 Chi tiết phân công: `docs/team-assignment.md`.
 
