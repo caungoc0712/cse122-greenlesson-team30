@@ -38,6 +38,7 @@ Chi tiết phân công: `docs/team-assignment.md`.
 ```text
 project-root/
 ├── README.md
+├── index.html           # Trang chủ / Course Overview (màn Khách)
 ├── docs/                # tài liệu dự án
 ├── design/              # link thiết kế Figma
 ├── pages/               # toàn bộ tệp HTML (16 màn nghiệp vụ + 8 màn dùng chung)
@@ -53,9 +54,9 @@ project-root/
 ## Cách chạy (cập nhật dần theo mốc)
 
 1. Mở thư mục dự án bằng VS Code.
-2. Cài extension **Live Server**, chuột phải `pages/index.html` → *Open with Live Server*.
+2. Cài extension **Live Server**, chuột phải `index.html` ở thư mục gốc → *Open with Live Server*.
    Không mở HTML bằng cách nhấp đúp vì trình duyệt sẽ chặn gọi API (lỗi `file://`).
-3. Từ Mốc 3, chạy mock API (nếu dùng chế độ server): `npx json-server db.json --port 3000`.
+3. Từ Mốc 3, chạy mock API (nếu dùng chế độ server): `npx json-server assets/data/db.json --port 3000`.
 
 ## Quy ước làm việc
 
