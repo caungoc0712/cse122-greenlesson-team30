@@ -14,6 +14,11 @@ Link (quyền xem: Anyone with the link – Can view):
 - 1 frame bản mobile mẫu (375px) cho 4 màn đại diện: index, sensor dashboard, grading, user management
 - Ghi chú trên frame: trạng thái Rỗng / Đang tải / Lỗi cho các màn đọc dữ liệu
 
+## Nguồn wireframe
+
+- Bộ khung SVG (kéo thả vào Figma): design/wireframes/ (00-sitemap + 01–16 desktop + 4 mobile)
+- Sinh lại bằng: node design/generate-wireframes.mjs
+
 ## Cập nhật lần cuối
 
 [dd/mm/yyyy]
