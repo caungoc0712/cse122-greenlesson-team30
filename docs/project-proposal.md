@@ -7,7 +7,7 @@
 | Tên sản phẩm | GreenLesson – Hệ thống hỗ trợ giảng dạy và học tập môn Khoa học môi trường |
 | Mã đề tài | BTL-30 |
 | Học phần | CSE122 – Phát triển ứng dụng web cơ bản |
-| Nhóm thực hiện | [Team XX] – 3 sinh viên |
+| Nhóm thực hiện | [Team 30] – 3 sinh viên |
 | Loại sản phẩm | Web frontend nhiều vai trò (nguyên mẫu), CRUD, responsive, tương tác JavaScript |
 | Dữ liệu | Mock API: JSON Server / LocalStorage, kèm `db.json` |
 | Kho mã nguồn | [dán link GitHub] |

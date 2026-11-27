@@ -4,9 +4,9 @@
 
 | Mã | Họ tên | Vai trò chính | Màn hình phụ trách | Trách nhiệm chéo |
 |---|---|---|---|---|
-| SV1 | [Họ tên] | Khách + Sinh viên | 3 màn khách, 5 màn sinh viên | Chuyên gia Canvas/biểu đồ (`js/modules/chart.js`), responsive dashboard |
-| SV2 | [Họ tên] | Giảng viên | 5 màn giảng viên | Tầng dữ liệu (`db.json`, `js/api.js`, module phân hạng AQI), review PR của SV1 và SV3 |
-| SV3 | [Họ tên] | Quản trị viên + Tích hợp | 3 màn admin, 8 màn dùng chung | Design system (`css/style.css`), layout/nav chung (`js/layout.js`), guard phân quyền, audit responsive, phát hành `main`, deploy |
+| SV1 | [Nguyễn Tuấn Việt] | Khách + Sinh viên | 3 màn khách, 5 màn sinh viên | Chuyên gia Canvas/biểu đồ (`js/modules/chart.js`), responsive dashboard |
+| SV2 | [Nguyễn Văn Anh Tuấn] | Giảng viên | 5 màn giảng viên | Tầng dữ liệu (`db.json`, `js/api.js`, module phân hạng AQI), review PR của SV1 và SV3 |
+| SV3 | [Phạm Hải Đăng] | Quản trị viên + Tích hợp | 3 màn admin, 8 màn dùng chung | Design system (`css/style.css`), layout/nav chung (`js/layout.js`), guard phân quyền, audit responsive, phát hành `main`, deploy |
 
 **Nguyên tắc trách nhiệm chéo (đề bắt buộc):**
 - Hệ thống thiết kế / điều hướng / khả năng tiếp cận — SV3 chủ trì, cả nhóm tuân theo.
