@@ -1,0 +1,175 @@
+@media (max-width: 1080px) {
+  .hero-grid {
+    gap: 36px;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    padding: 52px 0 44px;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .container {
+    width: min(100% - 32px, var(--container));
+  }
+
+  .header-inner {
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-height: 64px;
+  }
+
+  .btn-sm {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+  }
+
+  .nav-toggle {
+    display: flex;
+  }
+
+  .main-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 10px 16px 18px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .main-nav.is-open {
+    display: block;
+  }
+
+  .main-nav ul {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .main-nav a {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 10px;
+  }
+
+  .header-actions {
+    order: 3;
+  }
+
+  .section {
+    padding: 46px 0;
+  }
+
+  .section-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card-grid,
+  .news-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-meta {
+    gap: 8px 18px;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-text {
+    font-size: 1rem;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .aqi-value {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .model-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .scene-panel,
+  .model-controls {
+    padding: 12px;
+  }
+
+  .hotspot-dot {
+    width: 24px;
+    height: 24px;
+  }
+
+  .readout-main strong {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .tab {
+    font-size: 0.78rem;
+    padding: 8px 4px;
+  }
+
+  .chip {
+    padding: 7px 12px;
+    font-size: 0.8rem;
+  }
+
+  .spot-forest {
+    left: 24%;
+    top: 58%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car,
+  .smoke,
+  .smoke circle,
+  .blink {
+    animation: none;
+  }
+
+  .scene-tilt {
+    transform: none;
+    transition: none;
+  }
+}

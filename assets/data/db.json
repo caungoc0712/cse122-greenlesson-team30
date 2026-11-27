@@ -1,0 +1,44 @@
+{
+  "users": [
+    { "id": "u1", "name": "Phạm Hải Đăng", "email": "2551261000@e.tlu.edu.vn", "role": "admin", "status": "Hoạt động" },
+    { "id": "u2", "name": "Nguyễn Văn Anh Tuấn", "email": "sv2@e.tlu.edu.vn", "role": "teacher", "status": "Hoạt động" },
+    { "id": "u3", "name": "Nguyễn Tuấn Việt", "email": "sv1@e.tlu.edu.vn", "role": "student", "status": "Hoạt động" }
+  ],
+  "lessons": [
+    { "id": "l1", "title": "Chỉ số AQI và phân hạng", "topic": "Ô nhiễm", "summary": "Ngưỡng AQI theo quy chuẩn và ý nghĩa từng dải màu.", "status": "Đã xuất bản" },
+    { "id": "l2", "title": "PM2.5: nguồn và tác động", "topic": "Ô nhiễm", "summary": "Bụi mịn ảnh hưởng hô hấp và tim mạch như thế nào.", "status": "Đã xuất bản" },
+    { "id": "l3", "title": "Chu trình tái chế nhựa", "topic": "Tái chế", "summary": "Từ thu gom đến hạt nhựa tái sinh.", "status": "Nháp" }
+  ],
+  "sensors": [
+    { "id": "s1", "name": "Trạm Cầu Giấy", "location": "Cầu Giấy, Hà Nội", "status": "Hoạt động" },
+    { "id": "s2", "name": "Trạm Hà Đông", "location": "Hà Đông, Hà Nội", "status": "Hoạt động" },
+    { "id": "s3", "name": "Trạm Long Biên", "location": "Long Biên, Hà Nội", "status": "Hoạt động" }
+  ],
+  "readings": [
+    { "id": "r1", "sensorId": "s1", "aqi": 128, "pm25": 35, "cod": 28, "recordedAt": "2026-11-27T08:00:00+07:00" },
+    { "id": "r2", "sensorId": "s1", "aqi": 140, "pm25": 41, "cod": 30, "recordedAt": "2026-11-27T09:00:00+07:00" },
+    { "id": "r3", "sensorId": "s1", "aqi": 121, "pm25": 33, "cod": 27, "recordedAt": "2026-11-27T10:00:00+07:00" },
+    { "id": "r4", "sensorId": "s2", "aqi": 96, "pm25": 22, "cod": 25, "recordedAt": "2026-11-27T08:00:00+07:00" },
+    { "id": "r5", "sensorId": "s2", "aqi": 102, "pm25": 24, "cod": 26, "recordedAt": "2026-11-27T09:00:00+07:00" },
+    { "id": "r6", "sensorId": "s2", "aqi": 88, "pm25": 20, "cod": 22, "recordedAt": "2026-11-27T10:00:00+07:00" },
+    { "id": "r7", "sensorId": "s3", "aqi": 72, "pm25": 18, "cod": 21, "recordedAt": "2026-11-27T08:00:00+07:00" },
+    { "id": "r8", "sensorId": "s3", "aqi": 68, "pm25": 17, "cod": 19, "recordedAt": "2026-11-27T09:00:00+07:00" },
+    { "id": "r9", "sensorId": "s3", "aqi": 75, "pm25": 19, "cod": 20, "recordedAt": "2026-11-27T10:00:00+07:00" }
+  ],
+  "recycleTips": [
+    { "id": "t1", "wasteType": "Nhựa", "process": "Làm sạch → Phân loại → Tái chế hạt", "feasibility": "Cao", "summary": "Súc rửa chai lọ trước khi bỏ vào thùng tái chế.", "status": "Đã duyệt" },
+    { "id": "t2", "wasteType": "Giấy", "process": "Thu gom → Loại tạp chất → Nghiền bột", "feasibility": "Cao", "summary": "Giữ giấy khô, gấp phẳng để tiết kiệm diện tích.", "status": "Đã duyệt" },
+    { "id": "t3", "wasteType": "Pin & ắc quy", "process": "Thu gom riêng → Xử lý chuyên dụng", "feasibility": "Thấp", "summary": "Tuyệt đối không bỏ pin vào thùng rác sinh hoạt.", "status": "Đã duyệt" },
+    { "id": "t4", "wasteType": "Thủy tinh", "process": "Rửa → Nghiền → Nấu chảy", "feasibility": "Cao", "summary": "Bọc kỹ mảnh vỡ trước khi đem thu gom.", "status": "Đã duyệt" },
+    { "id": "t5", "wasteType": "Hữu cơ", "process": "Ủ compost → Phân bón", "feasibility": "Cao", "summary": "Tách riêng rau củ thừa để ủ phân tại nhà.", "status": "Đã duyệt" },
+    { "id": "t6", "wasteType": "Kim loại", "process": "Phân loại → Nấu chảy → Đúc", "feasibility": "Trung bình", "summary": "Đang chờ quản trị viên duyệt nội dung.", "status": "Đang chờ" }
+  ],
+  "exercises": [
+    { "id": "e1", "title": "Phân tích AQI 3 ngày", "summary": "Đọc chuỗi số liệu và đề xuất giải pháp.", "status": "Đang mở" },
+    { "id": "e2", "title": "Đề xuất giải pháp tái chế", "summary": "Chọn loại chất thải và xây quy trình xử lý.", "status": "Đang mở" }
+  ],
+  "submissions": [
+    { "id": "sub1", "exerciseId": "e1", "userId": "u3", "status": "Chờ chấm", "score": null },
+    { "id": "sub2", "exerciseId": "e2", "userId": "u3", "status": "Đã chấm", "score": 8 }
+  ]
+}
