@@ -46,7 +46,7 @@ Thẻ công việc (Todo) → nhánh feature/... → code → commit chuẩn →
 
 - Tệp HTML: đúng danh sách trong `docs/screen-list.md`, đặt trong `pages/`.
 - CSS: `css/style.css` (design system), `css/responsive.css`. Không CSS inline.
-- JS: `js/main.js`, `js/api.js`, `js/layout.js`, `js/modules/<ten-module>.js`.
+- JS: `js/main.js`, `js/api.js`, `js/layout.js`, `js/model.js`, `js/login.js`, `js/register.js`, `js/assistant.js`, `js/modules/<ten-module>.js`.
 - Video OBS: `SV1-01-index.mp4`, `SV1-02-visitor-air-quality-news.mp4`, `SV2-01-teacher-dashboard.mp4`...
 
 ## 5. Nhịp làm việc

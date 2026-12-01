@@ -4,7 +4,7 @@
 - **Mã đề tài:** BTL-30
 - **Nhóm:** 30 – 3 sinh viên
 - **Loại sản phẩm:** Web frontend nhiều vai trò (nguyên mẫu), dữ liệu qua mock API (JSON Server / LocalStorage)
-- **Trạng thái hiện tại:** Mốc 1 – Chốt đề tài, phân tích nghiệp vụ, thiết kế Figma, chuẩn bị kho mã nguồn
+- **Trạng thái hiện tại:** Mốc 1 – Chốt đề tài, phân tích nghiệp vụ, thiết kế Figma, chuẩn bị kho mã nguồn. Đã chạy được: trang chủ (kèm chatbot Trợ lý Xanh), đăng nhập, đăng ký.
 
 ## Thành viên
 
@@ -20,7 +20,7 @@ Chi tiết phân công: `docs/team-assignment.md`.
 
 - Kho mã nguồn: https://github.com/caungoc0712/cse122-greenlesson-team30
 - Thiết kế Figma: https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wireframe (đã mở quyền xem)
-- Bản demo: cập nhật ở Mốc 4
+- Bản demo: https://caungoc0712.github.io/cse122-greenlesson-team30/ (GitHub Pages, build từ `main`; chatbot dùng bộ trả lời dự phòng vì không có máy chủ Gemini)
 - Video OBS giảng giải: cập nhật ở Mốc 4
 
 ## Tài liệu
@@ -31,6 +31,7 @@ Chi tiết phân công: `docs/team-assignment.md`.
 | `docs/team-assignment.md` | Phân công thành viên, trách nhiệm chéo, quy ước Git |
 | `docs/screen-list.md` | Bảng kiểm kê 24 màn hình, CRUD, trạng thái, người phụ trách |
 | `design/figma-link.txt` | Link thiết kế Figma và phạm vi đã thiết kế |
+| `design/wireframes/` | Bộ SVG sitemap + 16 wireframe desktop + 5 mobile (sinh lại bằng `node design/generate-wireframes.mjs`) |
 | `docs/ai-usage-report.md` | Khai báo sử dụng AI (hoàn thiện ở Mốc 4) |
 
 ## Cấu trúc kho mã nguồn
@@ -40,15 +41,17 @@ project-root/
 ├── README.md
 ├── index.html           # Trang chủ / Course Overview (màn Khách)
 ├── docs/                # tài liệu dự án
-├── design/              # link thiết kế Figma
-├── pages/               # toàn bộ tệp HTML (16 màn nghiệp vụ + 8 màn dùng chung)
+├── design/              # link thiết kế Figma + bộ wireframe SVG
+├── pages/               # HTML các màn con (hiện có login, register; còn lại ở Mốc 2)
 ├── assets/
 │   ├── data/            # db.json, dữ liệu mẫu
 │   └── images/          # hình ảnh, icon
-├── css/                 # style.css (design system), responsive.css
-├── js/                  # main.js, api.js, layout.js
-│   └── modules/         # chart.js, aqi.js, sim.js, stepper.js...
-└── db.json              # thêm ở Mốc 3
+├── css/                 # style.css (design system), responsive.css, chatbot.css
+├── js/                  # main.js, api.js, layout.js, model.js, chatbot.js, login.js, register.js
+│   └── modules/         # (Mốc 2–3) chart.js, aqi.js, sim.js, stepper.js
+├── server.py            # máy chủ local cho chatbot Gemini
+├── tests/               # kiểm thử server.py
+└── .env.example         # mẫu cấu hình GEMINI_API_KEY
 ```
 
 ## Cách chạy
@@ -75,6 +78,7 @@ Kiểm thử backend bằng `python3 -m unittest discover -s tests -v`.
 ## Quy ước làm việc
 
 - Nhánh: `main` (phát hành) → `dev` (tích hợp) → `feature/<mã-thẻ>-<tên-ngắn>`.
+  Nhánh mặc định trên GitHub là `dev`; `main` được cập nhật bằng fast-forward từ `dev` khi chốt mốc.
 - Commit theo Conventional Commits: `feat:`, `fix:`, `style:`, `docs:`, `refactor:`.
   Không dùng `update`, `done`, `final`, `fix code`.
 - Không viết CSS inline; toàn bộ style nằm trong `css/`.
