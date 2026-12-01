@@ -1,4 +1,6 @@
 const GreenLessonLayout = (() => {
+  const SESSION_KEY = 'greenlesson-session';
+
   const NAV_ITEMS = [
     ['Lộ trình', '#lo-trinh'],
     ['Mô hình', '#mo-hinh'],
@@ -8,10 +10,23 @@ const GreenLessonLayout = (() => {
 
   const LEAF_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9"/><path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
+  function readSession() {
+    try {
+      return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    } catch (error) {
+      return null;
+    }
+  }
+
   function renderHeader() {
     const header = document.getElementById('site-header');
     if (!header) return;
     const links = NAV_ITEMS.map((item) => '<li><a href="' + item[1] + '">' + item[0] + '</a></li>').join('');
+    const session = readSession();
+    const actions = session
+      ? '<span class="header-user">Chào, ' + session.name + '</span>' +
+        '<button class="btn btn-ghost btn-sm" id="logout-btn" type="button">Đăng xuất</button>'
+      : '<a class="btn btn-primary btn-sm" href="pages/login.html">Đăng nhập</a>';
     header.innerHTML =
       '<div class="container header-inner">' +
         '<a class="brand" href="index.html" aria-label="GreenLesson – về trang chủ">' +
@@ -27,12 +42,19 @@ const GreenLessonLayout = (() => {
           '<ul>' + links + '</ul>' +
         '</nav>' +
         '<div class="header-actions">' +
-          '<a class="btn btn-primary btn-sm" href="pages/login.html">Đăng nhập</a>' +
+          actions +
         '</div>' +
       '</div>';
 
     const toggle = header.querySelector('.nav-toggle');
     const nav = header.querySelector('.main-nav');
+    const logout = header.querySelector('#logout-btn');
+    if (logout) {
+      logout.addEventListener('click', () => {
+        localStorage.removeItem(SESSION_KEY);
+        renderHeader();
+      });
+    }
     toggle.addEventListener('click', () => {
       const open = nav.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', String(open));
