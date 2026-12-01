@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Đăng nhập GreenLesson – Hệ thống hỗ trợ giảng dạy và học tập môn Khoa học môi trường." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Đăng nhập – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body class="auth-page">
+  <header class="auth-top">
+    <div class="container auth-top-inner">
+      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
+            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">GreenLesson</span>
+      </a>
+      <a class="btn btn-ghost btn-sm" href="../index.html">← Về trang chủ</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="login-title">
+      <p class="eyebrow">CSE122 · Nhóm 30</p>
+      <h1 class="auth-title" id="login-title">Đăng nhập</h1>
+      <p class="auth-sub">Dùng email nhà trường cấp để vào hệ thống GreenLesson.</p>
+
+      <form id="login-form" novalidate>
+        <div class="field" id="field-email">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            placeholder="msv@e.tlu.edu.vn"
+            aria-describedby="email-error"
+            required
+          />
+          <p class="field-error" id="email-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field" id="field-password">
+          <label for="password">Mật khẩu</label>
+          <div class="password-wrap">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Tối thiểu 6 ký tự"
+              aria-describedby="password-error"
+              required
+            />
+            <button class="toggle-pass" id="toggle-password" type="button" aria-pressed="false" aria-controls="password">Hiện</button>
+          </div>
+          <p class="field-error" id="password-error" aria-live="polite"></p>
+        </div>
+
+        <p class="form-message" id="form-message" role="alert" hidden></p>
+
+        <button class="btn btn-primary auth-submit" id="login-submit" type="submit">Đăng nhập</button>
+      </form>
+
+      <p class="auth-switch">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
+
+      <p class="auth-note">
+        <strong>Tài khoản mẫu:</strong> 2551261000@e.tlu.edu.vn · mật khẩu từ 6 ký tự. Dữ liệu đăng nhập là giả lập phục vụ đồ án.
+      </p>
+    </section>
+  </main>
+
+  <footer class="auth-foot">© 2026 GreenLesson · Nhóm 30 · CSE122</footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/login.js"></script>
+</body>
+</html>

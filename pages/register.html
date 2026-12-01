@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Đăng ký tài khoản sinh viên GreenLesson – Hệ thống hỗ trợ giảng dạy và học tập môn Khoa học môi trường." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Đăng ký – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body class="auth-page">
+  <header class="auth-top">
+    <div class="container auth-top-inner">
+      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
+            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">GreenLesson</span>
+      </a>
+      <a class="btn btn-ghost btn-sm" href="../index.html">← Về trang chủ</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="register-title">
+      <p class="eyebrow">CSE122 · Nhóm 30</p>
+      <h1 class="auth-title" id="register-title">Đăng ký</h1>
+      <p class="auth-sub">Tạo tài khoản sinh viên để học bài, theo dõi dữ liệu cảm biến và làm bài tập.</p>
+
+      <form id="register-form" novalidate>
+        <div class="field" id="field-name">
+          <label for="name">Họ và tên</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            placeholder="Ví dụ: Nguyễn Văn An"
+            aria-describedby="name-error"
+            required
+          />
+          <p class="field-error" id="name-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field" id="field-email">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            placeholder="ten@e.tlu.edu.vn"
+            aria-describedby="email-error"
+            required
+          />
+          <p class="field-error" id="email-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field" id="field-password">
+          <label for="password">Mật khẩu</label>
+          <div class="password-wrap">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Ít nhất 6 ký tự, gồm chữ và số"
+              aria-describedby="password-error password-strength"
+              required
+            />
+            <button class="toggle-pass" id="toggle-password" type="button" aria-pressed="false" aria-controls="password">Hiện</button>
+          </div>
+          <div class="strength" id="password-strength" aria-live="polite">
+            <span class="strength-bar"><span class="strength-fill" id="strength-fill"></span></span>
+            <span class="strength-text" id="strength-text">Độ mạnh: chưa nhập</span>
+          </div>
+          <p class="field-error" id="password-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field" id="field-confirm">
+          <label for="confirm">Nhập lại mật khẩu</label>
+          <input
+            id="confirm"
+            name="confirm"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Nhập lại mật khẩu"
+            aria-describedby="confirm-error"
+            required
+          />
+          <p class="field-error" id="confirm-error" aria-live="polite"></p>
+        </div>
+
+        <p class="form-message" id="form-message" role="alert" hidden></p>
+
+        <button class="btn btn-primary auth-submit" id="register-submit" type="submit">Tạo tài khoản</button>
+      </form>
+
+      <p class="auth-switch">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
+
+      <p class="auth-note">
+        <strong>Lưu ý:</strong> tài khoản mới có vai trò Sinh viên và được lưu cục bộ trong trình duyệt (dữ liệu giả lập phục vụ đồ án).
+      </p>
+    </section>
+  </main>
+
+  <footer class="auth-foot">© 2026 GreenLesson · Nhóm 30 · CSE122</footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/register.js"></script>
+</body>
+</html>

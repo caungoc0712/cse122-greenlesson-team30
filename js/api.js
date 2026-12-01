@@ -1,6 +1,7 @@
 const GreenLessonAPI = (() => {
   const REMOTE_BASE = 'http://localhost:3000';
   const CACHE_KEY = 'greenlesson-db-v1';
+  const LOCAL_USERS_KEY = 'greenlesson-registered-users';
   const AQI_LEVELS = [
     [50, 'Tốt', 'tot'],
     [100, 'Trung bình', 'tb'],
@@ -96,7 +97,63 @@ const GreenLessonAPI = (() => {
     return tips.filter((tip) => tip.status === 'Đã duyệt');
   }
 
-  return { getNews, getTips, classifyAqi };
+  function readLocalUsers() {
+    try {
+      return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
+    } catch (error) {
+      return [];
+    }
+  }
+
+  async function allUsers() {
+    const users = await collection('users');
+    const extra = readLocalUsers();
+    if (!extra.length) return users;
+    const emails = new Set(users.map((item) => String(item.email).toLowerCase()));
+    return users.concat(extra.filter((item) => !emails.has(String(item.email).toLowerCase())));
+  }
+
+  async function login(email, password) {
+    const users = await allUsers();
+    const target = String(email || '').trim().toLowerCase();
+    const user = users.find((item) => String(item.email).toLowerCase() === target);
+    if (!user) throw new Error('Không tìm thấy tài khoản với email này.');
+    if (user.status !== 'Hoạt động') throw new Error('Tài khoản đang bị vô hiệu hóa. Liên hệ quản trị viên.');
+    if (String(password || '').length < 6) throw new Error('Mật khẩu cần ít nhất 6 ký tự.');
+    return { id: user.id, name: user.name, email: user.email, role: user.role };
+  }
+
+  async function register(payload) {
+    const name = String(payload.name || '').trim();
+    const email = String(payload.email || '').trim().toLowerCase();
+    const users = await allUsers();
+    if (users.some((item) => String(item.email).toLowerCase() === email)) {
+      throw new Error('Email này đã có tài khoản. Hãy đăng nhập hoặc dùng email khác.');
+    }
+    const user = {
+      id: 'u' + Date.now(),
+      role: 'student',
+      name: name,
+      email: email,
+      status: 'Hoạt động',
+      createdAt: new Date().toISOString(),
+    };
+    if (mode === 'remote') {
+      const res = await fetch(REMOTE_BASE + '/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(user),
+      });
+      if (!res.ok) throw new Error('Máy chủ không lưu được tài khoản mới.');
+      return res.json();
+    }
+    const extra = readLocalUsers();
+    extra.push(user);
+    localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(extra));
+    return user;
+  }
+
+  return { getNews, getTips, classifyAqi, login, register };
 })();
 
 window.GreenLessonAPI = GreenLessonAPI;
