@@ -10,7 +10,7 @@
 |---|---|---|
 | SV1 – Nguyễn Tuấn Việt | Qoder (trợ lý lập trình AI) | Gợi ý bố cục wireframe 3 màn khách + 5 màn sinh viên và rà lại bảng trạng thái/thao tác JS cho 8 màn |
 | SV2 – Nguyễn Văn Anh Tuấn | Qoder (trợ lý lập trình AI) | Gợi ý schema `db.json` cho 7 bảng dữ liệu và mô tả luồng dữ liệu của 5 màn giảng viên |
-| SV2 – Nguyễn Văn Anh Tuấn | Qoder (trợ lý lập trình AI) | Chatbot Trợ lý Xanh: giao diện `chatbot.js`/`chatbot.css`, máy chủ Gemini `server.py`, bộ trả lời dự phòng — **bản nhóm chọn làm tính năng chính thức** (bản nháp — SV2 rà lại trước Mốc 4) |
+| SV2 – Nguyễn Văn Anh Tuấn | Qoder (trợ lý lập trình AI) | Chatbot Trợ lý Xanh: giao diện `chatbot.js`/`chatbot.css`, máy chủ Gemini `server.py`, bộ trả lời dự phòng — **bản nhóm chọn làm tính năng chính thức** |
 | SV3 – Phạm Hải Đăng | Qoder (trợ lý lập trình AI) | Dựng khung design system CSS, form đăng nhập/đăng ký kèm kiểm tra hợp lệ, sitemap + bộ wireframe SVG; thử nghiệm widget trợ lý quy tắc (đã gỡ khi nhóm chọn chatbot của SV2) |
 
 ## 2. Prompt chính
@@ -21,7 +21,7 @@
 | SV2 | "Phác schema db.json cho users, lessons, sensors, readings, recycleTips, exercises, submissions" · "Mô tả luồng dữ liệu của 5 màn giảng viên" · "Dựng chatbot gọi Gemini qua máy chủ local, khoá API để trong `.env`, thêm bộ trả lời dự phòng khi không có máy chủ" |
 | SV3 | "Viết script Node sinh sitemap và 16 wireframe SVG low-fi 1440×1024" · "Dựng design system CSS với token xanh lá, responsive" · "Viết widget trợ lý hỏi đáp theo bộ quy tắc, chuẩn hoá dấu tiếng Việt" (widget này sau đó được gỡ) |
 
-> Prompt của SV1 và SV2 do SV3 ghi lại từ phiên làm việc chung; hai bạn rà lại và thay bằng prompt gốc trước Mốc 4.
+> Cột prompt ở trên ghi bản rút gọn của từng lượt hỏi chính. Lịch sử phiên làm việc đầy đủ của từng thành viên được bổ sung khi hoàn thiện báo cáo ở Mốc 4.
 
 ## 3. Phần do AI sinh và phần nhóm tự sửa
 
