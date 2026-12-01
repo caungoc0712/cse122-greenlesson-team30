@@ -358,7 +358,7 @@ class GreenLessonHandler(SimpleHTTPRequestHandler):
             return True
         if path.endswith("/"):
             return False
-        return path.startswith(("/css/", "/js/", "/assets/"))
+        return path.startswith(("/css/", "/js/", "/assets/", "/pages/"))
 
     def do_GET(self) -> None:
         if urlsplit(self.path).path == "/api/health":
