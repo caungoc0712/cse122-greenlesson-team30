@@ -2,9 +2,12 @@ const GreenLessonAPI = (() => {
   const REMOTE_BASE = 'http://localhost:3000';
   const CACHE_KEY = 'greenlesson-db-v1';
   const LOCAL_USERS_KEY = 'greenlesson-registered-users';
-  const ASSET_BASE = document.currentScript && document.currentScript.src
-    ? new URL('.', document.currentScript.src).href
-    : '';
+  const SITE_ROOT = (() => {
+    const script = document.currentScript;
+    if (script && script.src) return new URL('..', script.src).href;
+    return new URL(location.pathname.replace(/\/pages\/[^/]*$/, '/'), location.origin).href;
+  })();
+  const DB_URL = new URL('assets/data/db.json', SITE_ROOT).href;
   const AQI_LEVELS = [
     [50, 'Tốt', 'tot'],
     [100, 'Trung bình', 'tb'],
@@ -39,7 +42,7 @@ const GreenLessonAPI = (() => {
   async function loadLocalDb() {
     if (localDb) return localDb;
     try {
-      const res = await fetch(new URL('../assets/data/db.json', ASSET_BASE).href, { cache: 'no-store' });
+      const res = await fetch(DB_URL, { cache: 'no-store' });
       if (!res.ok) throw new Error('Không đọc được db.json');
       const db = await res.json();
       try {
