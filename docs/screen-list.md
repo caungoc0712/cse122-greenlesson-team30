@@ -92,8 +92,8 @@ Tổng cộng: **24 màn hình** = 16 màn nghiệp vụ (Khách 3, Sinh viên 5
 
 ## 9. Tiến độ tại 01/12/2026 (Mốc 1)
 
-Đã có mã chạy được: `index.html` (kèm widget trợ lý hỏi đáp), `pages/login.html`, `pages/register.html`.
+Đã có mã chạy được: `index.html` (kèm chatbot Trợ lý Xanh), `pages/login.html`, `pages/register.html`.
 
 Còn lại 21 màn (Khách 2, Sinh viên 5, Giảng viên 5, Admin 3, dùng chung 6) — thuộc Mốc 2 (hạn 20/12/2026). Riêng đăng nhập hiện chuyển về trang chủ; điều hướng theo vai trò hoàn thiện khi có dashboard các vai trò.
 
-Trợ lý hỏi đáp là khối bổ sung ngoài 24 màn, đã khai báo trong `docs/ai-usage-report.md` và `design/figma-link.txt`.
+Chatbot Trợ lý Xanh là khối bổ sung ngoài 24 màn, đã khai báo trong `docs/ai-usage-report.md` và `design/figma-link.txt`.

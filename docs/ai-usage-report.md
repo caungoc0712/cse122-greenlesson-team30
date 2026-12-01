@@ -8,7 +8,8 @@
 |---|---|---|
 | SV1 – Nguyễn Tuấn Việt | Qoder (trợ lý lập trình AI) | Gợi ý bố cục wireframe 3 màn khách + 5 màn sinh viên và rà lại bảng trạng thái/thao tác JS cho 8 màn |
 | SV2 – Nguyễn Văn Anh Tuấn | Qoder (trợ lý lập trình AI) | Gợi ý schema `db.json` cho 7 bảng dữ liệu và mô tả luồng dữ liệu của 5 màn giảng viên |
-| SV3 – Phạm Hải Đăng | Qoder (trợ lý lập trình AI) | Dựng khung design system CSS, form đăng nhập/đăng ký kèm kiểm tra hợp lệ, widget trợ lý hỏi đáp theo bộ quy tắc |
+| SV2 – Nguyễn Văn Anh Tuấn | Qoder (trợ lý lập trình AI) | Chatbot Trợ lý Xanh: giao diện `chatbot.js`/`chatbot.css`, máy chủ Gemini `server.py`, bộ trả lời dự phòng (bản nháp — SV2 rà lại trước Mốc 4) |
+| SV3 – Phạm Hải Đăng | Qoder (trợ lý lập trình AI) | Dựng khung design system CSS, form đăng nhập/đăng ký kèm kiểm tra hợp lệ, sitemap + bộ wireframe SVG |
 
 ## 2. Prompt chính
 
@@ -27,7 +28,7 @@
 | Wireframe 8 màn khách/sinh viên (SV1) | Khung bố cục và danh sách trạng thái gợi ý | SV1 chọn lại theo yêu cầu đề, thống nhất tên tệp với `screen-list.md`, bỏ khối không cần | Đối chiếu từng frame với bảng kiểm kê màn hình |
 | Schema `db.json` và tầng dữ liệu (SV2) | Phác 7 bảng và hàm phân hạng AQI | SV2 đổi tên trường cho khớp màn giảng viên, thêm trạng thái duyệt | Chạy json-server, gọi thử `getNews`/`getTips`, so số liệu với màn hình |
 | Form đăng nhập / đăng ký (SV3) | Khung HTML + CSS + hàm kiểm tra hợp lệ | Gộp vào design system chung, bỏ phần ghi chú AI tự thêm, chạy lại các trường hợp lỗi | Bấm thử từng trường hợp sai trên trình duyệt, kiểm tra email trùng và độ mạnh mật khẩu |
-| Widget trợ lý hỏi đáp (SV3) | Khung giao diện và danh sách câu trả lời mẫu | Viết lại bộ nhận diện câu hỏi, nối dữ liệu trạm thật qua `api.js` | Hỏi thử từng nhóm câu, đối chiếu số AQI với mục Bản tin ô nhiễm |
+| Widget trợ lý quy tắc (SV3, đã gỡ) | Khung giao diện và bộ trả lời mẫu | Nhóm chốt dùng chatbot của SV2 nên đã xoá `js/assistant.js` và phần CSS liên quan | Kiểm tra trang chủ không còn nút "Hỏi trợ lý" cũ |
 
 ## 4. Lỗi gặp phải khi dùng AI
 
@@ -45,4 +46,5 @@
 
 - Mock: toàn bộ dữ liệu (db.json / LocalStorage), đăng nhập giả lập.
 - Thật: giao diện, logic JavaScript, biểu đồ Canvas, kiểm tra hợp lệ.
-- Trợ lý hỏi đáp ở trang chủ (SV3): trả lời theo bộ quy tắc JavaScript và dữ liệu trạm lấy qua `api.js`, không gọi dịch vụ AI bên ngoài.
+- Chatbot Trợ lý Xanh (SV2): gọi Gemini qua `server.py` khi chạy local có `GEMINI_API_KEY`; trên bản deploy tĩnh (GitHub Pages) tự chuyển sang bộ trả lời cục bộ, không có khóa bí mật trong mã trình duyệt.
+- Widget trợ lý quy tắc do SV3 dựng trước đó đã được gỡ khỏi mã khi nhóm chốt dùng chatbot của SV2.

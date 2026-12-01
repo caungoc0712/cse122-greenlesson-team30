@@ -502,35 +502,35 @@ const mobiles = [
   ['mobile-04-user-management.svg', mobile('15 · Quản lý người dùng', 'mobile 375px · bản mẫu', [['60', 'Tìm kiếm + lọc vai trò'], ['50', 'Nguyễn Văn A · SV · Hoạt động'], ['50', 'Trần Thị B · SV · Hoạt động'], ['50', 'Lê Văn C · GV · Hoạt động'], ['50', 'Phạm D · SV · Vô hiệu hóa'], ['60', '＋ Tạo tài khoản']])],
 ];
 
-// Khung dùng chung – Trợ lý hỏi đáp (SV3)
+// Khung dùng chung – Trợ lý Xanh (chatbot SV2)
 function assistantPanel(x, y, w, h) {
   const inner = w - 32;
   let s = b(x, y, w, h, '', { fill: '#ffffff', rx: 20, stroke: line });
   s += '<circle cx="' + (x + 34) + '" cy="' + (y + 32) + '" r="16" fill="' + soft2 + '" stroke="' + line + '"/>';
-  s += t(x + 60, y + 28, 'Trợ lý GreenLesson', { fs: 15, weight: '700', fill: ink });
-  s += t(x + 60, y + 47, 'Trả lời theo bộ quy tắc · dữ liệu trạm', { fs: 11, fill: muted });
+  s += t(x + 60, y + 28, 'Trợ lý Xanh', { fs: 15, weight: '700', fill: ink });
+  s += t(x + 60, y + 47, 'Gemini hỗ trợ · có chế độ dự phòng', { fs: 11, fill: muted });
   s += b(x + w - 46, y + 16, 28, 30, '×', { fs: 14, rx: 8 });
   s += l(x, y + 64, x + w, y + 64);
 
   const bx = x + 16;
   const bw = Math.round(inner * 0.74);
   s += b(bx, y + 84, bw, 84, '', { fill: '#f3f7f4', stroke: '#dbe7de', rx: 14 });
-  s += t(bx + 14, y + 110, 'Xin chào! Mình là trợ lý GreenLesson.', { fs: 11.5 });
-  s += t(bx + 14, y + 130, 'Bạn hỏi về AQI, PM2.5, COD, phân loại rác', { fs: 11.5 });
-  s += t(bx + 14, y + 148, 'hoặc cách đăng ký tài khoản nhé.', { fs: 11.5 });
+  s += t(bx + 14, y + 110, 'Xin chào! Mình là Trợ lý Xanh.', { fs: 11.5 });
+  s += t(bx + 14, y + 130, 'Hỏi về AQI, PM2.5, COD, tái chế', { fs: 11.5 });
+  s += t(bx + 14, y + 148, 'hoặc cách dùng mô hình môi trường.', { fs: 11.5 });
 
   const uw = Math.round(inner * 0.55);
   const uy = y + 184;
-  s += b(x + w - 16 - uw, uy, uw, 42, 'AQI hôm nay thế nào?', { fs: 11.5, fill: '#e5e7eb', rx: 14 });
+  s += b(x + w - 16 - uw, uy, uw, 42, 'AQI mới nhất', { fs: 11.5, fill: '#e5e7eb', rx: 14 });
 
   const by2 = uy + 58;
   s += b(bx, by2, Math.round(inner * 0.8), 96, '', { fill: '#f3f7f4', stroke: '#dbe7de', rx: 14 });
-  s += t(bx + 14, by2 + 24, 'Số liệu mới nhất từ các trạm:', { fs: 11.5 });
-  s += t(bx + 14, by2 + 46, '• Cầu Giấy: AQI 128 – Kém', { fs: 11.5 });
-  s += t(bx + 14, by2 + 66, '• Long Biên: AQI 96 – Trung bình', { fs: 11.5 });
-  s += t(bx + 14, by2 + 86, '• Tây Hồ: AQI 74 – Trung bình', { fs: 11.5 });
+  s += t(bx + 14, by2 + 24, 'Số liệu demo mới nhất (không thời gian thực):', { fs: 11 });
+  s += t(bx + 14, by2 + 46, '• Cầu Giấy: AQI 121 – Kém', { fs: 11.5 });
+  s += t(bx + 14, by2 + 66, '• Hà Đông: AQI 88 – Trung bình', { fs: 11.5 });
+  s += t(bx + 14, by2 + 86, '• Long Biên: AQI 75 – Trung bình', { fs: 11.5 });
 
-  const chips = ['AQI hôm nay?', 'PM2.5 là gì?', 'Pin bỏ ở đâu?'];
+  const chips = ['AQI mới nhất', 'AQI là gì?', 'Xử lý pin cũ thế nào?'];
   const cy2 = y + h - 190;
   let cx2 = x + 16;
   chips.forEach((label) => {
@@ -541,14 +541,14 @@ function assistantPanel(x, y, w, h) {
   s += l(x, cy2 - 12, x + w, cy2 - 12);
 
   const fy = y + h - 146;
-  s += b(x + 16, fy, w - 16 - 92 - 8 - 16, 40, 'Câu hỏi của bạn…', { fs: 11, align: 'left', rx: 12 });
+  s += b(x + 16, fy, w - 16 - 92 - 8 - 16, 40, 'Hỏi về AQI, tái chế…', { fs: 11, align: 'left', rx: 12 });
   s += b(x + w - 16 - 92, fy, 92, 40, 'Gửi', { fs: 12, fill: soft2, rx: 12 });
 
   if (w < 380) {
-    s += t(x + 16, fy + 60, 'Trợ lý mô phỏng bằng JavaScript,', { fs: 9, fill: muted });
-    s += t(x + 16, fy + 74, 'không gọi dịch vụ AI bên ngoài.', { fs: 9, fill: muted });
+    s += t(x + 16, fy + 60, 'Gemini hỗ trợ · có chế độ dự phòng', { fs: 9, fill: muted });
+    s += t(x + 16, fy + 74, 'bằng dữ liệu GreenLesson.', { fs: 9, fill: muted });
   } else {
-    s += t(x + 16, fy + 64, 'Trợ lý mô phỏng bằng JavaScript, không gọi dịch vụ AI bên ngoài.', { fs: 10, fill: muted });
+    s += t(x + 16, fy + 64, 'Gemini hỗ trợ · có chế độ dự phòng bằng dữ liệu GreenLesson.', { fs: 10, fill: muted });
   }
   return s;
 }
@@ -556,7 +556,7 @@ function assistantPanel(x, y, w, h) {
 function assistantFrame() {
   const ch = chrome('guest');
   let s = ch.svg;
-  s += t(ch.cx, 116, '01 · Trang chủ (khung nền) + Trợ lý hỏi đáp', { fs: 22, weight: '700', fill: ink });
+  s += t(ch.cx, 116, '01 · Trang chủ (khung nền) + Trợ lý Xanh (chatbot)', { fs: 22, weight: '700', fill: ink });
   s += t(ch.cx, 140, 'Wireframe lo-fi · khung dùng chung mở từ nút nổi góc phải dưới', { fs: 12, fill: muted });
   s += b(ch.cx, 164, ch.cw, 236, 'Hero: “Học Khoa học môi trường qua dữ liệu thật”\n[mô hình 3D] · [Xem bản tin] · [Cẩm nang tái chế]', { fs: 13 });
   const half = Math.round(ch.cw * 0.48);
@@ -568,16 +568,16 @@ function assistantFrame() {
   s += '<rect x="0" y="72" width="' + W + '" height="' + (H - 72) + '" fill="#0f172a" opacity="0.28"/>';
 
   const items = [
-    'Nút nổi cố định góc phải dưới, có aria-expanded',
-    'Tiêu đề + dòng “Trả lời theo bộ quy tắc · dữ liệu trạm”',
+    'Nút nổi góc phải dưới, aria-expanded + aria-label',
+    'Tiêu đề “Trợ lý Xanh” + dòng “Gemini hỗ trợ · dự phòng”',
     'Bong bóng trợ lý: đoạn văn + danh sách gạch đầu dòng',
     'Bong bóng người hỏi, căn phải, màu đậm hơn',
-    'Chip câu hỏi gợi ý, cuộn ngang trên mobile',
-    'Ô nhập + nút Gửi, kèm dòng ghi chú mô phỏng',
-    'Trạng thái: “Đang soạn…”, lỗi dữ liệu, câu hỏi ngoài phạm vi',
+    'Chip gợi ý 4 câu mẫu, cuộn ngang trên mobile',
+    'Ô nhập + nút gửi, kèm dòng ghi chú Gemini',
+    'Trạng thái: “Đang kiểm tra Gemini…”, lỗi → dự phòng',
   ];
   s += b(64, 200, 420, 84 + items.length * 34, '', { fill: '#ffffff', rx: 12 });
-  s += t(84, 236, 'Khung dùng chung · Trợ lý hỏi đáp', { fs: 16, weight: '700', fill: ink });
+  s += t(84, 236, 'Khung dùng chung · Trợ lý Xanh (chatbot)', { fs: 16, weight: '700', fill: ink });
   items.forEach((it, i) => {
     const yy = 276 + i * 34;
     s += '<circle cx="96" cy="' + (yy - 4) + '" r="10" fill="' + soft2 + '" stroke="' + line + '"/>';
@@ -586,8 +586,8 @@ function assistantFrame() {
   });
 
   s += assistantPanel(980, 236, 400, 640);
-  s += b(1224, 892, 156, 42, 'Hỏi trợ lý', { fill: '#ffffff', rx: 21, fs: 13 });
-  s += t(972, 950, 'Khi đóng: chỉ còn nút “Hỏi trợ lý” ở góc phải dưới', { fs: 11, anchor: 'end', fill: '#ffffff' });
+  s += b(1224, 892, 156, 42, 'Hỏi Trợ lý Xanh', { fill: '#ffffff', rx: 21, fs: 12 });
+  s += t(972, 950, 'Khi đóng: chỉ còn nút “Hỏi Trợ lý Xanh” ở góc phải dưới', { fs: 11, anchor: 'end', fill: '#ffffff' });
   return svgWrap(W, H, s);
 }
 
@@ -596,10 +596,10 @@ function assistantMobileFrame() {
   s += b(16, 14, 28, 28, '', { fill: soft2, rx: 6 });
   s += t(54, 35, 'GreenLesson', { fs: 14, weight: '700', fill: ink });
   s += t(355, 35, '☰', { fs: 18, anchor: 'end', fill: muted });
-  s += t(16, 84, 'Trợ lý hỏi đáp · mobile', { fs: 16, weight: '700', fill: ink });
+  s += t(16, 84, 'Trợ lý Xanh · mobile', { fs: 16, weight: '700', fill: ink });
   s += t(16, 104, 'mobile 375px · panel rộng theo màn hình, chừa 12px hai bên', { fs: 11, fill: muted });
   s += assistantPanel(16, 120, 343, 600);
-  s += b(375 - 16 - 130, 736, 130, 42, 'Hỏi trợ lý', { rx: 21, fs: 12 });
+  s += b(375 - 16 - 150, 736, 150, 42, 'Hỏi Trợ lý Xanh', { rx: 21, fs: 12 });
   s += t(16, 800, 'Chiều cao panel tối đa 100vh − 96px để không che mất ô nhập', { fs: 10, fill: muted });
   return svgWrap(375, 812, s);
 }

@@ -12,10 +12,10 @@ https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wirefr
   - Giảng viên: dashboard, lesson manage, station manage, exercise build, grading
   - Admin: dashboard, user management, recycle management
 - 1 frame bản mobile mẫu (375px) cho 4 màn đại diện: index, sensor dashboard, grading, user management
-- 1 frame khối dùng chung (1440px): trang chủ + widget Trợ lý hỏi đáp, kèm callout 7 hành vi của widget
-- 1 frame mobile (375px) riêng cho Trợ lý hỏi đáp
+- 1 frame khối dùng chung (1440px): trang chủ + chatbot Trợ lý Xanh (Gemini hỗ trợ, có chế độ dự phòng), kèm callout 7 hành vi
+- 1 frame mobile (375px) riêng cho chatbot Trợ lý Xanh
 - Ghi chú trên frame: trạng thái Rỗng / Đang tải / Lỗi cho các màn đọc dữ liệu
-- Trợ lý hỏi đáp là mô phỏng bằng JavaScript (luật trả lời + dữ liệu trạm), không gọi dịch vụ AI bên ngoài; dòng ghi chú này hiển thị ngay trong widget
+- Chatbot Trợ lý Xanh gọi Gemini qua `server.py` khi chạy local; trên bản deploy tĩnh tự chuyển sang bộ trả lời dự phòng, không có khóa bí mật trong mã trình duyệt
 
 ## Nguồn wireframe
 

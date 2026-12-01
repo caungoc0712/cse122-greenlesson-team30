@@ -2,6 +2,9 @@ const GreenLessonAPI = (() => {
   const REMOTE_BASE = 'http://localhost:3000';
   const CACHE_KEY = 'greenlesson-db-v1';
   const LOCAL_USERS_KEY = 'greenlesson-registered-users';
+  const ASSET_BASE = document.currentScript && document.currentScript.src
+    ? new URL('.', document.currentScript.src).href
+    : '';
   const AQI_LEVELS = [
     [50, 'Tốt', 'tot'],
     [100, 'Trung bình', 'tb'],
@@ -36,14 +39,23 @@ const GreenLessonAPI = (() => {
   async function loadLocalDb() {
     if (localDb) return localDb;
     try {
-      const res = await fetch('assets/data/db.json', { cache: 'no-store' });
+      const res = await fetch(new URL('../assets/data/db.json', ASSET_BASE).href, { cache: 'no-store' });
       if (!res.ok) throw new Error('Không đọc được db.json');
       const db = await res.json();
-      localStorage.setItem(CACHE_KEY, JSON.stringify(db));
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(db));
+      } catch (storageError) {
+        // Dữ liệu vẫn dùng được khi trình duyệt chặn localStorage.
+      }
       localDb = db;
       return db;
     } catch (error) {
-      const raw = localStorage.getItem(CACHE_KEY);
+      let raw = null;
+      try {
+        raw = localStorage.getItem(CACHE_KEY);
+      } catch (storageError) {
+        // Không có bộ nhớ đệm khả dụng.
+      }
       if (raw) {
         localDb = JSON.parse(raw);
         return localDb;
