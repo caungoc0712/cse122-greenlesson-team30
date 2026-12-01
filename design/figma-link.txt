@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Link thiết kế Figma / Canva – GreenLesson
 
 Link (quyền xem: Anyone with the link – Can view):
@@ -22,3 +23,32 @@ https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wirefr
 ## Cập nhật lần cuối
 
 27/11/2026
+=======
+# Link thiết kế Figma / Canva – GreenLesson
+
+Link (quyền xem: Anyone with the link – Can view):
+https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wireframe
+
+## Phạm vi đã thiết kế (Mốc 1)
+
+- 01 frame sitemap toàn hệ thống (24 màn hình theo 4 vai trò + khối dùng chung)
+- 16 wireframe desktop (1440px) cho màn hình nghiệp vụ, mức low-fi:
+  - Khách: index, air quality news, recycle guide
+  - Sinh viên: dashboard, lesson view, sensor dashboard, exercise do, recycle sim
+  - Giảng viên: dashboard, lesson manage, station manage, exercise build, grading
+  - Admin: dashboard, user management, recycle management
+- 1 frame bản mobile mẫu (375px) cho 4 màn đại diện: index, sensor dashboard, grading, user management
+- 1 frame khối dùng chung (1440px): trang chủ + widget Trợ lý hỏi đáp, kèm callout 7 hành vi của widget
+- 1 frame mobile (375px) riêng cho Trợ lý hỏi đáp
+- Ghi chú trên frame: trạng thái Rỗng / Đang tải / Lỗi cho các màn đọc dữ liệu
+- Trợ lý hỏi đáp là mô phỏng bằng JavaScript (luật trả lời + dữ liệu trạm), không gọi dịch vụ AI bên ngoài; dòng ghi chú này hiển thị ngay trong widget
+
+## Nguồn wireframe
+
+- Bộ khung SVG (kéo thả vào Figma): design/wireframes/ (00-sitemap + 01–16 desktop + 5 mobile + shared-01 trợ lý)
+- Sinh lại bằng: node design/generate-wireframes.mjs
+
+## Cập nhật lần cuối
+
+01/12/2026
+>>>>>>> origin/main
