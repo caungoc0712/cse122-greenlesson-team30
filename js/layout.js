@@ -1,18 +1,12 @@
 const GreenLessonLayout = (() => {
   const SESSION_KEY = 'greenlesson-session';
-  const IS_SUBPAGE = /\/pages\/[^/]*$/.test(location.pathname);
-  const ROOT = IS_SUBPAGE ? '../' : '';
 
   const NAV_ITEMS = [
-    ['Lộ trình', 'lo-trinh'],
-    ['Mô hình', 'mo-hinh'],
-    ['Bản tin', 'ban-tin'],
-    ['Cẩm nang', 'cam-nang'],
+    ['Lộ trình', '#lo-trinh'],
+    ['Mô hình', '#mo-hinh'],
+    ['Bản tin', '#ban-tin'],
+    ['Cẩm nang', '#cam-nang'],
   ];
-
-  function navHref(anchor) {
-    return IS_SUBPAGE ? ROOT + 'index.html#' + anchor : '#' + anchor;
-  }
 
   const LEAF_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9"/><path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
@@ -27,15 +21,15 @@ const GreenLessonLayout = (() => {
   function renderHeader() {
     const header = document.getElementById('site-header');
     if (!header) return;
-    const links = NAV_ITEMS.map((item) => '<li><a href="' + navHref(item[1]) + '">' + item[0] + '</a></li>').join('');
+    const links = NAV_ITEMS.map((item) => '<li><a href="' + item[1] + '">' + item[0] + '</a></li>').join('');
     const session = readSession();
     const actions = session
       ? '<span class="header-user">Chào, ' + session.name + '</span>' +
         '<button class="btn btn-ghost btn-sm" id="logout-btn" type="button">Đăng xuất</button>'
-      : '<a class="btn btn-primary btn-sm" href="' + ROOT + (IS_SUBPAGE ? 'login.html' : 'pages/login.html') + '">Đăng nhập</a>';
+      : '<a class="btn btn-primary btn-sm" href="pages/login.html">Đăng nhập</a>';
     header.innerHTML =
       '<div class="container header-inner">' +
-        '<a class="brand" href="' + ROOT + 'index.html" aria-label="GreenLesson – về trang chủ">' +
+        '<a class="brand" href="index.html" aria-label="GreenLesson – về trang chủ">' +
           '<span class="brand-mark" aria-hidden="true">' + LEAF_ICON + '</span>' +
           '<span class="brand-text">GreenLesson</span>' +
         '</a>' +
@@ -87,10 +81,10 @@ const GreenLessonLayout = (() => {
         '<div class="footer-col">' +
           '<p class="footer-heading">Khám phá</p>' +
           '<ul>' +
-            '<li><a href="' + navHref('lo-trinh') + '">Lộ trình 4 chặng</a></li>' +
-            '<li><a href="' + navHref('mo-hinh') + '">Mô hình môi trường</a></li>' +
-            '<li><a href="' + navHref('ban-tin') + '">Bản tin ô nhiễm</a></li>' +
-            '<li><a href="' + navHref('cam-nang') + '">Cẩm nang tái chế</a></li>' +
+            '<li><a href="#lo-trinh">Lộ trình 4 chặng</a></li>' +
+            '<li><a href="#mo-hinh">Mô hình môi trường</a></li>' +
+            '<li><a href="#ban-tin">Bản tin ô nhiễm</a></li>' +
+            '<li><a href="#cam-nang">Cẩm nang tái chế</a></li>' +
           '</ul>' +
         '</div>' +
         '<div class="footer-col">' +
