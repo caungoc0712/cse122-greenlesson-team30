@@ -20,7 +20,7 @@ Chi tiết phân công: `docs/team-assignment.md`.
 
 - Kho mã nguồn: https://github.com/caungoc0712/cse122-greenlesson-team30
 - Thiết kế Figma: https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wireframe (đã mở quyền xem)
-- Bản demo: cập nhật ở Mốc 4
+- Bản demo: https://caungoc0712.github.io/cse122-greenlesson-team30/ (GitHub Pages, build từ `main`)
 - Video OBS giảng giải: cập nhật ở Mốc 4
 
 ## Tài liệu
@@ -46,7 +46,7 @@ project-root/
 │   ├── data/            # db.json, dữ liệu mẫu
 │   └── images/          # hình ảnh, icon
 ├── css/                 # style.css (design system), responsive.css
-├── js/                  # main.js, api.js, layout.js
+├── js/                  # main.js, api.js, layout.js, login.js, register.js, assistant.js
 │   └── modules/         # chart.js, aqi.js, sim.js, stepper.js...
 └── db.json              # thêm ở Mốc 3
 ```
@@ -61,6 +61,7 @@ project-root/
 ## Quy ước làm việc
 
 - Nhánh: `main` (phát hành) → `dev` (tích hợp) → `feature/<mã-thẻ>-<tên-ngắn>`.
+  Nhánh mặc định trên GitHub là `dev`; `main` được cập nhật bằng fast-forward từ `dev` khi chốt mốc.
 - Commit theo Conventional Commits: `feat:`, `fix:`, `style:`, `docs:`, `refactor:`.
   Không dùng `update`, `done`, `final`, `fix code`.
 - Không viết CSS inline; toàn bộ style nằm trong `css/`.
