@@ -72,7 +72,7 @@ Bảng điều khiển / báo cáo / hoàn tất
 ## 8. Giải pháp và công nghệ
 
 - **HTML5** ngữ nghĩa (`header`, `nav`, `main`, `section`, `table`, `form`...).
-- **CSS3** thuần với design tokens dùng chung trong `css/style.css`, responsive tại 375/768/1280px (`css/responsive.css`). Không viết CSS inline.
+- **CSS3** thuần với design tokens dùng chung trong `css/style.css`, responsive theo breakpoint 420/760/900/1080px (`css/responsive.css`), kiểm tra ở khung 375/768/1280px. Không viết CSS inline.
 - **JavaScript ES6** thuần, chia module: `js/main.js`, `js/api.js`, `js/layout.js`, `js/modules/*`.
 - **Dữ liệu:** `db.json` (7 entity) + json-server khi phát triển; chế độ LocalStorage khi deploy tĩnh.
 - **Thiết kế:** Figma (sitemap, wireframe low-fi desktop + mobile).
@@ -82,10 +82,10 @@ Bảng điều khiển / báo cáo / hoàn tất
 
 | # | Tính năng | Màn hình | Cách học đạt được |
 |---|---|---|---|
-| 1 | Dashboard ô nhiễm + biểu đồ xu hướng Canvas (dải màu phân hạng, cờ cảnh báo ngưỡng) | `student-sensor-dashboard.html` | Đọc và so sánh chuỗi số liệu theo thời gian |
-| 2 | Mô phỏng phân loại tái chế từng bước (kéo thả, phản hồi đúng/sai kèm giải thích) | `student-recycle-sim.html` | Ghi nhớ quy tắc phân loại chủ động |
-| 3 | Bản tin ô nhiễm có tooltip ngưỡng an toàn | `visitor-air-quality-news.html` | Nắm quy chuẩn/ngưỡng nhanh |
-| 4 | Bài tập nghiên cứu tình huống có lời giải từng bước (stepper) | `student-exercise-do.html` | Rèn tư duy phân tích theo trình tự |
+| 1 | Dashboard ô nhiễm + biểu đồ xu hướng Canvas (dải màu phân hạng, cờ cảnh báo ngưỡng) | `pages/student-sensor-dashboard.html` | Đọc và so sánh chuỗi số liệu theo thời gian |
+| 2 | Mô phỏng phân loại tái chế từng bước (kéo thả, phản hồi đúng/sai kèm giải thích) | `pages/student-recycle-sim.html` | Ghi nhớ quy tắc phân loại chủ động |
+| 3 | Bản tin ô nhiễm có tooltip ngưỡng an toàn | `pages/visitor-air-quality-news.html` | Nắm quy chuẩn/ngưỡng nhanh |
+| 4 | Bài tập nghiên cứu tình huống có lời giải từng bước (stepper) | `pages/student-exercise-do.html` | Rèn tư duy phân tích theo trình tự |
 
 ## 10. Dữ liệu (db.json)
 
