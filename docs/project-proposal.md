@@ -53,7 +53,7 @@ Khoa học môi trường là môn nền tảng của các ngành môi trường
 **Ngoài phạm vi:**
 - Backend thật, cơ sở dữ liệu thật, xác thực bảo mật thực sự.
 - Kết nối cảm biến vật lý hoặc API chất lượng không khí thật.
-- Tính năng AI là tùy chọn nâng cao (chỉ làm nếu còn thời gian, mô phỏng bằng quy tắc).
+- Tính năng AI là tùy chọn nâng cao; nhóm chọn cách làm của SV2: chatbot "Trợ lý Xanh" gọi Gemini qua máy chủ local `server.py` (khoá API ở phía máy chủ), tự chuyển sang bộ trả lời dự phòng trên bản deploy tĩnh. Bản mô phỏng bằng quy tắc do SV3 dựng ban đầu đã gỡ.
 
 ## 7. Hành trình người dùng tổng quát
 

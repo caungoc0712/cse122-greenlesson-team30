@@ -15,6 +15,8 @@
 
 Mỗi thành viên đều phải: tự làm ít nhất 1 luồng end-to-end (mockup → HTML → CSS → JS → dữ liệu → responsive → nhánh Git → PR → video OBS) và **giảng giải, làm lại được** phần mình phụ trách.
 
+> **Ghi chú thay đổi:** hạng mục trợ lý hỏi đáp (tính năng nâng cao) ban đầu giao cho SV3. SV3 làm bản chạy theo bộ quy tắc, SV2 làm song song bản chatbot gọi Gemini qua `server.py`. Nhóm chạy thử cả hai và thống nhất chọn bản của SV2; bản của SV3 đã gỡ khỏi mã nguồn. Chi tiết ghi ở `docs/ai-usage-report.md`.
+
 ## 2. Danh sách màn hình theo người
 
 Xem bảng đầy đủ trong `docs/screen-list.md`. Tóm tắt:
