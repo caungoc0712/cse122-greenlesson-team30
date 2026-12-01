@@ -20,7 +20,7 @@ Chi tiết phân công: `docs/team-assignment.md`.
 
 - Kho mã nguồn: https://github.com/caungoc0712/cse122-greenlesson-team30
 - Thiết kế Figma: https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wireframe (đã mở quyền xem)
-- Bản demo: https://caungoc0712.github.io/cse122-greenlesson-team30/ (GitHub Pages, build từ `main`)
+- Bản demo: cập nhật ở Mốc 4
 - Video OBS giảng giải: cập nhật ở Mốc 4
 
 ## Tài liệu
@@ -46,22 +46,35 @@ project-root/
 │   ├── data/            # db.json, dữ liệu mẫu
 │   └── images/          # hình ảnh, icon
 ├── css/                 # style.css (design system), responsive.css
-├── js/                  # main.js, api.js, layout.js, login.js, register.js, assistant.js
+├── js/                  # main.js, api.js, layout.js
 │   └── modules/         # chart.js, aqi.js, sim.js, stepper.js...
 └── db.json              # thêm ở Mốc 3
 ```
 
-## Cách chạy (cập nhật dần theo mốc)
+## Cách chạy
+
+### Chạy với Gemini
+
+1. Tạo API key tại [Google AI Studio](https://aistudio.google.com/app/apikey).
+2. Sao chép `.env.example` thành `.env`, sau đó điền `GEMINI_API_KEY`. Tệp `.env` đã được Git bỏ qua; không commit hoặc đưa khóa vào JavaScript phía trình duyệt.
+3. Chạy `python3 server.py` rồi mở `http://127.0.0.1:4173/`.
+
+Máy chủ dùng Gemini Interactions API với model mặc định `gemini-3.5-flash-lite`. Khi chưa có key, hết quota hoặc mất kết nối, chatbot tự chuyển sang bộ trả lời cục bộ và dữ liệu demo GreenLesson.
+
+`server.py` phù hợp cho chạy local và demo lớp học. Trước khi đưa endpoint Gemini lên Internet công khai, cần đặt nó sau lớp xác thực và giới hạn lưu lượng của nền tảng triển khai để bảo vệ quota.
+
+### Chạy frontend không có Gemini
 
 1. Mở thư mục dự án bằng VS Code.
 2. Cài extension **Live Server**, chuột phải `index.html` ở thư mục gốc → *Open with Live Server*.
-   Không mở HTML bằng cách nhấp đúp vì trình duyệt sẽ chặn gọi API (lỗi `file://`).
-3. Từ Mốc 3, chạy mock API (nếu dùng chế độ server): `npx json-server assets/data/db.json --port 3000`.
+   Không mở HTML bằng cách nhấp đúp vì trình duyệt sẽ chặn gọi dữ liệu (lỗi `file://`).
+3. Mock API là tùy chọn: `npx json-server assets/data/db.json --port 3000`.
+
+Kiểm thử backend bằng `python3 -m unittest discover -s tests -v`.
 
 ## Quy ước làm việc
 
 - Nhánh: `main` (phát hành) → `dev` (tích hợp) → `feature/<mã-thẻ>-<tên-ngắn>`.
-  Nhánh mặc định trên GitHub là `dev`; `main` được cập nhật bằng fast-forward từ `dev` khi chốt mốc.
 - Commit theo Conventional Commits: `feat:`, `fix:`, `style:`, `docs:`, `refactor:`.
   Không dùng `update`, `done`, `final`, `fix code`.
 - Không viết CSS inline; toàn bộ style nằm trong `css/`.

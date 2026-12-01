@@ -1,7 +1,6 @@
 const GreenLessonAPI = (() => {
   const REMOTE_BASE = 'http://localhost:3000';
   const CACHE_KEY = 'greenlesson-db-v1';
-  const LOCAL_USERS_KEY = 'greenlesson-registered-users';
   const AQI_LEVELS = [
     [50, 'Tốt', 'tot'],
     [100, 'Trung bình', 'tb'],
@@ -39,11 +38,20 @@ const GreenLessonAPI = (() => {
       const res = await fetch('assets/data/db.json', { cache: 'no-store' });
       if (!res.ok) throw new Error('Không đọc được db.json');
       const db = await res.json();
-      localStorage.setItem(CACHE_KEY, JSON.stringify(db));
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(db));
+      } catch (storageError) {
+        // Dữ liệu vẫn dùng được khi trình duyệt chặn localStorage.
+      }
       localDb = db;
       return db;
     } catch (error) {
-      const raw = localStorage.getItem(CACHE_KEY);
+      let raw = null;
+      try {
+        raw = localStorage.getItem(CACHE_KEY);
+      } catch (storageError) {
+        // Không có bộ nhớ đệm khả dụng.
+      }
       if (raw) {
         localDb = JSON.parse(raw);
         return localDb;
@@ -97,63 +105,7 @@ const GreenLessonAPI = (() => {
     return tips.filter((tip) => tip.status === 'Đã duyệt');
   }
 
-  function readLocalUsers() {
-    try {
-      return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
-    } catch (error) {
-      return [];
-    }
-  }
-
-  async function allUsers() {
-    const users = await collection('users');
-    const extra = readLocalUsers();
-    if (!extra.length) return users;
-    const emails = new Set(users.map((item) => String(item.email).toLowerCase()));
-    return users.concat(extra.filter((item) => !emails.has(String(item.email).toLowerCase())));
-  }
-
-  async function login(email, password) {
-    const users = await allUsers();
-    const target = String(email || '').trim().toLowerCase();
-    const user = users.find((item) => String(item.email).toLowerCase() === target);
-    if (!user) throw new Error('Không tìm thấy tài khoản với email này.');
-    if (user.status !== 'Hoạt động') throw new Error('Tài khoản đang bị vô hiệu hóa. Liên hệ quản trị viên.');
-    if (String(password || '').length < 6) throw new Error('Mật khẩu cần ít nhất 6 ký tự.');
-    return { id: user.id, name: user.name, email: user.email, role: user.role };
-  }
-
-  async function register(payload) {
-    const name = String(payload.name || '').trim();
-    const email = String(payload.email || '').trim().toLowerCase();
-    const users = await allUsers();
-    if (users.some((item) => String(item.email).toLowerCase() === email)) {
-      throw new Error('Email này đã có tài khoản. Hãy đăng nhập hoặc dùng email khác.');
-    }
-    const user = {
-      id: 'u' + Date.now(),
-      role: 'student',
-      name: name,
-      email: email,
-      status: 'Hoạt động',
-      createdAt: new Date().toISOString(),
-    };
-    if (mode === 'remote') {
-      const res = await fetch(REMOTE_BASE + '/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(user),
-      });
-      if (!res.ok) throw new Error('Máy chủ không lưu được tài khoản mới.');
-      return res.json();
-    }
-    const extra = readLocalUsers();
-    extra.push(user);
-    localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(extra));
-    return user;
-  }
-
-  return { getNews, getTips, classifyAqi, login, register };
+  return { getNews, getTips, classifyAqi };
 })();
 
 window.GreenLessonAPI = GreenLessonAPI;

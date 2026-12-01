@@ -8,7 +8,7 @@ Tổng cộng: **24 màn hình** = 16 màn nghiệp vụ (Khách 3, Sinh viên 5
 
 | # | Tệp | Giao diện | CRUD | Chức năng chính | Tương tác JS | Trạng thái phải phủ | Người |
 |---|---|---|---|---|---|---|---|
-| 1 | `index.html` | Trang chủ / Course Overview | R | Giới thiệu môn, lộ trình học, bản tin ô nhiễm mới nhất | Render bản tin từ API, menu mobile, CTA đăng nhập | Đang tải, Rỗng, Lỗi | SV1 |
+| 1 | `pages/index.html` | Trang chủ / Course Overview | R | Giới thiệu môn, lộ trình học, bản tin ô nhiễm mới nhất | Render bản tin từ API, menu mobile, CTA đăng nhập | Đang tải, Rỗng, Lỗi | SV1 |
 | 2 | `pages/visitor-air-quality-news.html` | Air Quality News | R | Bản tin + bảng ngưỡng AQI theo quy chuẩn | Tooltip ngưỡng (hover + focus bàn phím), lọc khu vực | Đang tải, Rỗng (lọc không khớp), Lỗi | SV1 |
 | 3 | `pages/visitor-recycle-guide.html` | Recycle Guide | R | Cẩm nang tái chế công khai theo loại chất thải | Tìm kiếm, accordion quy trình xử lý | Đang tải, Rỗng, Lỗi | SV1 |
 
@@ -71,10 +71,10 @@ Tổng cộng: **24 màn hình** = 16 màn nghiệp vụ (Khách 3, Sinh viên 5
 
 | Tính năng | Màn hình | Ghi chú triển khai |
 |---|---|---|
-| Biểu đồ xu hướng Canvas + dải ngưỡng | `pages/student-sensor-dashboard.html` | Module `js/modules/chart.js`, hỗ trợ devicePixelRatio, tooltip |
-| Mô phỏng phân loại tái chế từng bước | `pages/student-recycle-sim.html` | Kéo thả + click, chấm điểm, giải thích quy tắc |
-| Tooltip ngưỡng an toàn | `pages/visitor-air-quality-news.html` | Hover + focus bàn phím, dữ liệu ngưỡng AQI |
-| Bài tập stepper có lời giải từng bước | `pages/student-exercise-do.html` | Nhận số liệu → đánh giá → đề xuất giải pháp |
+| Biểu đồ xu hướng Canvas + dải ngưỡng | `student-sensor-dashboard.html` | Module `js/modules/chart.js`, hỗ trợ devicePixelRatio, tooltip |
+| Mô phỏng phân loại tái chế từng bước | `student-recycle-sim.html` | Kéo thả + click, chấm điểm, giải thích quy tắc |
+| Tooltip ngưỡng an toàn | `visitor-air-quality-news.html` | Hover + focus bàn phím, dữ liệu ngưỡng AQI |
+| Bài tập stepper có lời giải từng bước | `student-exercise-do.html` | Nhận số liệu → đánh giá → đề xuất giải pháp |
 
 ## 8. Định nghĩa hoàn thành chung cho mỗi màn
 
