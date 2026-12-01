@@ -45,6 +45,66 @@ const GreenLessonChatbot = (() => {
     return node;
   }
 
+  function appendInline(parent, text) {
+    const parts = String(text).split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g);
+    parts.forEach((part) => {
+      if (!part) return;
+      if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        parent.append(strong);
+        return;
+      }
+      if (part.length > 2 && part.startsWith('*') && part.endsWith('*')) {
+        const em = document.createElement('em');
+        em.textContent = part.slice(1, -1);
+        parent.append(em);
+        return;
+      }
+      parent.append(document.createTextNode(part));
+    });
+  }
+
+  function appendFormattedText(parent, text) {
+    let list = null;
+    let listTag = '';
+    String(text).split(/\r?\n/).forEach((rawLine) => {
+      const line = rawLine.trim();
+      if (!line) {
+        list = null;
+        return;
+      }
+      const heading = /^#{1,6}\s+(.*)$/.exec(line);
+      const ordered = /^\d+[.)]\s+(.*)$/.exec(line);
+      const bullet = /^[-•*]\s+(.*)$/.exec(line);
+      if (heading) {
+        list = null;
+        const title = document.createElement('p');
+        title.className = 'chatbot-bubble-heading';
+        appendInline(title, heading[1]);
+        parent.append(title);
+        return;
+      }
+      if (ordered || bullet) {
+        const tag = ordered ? 'OL' : 'UL';
+        if (!list || listTag !== tag) {
+          list = document.createElement(tag.toLowerCase());
+          list.className = 'chatbot-bubble-list';
+          listTag = tag;
+          parent.append(list);
+        }
+        const item = document.createElement('li');
+        appendInline(item, ordered ? ordered[1] : bullet[1]);
+        list.append(item);
+        return;
+      }
+      list = null;
+      const paragraph = document.createElement('p');
+      appendInline(paragraph, line);
+      parent.append(paragraph);
+    });
+  }
+
   function normalize(value) {
     return String(value)
       .toLowerCase()
@@ -170,7 +230,7 @@ const GreenLessonChatbot = (() => {
     }
 
     const bubble = element('div', 'chatbot-bubble');
-    bubble.append(element('p', null, message.text));
+    appendFormattedText(bubble, message.text);
     const action = safeAction(message.action);
     if (action) {
       const link = element('a', 'chatbot-message-link', action.label);

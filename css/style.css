@@ -1104,3 +1104,229 @@ a:hover {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ---------- Đăng nhập ---------- */
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(22, 163, 74, 0.14), transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(125, 211, 252, 0.18), transparent 46%),
+    linear-gradient(180deg, var(--green-50), var(--white));
+}
+
+.auth-top {
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+}
+
+.auth-top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+}
+
+.auth-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 44px 0;
+}
+
+.auth-card {
+  width: min(100%, 440px);
+  padding: 34px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.auth-title {
+  margin-top: 10px;
+  font-size: 1.85rem;
+  letter-spacing: -0.4px;
+  color: var(--green-900);
+}
+
+.auth-sub {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.field label {
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input::placeholder {
+  color: #8ba094;
+}
+
+.field input:focus-visible {
+  border-color: var(--green-500);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+  outline: none;
+}
+
+.field.has-error input {
+  border-color: #dc2626;
+}
+
+.field-error {
+  min-height: 1em;
+  color: #b91c1c;
+  font-size: 0.8rem;
+}
+
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap input {
+  padding-right: 62px;
+}
+
+.toggle-pass {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--green-50);
+  color: var(--green-800);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.toggle-pass:hover {
+  background: var(--green-100);
+}
+
+.form-message {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+}
+
+.form-message.is-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.form-message.is-success {
+  background: var(--green-100);
+  color: var(--green-800);
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.auth-submit[disabled] {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.auth-note {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.auth-note strong {
+  color: var(--green-800);
+}
+
+.auth-foot {
+  padding: 18px 16px 26px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.auth-switch {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.auth-switch a {
+  color: var(--green-700);
+  font-weight: 700;
+}
+
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--green-100);
+}
+
+.strength-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #dc2626;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.strength-fill.is-weak {
+  background: #dc2626;
+}
+
+.strength-fill.is-medium {
+  background: #f59e0b;
+}
+
+.strength-fill.is-strong {
+  background: var(--green-600);
+}
+
+.strength-text {
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
