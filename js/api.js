@@ -38,11 +38,20 @@ const GreenLessonAPI = (() => {
       const res = await fetch('assets/data/db.json', { cache: 'no-store' });
       if (!res.ok) throw new Error('Không đọc được db.json');
       const db = await res.json();
-      localStorage.setItem(CACHE_KEY, JSON.stringify(db));
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(db));
+      } catch (storageError) {
+        // Dữ liệu vẫn dùng được khi trình duyệt chặn localStorage.
+      }
       localDb = db;
       return db;
     } catch (error) {
-      const raw = localStorage.getItem(CACHE_KEY);
+      let raw = null;
+      try {
+        raw = localStorage.getItem(CACHE_KEY);
+      } catch (storageError) {
+        // Không có bộ nhớ đệm khả dụng.
+      }
       if (raw) {
         localDb = JSON.parse(raw);
         return localDb;
