@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Bản tin chất lượng không khí theo trạm cảm biến, kèm bảng ngưỡng AQI theo quy chuẩn." />
+  <title>Bản tin chất lượng không khí – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Khách · SV1</p>
+        <h1>Bản tin chất lượng không khí</h1>
+        <p class="lead">
+          Số liệu AQI, PM2.5, COD theo từng trạm cảm biến và bảng ngưỡng an toàn để tra cứu nhanh.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Việc cần hoàn thiện</h2>
+            <p class="section-sub">Trang đang ở dạng khung; SV1 thay phần này bằng nội dung thật.</p>
+          </div>
+        </div>
+        <ol class="card-grid">
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Danh sách trạm</h3>
+            <p>Render thẻ từng trạm từ <code>GreenLessonAPI.getNews()</code>, đủ trạng thái đang tải, rỗng, lỗi.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Bảng ngưỡng AQI</h3>
+            <p>Tooltip ngưỡng hiện khi hover và khi tab bằng bàn phím, đủ 5 mức từ Tốt đến Nguy hại.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Lọc theo khu vực</h3>
+            <p>Lọc trạm theo khu vực, hiện thông báo khi bộ lọc không khớp trạm nào.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/layout.js"></script>
+</body>
+</html>

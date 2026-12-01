@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Sensor Dashboard: biểu đồ Canvas xu hướng AQI và PM2.5 theo trạm, thêm số liệu đo mới." />
+  <title>Sensor Dashboard – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Sinh viên · SV1 · Màn điểm nhấn</p>
+        <h1>Sensor Dashboard</h1>
+        <p class="lead">
+          Thẻ KPI theo trạm, biểu đồ Canvas xu hướng AQI và PM2.5, kèm biểu mẫu thêm số liệu đo.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Việc cần hoàn thiện</h2>
+            <p class="section-sub">Trang đang ở dạng khung; SV1 thay phần này bằng nội dung thật.</p>
+          </div>
+        </div>
+        <ol class="card-grid">
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Biểu đồ Canvas</h3>
+            <p>Module <code>js/modules/chart.js</code> vẽ xu hướng AQI, hỗ trợ devicePixelRatio và tooltip.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Lọc trạm và thời gian</h3>
+            <p>Chọn trạm, chọn khoảng thời gian; có trạng thái trạm chưa có số liệu.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Thêm số liệu đo</h3>
+            <p>Biểu mẫu kiểm tra hợp lệ cho AQI, PM2.5, COD rồi thêm dòng mới vào bảng.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/layout.js"></script>
+</body>
+</html>
