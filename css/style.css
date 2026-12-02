@@ -2078,3 +2078,15 @@ a:hover {
   gap: 12px;
   margin-top: 20px;
 }
+
+/* Header tĩnh trên trang chặng: đẩy khối đăng nhập sang phải */
+
+.track-page .header-actions {
+  margin-left: auto;
+}
+
+.header-auth {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}

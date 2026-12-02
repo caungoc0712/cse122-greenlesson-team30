@@ -47,7 +47,7 @@ project-root/
 │   ├── data/            # db.json, dữ liệu mẫu
 │   └── images/          # hình ảnh, icon
 ├── css/                 # style.css (design system), responsive.css, chatbot.css
-├── js/                  # main.js, api.js, layout.js, model.js, chatbot.js, login.js, register.js
+├── js/                  # main.js, api.js, layout.js, session.js, model.js, chatbot.js, login.js, register.js
 │   └── modules/         # tracks.js (đã có) · chart.js, aqi.js, sim.js, stepper.js (Mốc 2–3)
 ├── server.py            # máy chủ local cho chatbot Gemini
 ├── tests/               # kiểm thử server.py

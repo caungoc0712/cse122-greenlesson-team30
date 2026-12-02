@@ -314,7 +314,7 @@ const trackPages = [
   {
     file: 'track-01-khong-khi.svg', idx: 1, h1: 'Ô nhiễm không khí và chỉ số AQI', h3: 'Đọc chỉ số ô nhiễm không khí',
     title: '01a · Chặng 1 · Ô nhiễm không khí (trang riêng)',
-    note: 'màn Khách · pages/visitor-track-air-quality.html · 15 câu kiểm tra',
+    note: 'màn Khách · pages/visitor-track-air-quality.html · 15 câu kiểm tra · header theo trạng thái đăng nhập',
     chip: 'Đạt 12/15', summary: 'đã làm 1/4 chặng · Mức: Vững',
     bullets: 'Nguồn phát thải · nghịch nhiệt và lặng gió · nhóm nhạy cảm · PM2.5 ≤ 2,5 µm vào phế nang và máu',
     widget: bandWidget,
@@ -327,7 +327,7 @@ const trackPages = [
   {
     file: 'track-02-nuoc.svg', idx: 2, h1: 'Nước và sinh thái', h3: 'COD, oxy hoà tan và phú dưỡng',
     title: '01b · Chặng 2 · Nước và sinh thái (trang riêng)',
-    note: 'màn Khách · pages/visitor-track-water.html · 15 câu kiểm tra',
+    note: 'màn Khách · pages/visitor-track-water.html · 15 câu kiểm tra · header theo trạng thái đăng nhập',
     chip: 'Chưa kiểm tra', summary: 'chưa làm bài chặng này',
     bullets: 'COD cao → vi khuẩn tiêu thụ oxy → DO giảm · cá chết · tảo nở hoa · chuỗi thức ăn và vai trò của rừng ngập mặn',
     widget: codWidget,
@@ -340,7 +340,7 @@ const trackPages = [
   {
     file: 'track-03-khi-hau.svg', idx: 3, h1: 'Biến đổi khí hậu xảy ra như thế nào', h3: 'Hiệu ứng nhà kính và hệ quả',
     title: '01c · Chặng 3 · Biến đổi khí hậu (trang riêng)',
-    note: 'màn Khách · pages/visitor-track-climate.html · 15 câu kiểm tra',
+    note: 'màn Khách · pages/visitor-track-climate.html · 15 câu kiểm tra · header theo trạng thái đăng nhập',
     chip: 'Chưa kiểm tra', summary: 'chưa làm bài chặng này',
     bullets: 'CO₂ / CH₄ / N₂O · băng tan làm giảm suất phản chiếu · nước biển dâng · phân bố lại mùa vụ',
     widget: ghsWidget,
@@ -353,7 +353,7 @@ const trackPages = [
   {
     file: 'track-04-tai-che.svg', idx: 4, h1: 'Phân loại rác và vòng đời vật liệu', h3: '3R/5R và vòng đời vật liệu',
     title: '01d · Chặng 4 · Tái chế và giải pháp (trang riêng)',
-    note: 'màn Khách · pages/visitor-track-recycle.html · 15 câu kiểm tra',
+    note: 'màn Khách · pages/visitor-track-recycle.html · 15 câu kiểm tra · header theo trạng thái đăng nhập',
     chip: 'Chưa kiểm tra', summary: 'chưa làm bài chặng này',
     bullets: 'Prefer thứ tự: Từ chối → Giảm → Sử dụng lại → Sửa chữa → Tái chế · nhôm tái chế tiết kiệm ~95 % năng lượng',
     widget: binWidget,
@@ -669,7 +669,7 @@ function mobile(title, note, items) {
 
 const mobiles = [
   ['mobile-01-index.svg', mobile('01 · Trang chủ', 'mobile 375px · 4 thẻ chặng, mỗi chặng mở ra một trang riêng', [['100', 'Hero: giới thiệu môn\n[Nút Đăng nhập]'], ['94', 'Lộ trình: 4 thẻ chặng xếp dọc\n[1 Ô nhiễm] [2 Nước] [3 Khí hậu] [4 Tái chế]'], ['56', 'Mỗi thẻ: chip tiến độ + [Vào chặng →]'], ['140', 'Mô hình 3D tương tác\n[kịch bản] · thanh trượt · AQI ước tính'], ['56', 'Bản tin ô nhiễm (lọc theo mức)'], ['40', 'Cẩm nang tái chế']])],
-  ['mobile-06-track-page.svg', mobile('01a · Trang chặng 1', 'mobile 375px · pages/visitor-track-air-quality.html', [['56', '← Lộ trình 4 chặng · Đăng nhập'], ['76', 'Chặng 1/4 · Ô nhiễm không khí và chỉ số AQI\nchip: Đạt 12/15 · tiến độ'], ['56', 'Bước 1 · Lý thuyết (đang hiện)'], ['40', 'Bước 2 · Kiểm tra 15 câu'], ['150', 'Lý thuyết + dải AQI 5 mức bấm được\n(panel khuyến cáo ngay dưới)'], ['114', 'Kiểm tra cuối chặng · Câu 1/15 (lý thuyết bị ẩn)\n4 đáp án xáo trộn · [Giải thích] [Tiếp →]'], ['56', 'Điều hướng: ← chặng trước | chặng sau →']])],
+  ['mobile-06-track-page.svg', mobile('01a · Trang chặng 1', 'mobile 375px · pages/visitor-track-air-quality.html', [['56', '← Lộ trình 4 chặng · Chào, Đăng [Đăng xuất]'], ['76', 'Chặng 1/4 · Ô nhiễm không khí và chỉ số AQI\nchip: Đạt 12/15 · tiến độ'], ['56', 'Bước 1 · Lý thuyết (đang hiện)'], ['40', 'Bước 2 · Kiểm tra 15 câu'], ['150', 'Lý thuyết + dải AQI 5 mức bấm được\n(panel khuyến cáo ngay dưới)'], ['114', 'Kiểm tra cuối chặng · Câu 1/15 (lý thuyết bị ẩn)\n4 đáp án xáo trộn · [Giải thích] [Tiếp →]'], ['56', 'Điều hướng: ← chặng trước | chặng sau →']])],
   ['mobile-02-sensor-dashboard.svg', mobile('06 · Dashboard cảm biến', 'mobile 375px · bản mẫu', [['60', 'Trạm: Cầu Giấy ▾'], ['60', 'AQI 128 · Kém'], ['60', 'PM2.5 35 · COD 28'], ['210', 'Biểu đồ Canvas (thu nhỏ, vuốt ngang)'], ['60', '＋ Thêm số liệu'], ['80', 'Bảng readings (cuộn ngang)']])],
   ['mobile-03-grading.svg', mobile('13 · Chấm bài', 'mobile 375px · bản mẫu', [['90', 'Danh sách bài nộp (3)'], ['190', 'Bài làm chi tiết (stepper)'], ['70', 'Điểm (0–10) [____]'], ['70', 'Nhận xét [________]'], ['60', '[Trả điểm]']])],
   ['mobile-04-user-management.svg', mobile('15 · Quản lý người dùng', 'mobile 375px · bản mẫu', [['60', 'Tìm kiếm + lọc vai trò'], ['50', 'Nguyễn Văn A · SV · Hoạt động'], ['50', 'Trần Thị B · SV · Hoạt động'], ['50', 'Lê Văn C · GV · Hoạt động'], ['50', 'Phạm D · SV · Vô hiệu hóa'], ['60', '＋ Tạo tài khoản']])],

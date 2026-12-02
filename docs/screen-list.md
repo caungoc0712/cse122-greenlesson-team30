@@ -23,7 +23,7 @@ Bốn trang chặng học tách từ `index.html` (mỗi chặng một trang ri�
 | 1c | `pages/visitor-track-climate.html` | Chặng 3 · Biến đổi khí hậu | R | Hiệu ứng nhà kính, khí nhà kính, nước biển dâng + kiểm tra 15 câu | Sơ đồ khí nhà kính, khối số liệu, bước kiểm tra riêng | Chưa làm, Đã làm | SV3 |
 | 1d | `pages/visitor-track-recycle.html` | Chặng 4 · Tái chế và giải pháp | R | 3R/5R, vòng đời vật liệu, thời gian phân hủy + kiểm tra 15 câu | Ba thùng phân loại, dải thời gian phân hủy, bước kiểm tra riêng | Chưa làm, Đã làm | SV3 |
 
-Trang chủ `index.html` hiển thị 4 thẻ chặng (số thứ tự, mô tả, chip tiến độ, nút "Vào chặng N") và liên kết sang bốn trang trên; đầu mỗi trang chặng có nút quay về `index.html#lo-trinh` và nút sang chặng kế tiếp.
+Trang chủ `index.html` hiển thị 4 thẻ chặng (số thứ tự, mô tả, chip tiến độ, nút "Vào chặng N") và liên kết sang bốn trang trên; đầu mỗi trang chặng có nút quay về `index.html#lo-trinh` và nút sang chặng kế tiếp. Header của trang chặng dùng `js/session.js` (cùng khoá `greenlesson-session` với trang chủ) nên sau khi đăng nhập, nút "Đăng nhập" đổi thành "Chào, <tên>" + "Đăng xuất" ngay trên trang làm bài kiểm tra.
 
 ## 2. Sinh viên (5 màn)
 
