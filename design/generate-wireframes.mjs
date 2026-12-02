@@ -140,36 +140,31 @@ function page(opts) {
 const screens = [];
 
 // 01 – Trang chủ / Course Overview
-screens.push({ file: '01-index.svg', build: () => page({ role: 'guest', title: '01 · Trang chủ / Course Overview', note: 'màn Khách · lộ trình 4 chặng: bước lý thuyết tương tác + bước kiểm tra 15 câu', body: (x, y, w) => {
+screens.push({ file: '01-index.svg', build: () => page({ role: 'guest', title: '01 · Trang chủ / Course Overview', note: 'màn Khách · 4 chặng học, mỗi chặng một trang riêng với 15 câu kiểm tra', body: (x, y, w) => {
   let s = b(x, y, w, 120, 'Hero: Giới thiệu môn Khoa học môi trường\nNút: Đăng nhập · Xem bản tin · Cẩm nang tái chế\n(ảnh minh họa môi trường)');
 
-  // Lộ trình học 4 chặng: tab + lý thuyết trực quan + kiểm tra cuối chặng
-  s += t(x, y + 146, 'Lộ trình học 4 chặng — Bước 1 lý thuyết tương tác, Bước 2 kiểm tra 15 câu (lý thuyết ẩn khi làm bài)', { fs: 16, weight: '700', fill: ink });
-  const tabG = 12;
-  const ttW = (w - 3 * tabG) / 4;
-  [['1 Ô nhiễm môi trường', 'Đạt 12/15'], ['2 Sinh thái', 'Chưa kiểm tra'], ['3 Biến đổi khí hậu', 'Chưa kiểm tra'], ['4 Tái chế & giải pháp', 'Chưa kiểm tra']].forEach((tb, i) => {
-    const tx = x + i * (ttW + tabG);
-    s += b(tx, y + 158, ttW, 40, tb[0], { fs: 12, rx: 10, fill: i === 0 ? soft2 : '#ffffff', color: ink });
-    s += b(tx + ttW - 92, y + 168, 82, 20, tb[1], { fs: 9, rx: 10, fill: i === 0 ? '#e5e7eb' : '#ffffff', color: muted });
+  // Lộ trình học 4 chặng: mỗi chặng một trang riêng
+  s += t(x, y + 146, 'Lộ trình học 4 chặng — mỗi chặng là một trang riêng (lý thuyết tương tác + kiểm tra 15 câu)', { fs: 16, weight: '700', fill: ink });
+  const cardG = 14;
+  const cdW = (w - 3 * cardG) / 4;
+  const cards = [
+    ['1', 'Ô nhiễm môi trường', 'AQI · PM2.5 · nghịch nhiệt\n[dải AQI 5 mức]', 'Đạt 12/15', true],
+    ['2', 'Nước và sinh thái', 'COD · DO · phú dưỡng\n[thanh trượt COD → DO]', 'Chưa kiểm tra', false],
+    ['3', 'Biến đổi khí hậu', 'Khí nhà kính · nước biển dâng\n[sơ đồ hiệu ứng nhà kính]', 'Chưa kiểm tra', false],
+    ['4', 'Tái chế và giải pháp', '3R/5R · vòng đời vật liệu\n[3 thùng rác · thời gian phân hủy]', 'Chưa kiểm tra', false],
+  ];
+  cards.forEach((cd, i) => {
+    const cx0 = x + i * (cdW + cardG);
+    s += b(cx0, y + 158, cdW, 150, '', { fill: '#fbfdff', stroke: line, rx: 12, align: 'left' });
+    s += '<circle cx="' + (cx0 + 24) + '" cy="' + (y + 182) + '" r="13" fill="' + soft2 + '" stroke="' + line + '"/>';
+    s += t(cx0 + 24, y + 187, cd[0], { fs: 12, weight: '700', anchor: 'middle', fill: ink });
+    s += t(cx0 + 44, y + 187, cd[1], { fs: 12, weight: '700', fill: ink });
+    s += b(cx0 + cdW - 84, y + 198, 74, 18, cd[3], { fs: 9, rx: 9, fill: cd[4] ? '#e5e7eb' : '#ffffff', color: muted });
+    cd[2].split('\n').forEach((ln, k) => { s += t(cx0 + 14, y + 232 + k * 16, ln, { fs: 10, fill: muted }); });
+    s += b(cx0 + 14, y + 268, 104, 24, 'Vào chặng ' + cd[0] + ' →', { fs: 10, rx: 8, fill: soft2, color: ink });
   });
-  const py0 = y + 208;
-  s += b(x, py0, w, 170, '', { fill: '#fbfdff', rx: 14 });
-  const stepW = (w - 44) / 2;
-  [['Bước 1 · Lý thuyết và hình tương tác (đang hiện)', '#ffffff'], ['Bước 2 · Kiểm tra cuối chặng · 15 câu', soft2]].forEach((sp, i) => {
-    s += b(x + 16 + i * (stepW + 12), py0 + 10, stepW, 22, sp[0], { fs: 10, rx: 11, fill: sp[1], color: ink });
-  });
-  s += t(x + 16, py0 + 50, 'Chặng 1 · Đọc chỉ số ô nhiễm không khí — AQI, PM2.5 ≤ 2,5 µm, nguồn phát thải, hiện tượng nghịch nhiệt', { fs: 11, fill: muted });
-  const bandW = (w - 32 - 4 * 6) / 5;
-  [['Tốt\n0–50'], ['Trung bình\n51–100'], ['Kém\n101–150'], ['Xấu\n151–200'], ['Nguy hại\n>200']].forEach((bd, i) => {
-    s += b(x + 16 + i * (bandW + 6), py0 + 60, bandW, 34, bd[0], { fs: 9, rx: 8, fill: i === 2 ? soft2 : '#ffffff', color: ink });
-  });
-  s += l(x + 16, py0 + 104, x + w - 16, py0 + 104, { dash: true });
-  s += t(x + 16, py0 + 120, 'Bấm Bước 2 → khối lý thuyết ẩn đi, kiểm tra chiếm toàn bề rộng · Câu 2/15 · thứ tự đáp án xáo trộn', { fs: 11, weight: '700', fill: ink });
-  const optW = (w - 32 - 3 * 8) / 4;
-  ['Hạt to, dễ nhìn thấy', 'Hạt ≤ 2,5 µm vào phế nang và máu', 'Chỉ xuất hiện ở nông thôn', 'Tan hết trong nước mưa'].forEach((op, i) => {
-    s += b(x + 16 + i * (optW + 8), py0 + 130, optW, 20, op, { fs: 9, rx: 6, fill: i === 1 ? soft2 : '#ffffff', color: ink });
-  });
-  s += t(x + 16, py0 + 162, '[Giải thích sau mỗi câu] · [Câu tiếp theo] · Điểm 15 câu lưu LocalStorage · kết quả chỉ liệt kê câu sai', { fs: 9, fill: muted });
+  s += t(x, y + 328, 'Bấm thẻ → sang pages/visitor-track-*.html · Bước 1 lý thuyết, Bước 2 kiểm tra (lý thuyết ẩn khi làm bài)', { fs: 11, weight: '700', fill: ink });
+  s += t(x, y + 348, 'Tiến độ từng chặng lưu LocalStorage → hiện lại trên thẻ và ở đầu trang chặng · 10/15 câu để đạt', { fs: 11, fill: muted });
 
   // Mô hình môi trường tương tác (SVG isometric + kịch bản + thanh trượt)
   s += t(x, y + 392, 'Mô hình môi trường tương tác (SVG isometric)', { fs: 16, weight: '700', fill: ink });
@@ -218,6 +213,157 @@ screens.push({ file: '01-index.svg', build: () => page({ role: 'guest', title: '
   ['Trạm Cầu Giấy · AQI 121 · Kém', 'Trạm Hà Đông · AQI 88 · Trung bình', 'Trạm Long Biên · AQI 75 · Trung bình'].forEach((lb, i) => { s += b(x + i * (cw3 + 16), y + 708, cw3, 100, lb); });
   return s;
 } }) });
+
+// 01a–01d – Bốn trang chặng học (mỗi chặng một trang riêng)
+function trackFrame(o) {
+  return page({ role: 'guest', title: o.title, note: o.note, body: (x, y, w) => {
+    const inner = w - 40;
+    let s = b(x, y, w, 74, 'Eyebrow: Lộ trình học · Chặng ' + o.idx + '/4    H1: ' + o.h1 + '\nChip: ' + o.chip + '    ·    Tiến độ: ' + o.summary, { align: 'left', fs: 12, fill: '#fbfdff', rx: 12 });
+
+    s += b(x, y + 88, w, 604, '', { fill: '#ffffff', stroke: line, rx: 14 });
+    const stepW = (inner - 12) / 2;
+    [['Bước 1 · Lý thuyết và hình tương tác (đang hiện)', soft2], ['Bước 2 · Kiểm tra cuối chặng · 15 câu', '#ffffff']].forEach((sp, i) => {
+      s += b(x + 20 + i * (stepW + 12), y + 104, stepW, 26, sp[0], { fs: 10, rx: 13, fill: sp[1], color: ink });
+    });
+    s += t(x + 20, y + 156, o.h3, { fs: 14, weight: '700', fill: ink });
+    const lineW = [inner, Math.round(inner * 0.92), Math.round(inner * 0.78)];
+    lineW.forEach((lw, i) => { s += b(x + 20, y + 170 + i * 20, lw, 10, '', { fill: '#eef2f7', stroke: 'none', rx: 5 }); });
+    s += t(x + 20, y + 240, o.bullets, { fs: 11, fill: muted });
+
+    o.widget(x + 20, y + 258, inner);
+
+    s += b(x + 20, y + 404, 232, 30, 'Làm kiểm tra cuối chặng · 15 câu →', { fs: 10, rx: 8, fill: soft2, color: ink });
+    s += t(x + 268, y + 424, o.demoNote, { fs: 10, fill: muted });
+
+    s += l(x + 20, y + 452, x + w - 20, y + 452, { dash: true });
+    s += t(x + 20, y + 474, 'Bước 2 · khối lý thuyết được ẩn hoàn toàn — kiểm tra chiếm toàn bề rộng (' + o.quizCount + ' câu, đáp án xáo trộn mỗi lần làm)', { fs: 11, weight: '700', fill: ink });
+    s += b(x + 20, y + 486, o.quizCount * 11, 10, '', { fill: '#eef2f7', stroke: 'none', rx: 5 });
+    for (let i = 0; i < o.quizCount; i++) {
+      s += '<circle cx="' + (x + 25 + i * 11) + '" cy="' + (y + 491) + '" r="3.4" fill="' + (i < 2 ? ink : '#d1d5db') + '"/>';
+    }
+    s += t(x + w - 20, y + 512, 'Câu 3/' + o.quizCount, { fs: 11, weight: '700', anchor: 'end', fill: ink });
+    s += t(x + 20, y + 520, o.qText, { fs: 12, fill: ink });
+    const optW = (inner - 3 * 10) / 4;
+    o.options.forEach((op, i) => {
+      s += b(x + 20 + i * (optW + 10), y + 536, optW, 40, op, { fs: 10, rx: 8, fill: i === o.pick ? '#e5e7eb' : '#ffffff', color: ink });
+    });
+    s += t(x + 20, y + 596, o.explain, { fs: 11, fill: muted });
+    ['[Giải thích]', '[Câu tiếp theo]', '[Xem kết quả]', '[Tạm dừng, xem lại lý thuyết]'].forEach((lb, i) => {
+      const bx2 = x + 20 + i * 190;
+      s += b(bx2, y + 614, 176, 26, lb, { fs: 10, rx: 8, fill: i === 1 ? soft2 : '#ffffff', color: ink });
+    });
+    s += t(x + 20, y + 668, 'Kết quả: Điểm chặng ' + o.idx + ': 12/15 · Mức: Vững · chỉ liệt kê ' + '3' + ' câu sai kèm đáp án đúng · [Làm lại chặng này] [Về lại lý thuyết]', { fs: 10, fill: muted });
+
+    s += b(x, y + 712, 210, 34, '← Tất cả 4 chặng', { fs: 11 });
+    s += b(x + w - 300, y + 712, 300, 34, o.next, { fs: 11, fill: soft2, color: ink });
+    return s;
+  } });
+}
+
+function bandWidget(x, y, w) {
+  const bw = (w - 4 * 6) / 5;
+  let s = t(x, y - 8, 'Dải AQI 5 mức — bấm từng mức để xem ngưỡng, tác động, khuyến cáo', { fs: 11, fill: muted });
+  [['Tốt\n0–50'], ['Trung bình\n51–100'], ['Kém\n101–150'], ['Xấu\n151–200'], ['Nguy hại\n>200']].forEach((bd, i) => {
+    s += b(x + i * (bw + 6), y + 4, bw, 32, bd[0], { fs: 9, rx: 8, fill: i === 2 ? soft2 : '#ffffff', color: ink });
+  });
+  s += b(x, y + 44, w, 46, 'Panel chi tiết mức đang chọn: Ngưỡng 101–150 · Tác động: người nhạy cảm bị ảnh hưởng · Khuyến cáo: hạn chế hoạt động ngoài trời', { align: 'left', fs: 10, fill: '#f8fafc' });
+  return s;
+}
+
+function codWidget(x, y, w) {
+  let s = t(x, y - 8, 'Thanh trượt COD → oxy hoà tan (DO) · cá và tảo đổi trạng thái theo giá trị', { fs: 11, fill: muted });
+  s += t(x, y + 22, 'COD (mg/L)', { fs: 11, fill: ink });
+  s += l(x + 110, y + 18, x + w - 120, y + 18, { stroke: '#d1d5db' });
+  s += '<circle cx="' + (x + 110 + (w - 230) * 0.62) + '" cy="' + (y + 18) + '" r="7" fill="#ffffff" stroke="' + ink + '"/>';
+  s += b(x + w - 100, y + 6, 100, 24, 'COD 28', { fs: 10, rx: 8 });
+  s += t(x, y + 56, 'DO', { fs: 11, fill: ink });
+  s += b(x + 110, y + 42, Math.round((w - 120) * 0.42), 22, '', { fill: soft2, stroke: 'none', rx: 6 });
+  s += t(x + 122, y + 57, 'DO 4,4 mg/L · cá kém khoẻ · tảo tăng', { fs: 10, fill: ink });
+  s += b(x, y + 74, w, 16, '', { fill: '#f8fafc', stroke: 'none' });
+  return s;
+}
+
+function ghsWidget(x, y, w) {
+  let s = t(x, y - 8, 'Sơ đồ hiệu ứng nhà kính + ba con số chốt (nhiệt độ, CO₂, mực nước biển)', { fs: 11, fill: muted });
+  const colW = (w - 2 * 12) / 3;
+  [['Bức xạ mặt trời vào', 'Khí nhà kính giữ nhiệt'], ['Bề mặt phản xạ nhiệt', 'Nhiệt tích luỹ trong khí quyển']].forEach((pair, i) => {
+    s += b(x + i * (colW * 0.62 + 12), y + 4, Math.round(colW * 0.62), 56, pair[i], { fs: 10 });
+  });
+  s += b(x + Math.round(colW * 1.3) + 24, y + 4, Math.round(w - colW * 1.3 - 24), 56, 'CO₂ 420 ppm (thời tiền công nghiệp 280) · CH₄ GWP ≈ 28 · +1,1 °C · nước biển +3,4 mm/năm', { fs: 10 });
+  s += t(x, y + 82, 'Hai nhóm giải pháp: Giảm nhẹ (cắt phát thải) và Thích ứng (chống chịu tác động) — xem thêm mô hình 3D ở trang chủ', { fs: 10, fill: muted });
+  return s;
+}
+
+function binWidget(x, y, w) {
+  let s = t(x, y - 8, 'Ba thùng rác + thời gian phân hủy của từng loại chất thải', { fs: 11, fill: muted });
+  const colW = (w - 2 * 12) / 3;
+  ['Có thể tái chế\n(chai nhựa, giấy, kim loại)', 'Chất thải hữu cơ\n(thực phẩm, vườn)', 'Còn lại / độc hại\n(pin, bóng đèn)'].forEach((lb, i) => {
+    s += b(x + i * (colW + 12), y + 4, colW, 56, lb, { fs: 10 });
+  });
+  const decay = [['Giấy', '2–6 tháng'], ['Vỏ trái cây', '3–6 tháng'], ['Nhựa PET', '~450 năm'], ['Thuỷ tinh', '~1 triệu năm']];
+  decay.forEach((d, i) => {
+    const dy = y + 70 + i * 18;
+    s += t(x, dy, d[0], { fs: 10, fill: ink });
+    s += b(x + 110, dy - 10, Math.round((w - 200) * (0.2 + i * 0.26)), 12, '', { fill: '#eef2f7', stroke: 'none', rx: 4 });
+    s += t(x + w, dy, d[1], { fs: 10, anchor: 'end', fill: muted });
+  });
+  return s;
+}
+
+const trackPages = [
+  {
+    file: 'track-01-khong-khi.svg', idx: 1, h1: 'Ô nhiễm không khí và chỉ số AQI', h3: 'Đọc chỉ số ô nhiễm không khí',
+    title: '01a · Chặng 1 · Ô nhiễm không khí (trang riêng)',
+    note: 'màn Khách · pages/visitor-track-air-quality.html · 15 câu kiểm tra',
+    chip: 'Đạt 12/15', summary: 'đã làm 1/4 chặng · Mức: Vững',
+    bullets: 'Nguồn phát thải · nghịch nhiệt và lặng gió · nhóm nhạy cảm · PM2.5 ≤ 2,5 µm vào phế nang và máu',
+    widget: bandWidget,
+    demoNote: 'Số liệu trên dải lấy từ bản ghi mẫu assets/data/db.json (minh hoạ, không phải quan trắc thật)',
+    quizCount: 15, qText: 'PM2.5 là hạt bụi có kích thước như thế nào?',
+    options: ['Hạt to, dễ nhìn thấy bằng mắt', '≤ 2,5 µm — nhỏ gấp ~20 lần sợi tóc', 'Chỉ xuất hiện ở nông thôn', 'Tan hết trong nước mưa'], pick: 1,
+    explain: 'Sau mỗi câu: [Giải thích] hiển thị lý do đáp án đúng · sai vẫn sang câu kế, chỉ tổng kết mới tính điểm.',
+    next: 'Chặng 2 · Nước và sinh thái →',
+  },
+  {
+    file: 'track-02-nuoc.svg', idx: 2, h1: 'Nước và sinh thái', h3: 'COD, oxy hoà tan và phú dưỡng',
+    title: '01b · Chặng 2 · Nước và sinh thái (trang riêng)',
+    note: 'màn Khách · pages/visitor-track-water.html · 15 câu kiểm tra',
+    chip: 'Chưa kiểm tra', summary: 'chưa làm bài chặng này',
+    bullets: 'COD cao → vi khuẩn tiêu thụ oxy → DO giảm · cá chết · tảo nở hoa · chuỗi thức ăn và vai trò của rừng ngập mặn',
+    widget: codWidget,
+    demoNote: 'Hệ số quy đổi COD → DO là mô phỏng đơn giản phục vụ giảng dạy',
+    quizCount: 15, qText: 'COD phản ánh điều gì trong nước?',
+    options: ['Lượng oxy cần để oxy hoá chất hữu cơ', 'Nồng độ clo còn lại', 'Độ màu của nước', 'Tổng vi khuẩn coliform'], pick: 0,
+    explain: 'Kéo thanh trượt COD ở Bước 1 để thấy DO và trạng thái cá/tảo đổi theo · câu hỏi lấy từ cùng nội dung.',
+    next: 'Chặng 3 · Biến đổi khí hậu →',
+  },
+  {
+    file: 'track-03-khi-hau.svg', idx: 3, h1: 'Biến đổi khí hậu xảy ra như thế nào', h3: 'Hiệu ứng nhà kính và hệ quả',
+    title: '01c · Chặng 3 · Biến đổi khí hậu (trang riêng)',
+    note: 'màn Khách · pages/visitor-track-climate.html · 15 câu kiểm tra',
+    chip: 'Chưa kiểm tra', summary: 'chưa làm bài chặng này',
+    bullets: 'CO₂ / CH₄ / N₂O · băng tan làm giảm suất phản chiếu · nước biển dâng · phân bố lại mùa vụ',
+    widget: ghsWidget,
+    demoNote: 'Số liệu tham khảo toàn cầu (IPAA/WMO) — ghi rõ nguồn khi thuyết minh',
+    quizCount: 15, qText: 'Mục tiêu giữ mức ấm lên toàn cầu theo Thoả thuận Paris là?',
+    options: ['1,5 °C và cố gắng không quá 2 °C', '5 °C', 'Không giới hạn', '0 °C tuyệt đối'], pick: 0,
+    explain: 'Câu hỏi phân biệt rõ giảm nhẹ (cắt phát thải) và thích ứng (chống chịu tác động).',
+    next: 'Chặng 4 · Tái chế và giải pháp →',
+  },
+  {
+    file: 'track-04-tai-che.svg', idx: 4, h1: 'Phân loại rác và vòng đời vật liệu', h3: '3R/5R và vòng đời vật liệu',
+    title: '01d · Chặng 4 · Tái chế và giải pháp (trang riêng)',
+    note: 'màn Khách · pages/visitor-track-recycle.html · 15 câu kiểm tra',
+    chip: 'Chưa kiểm tra', summary: 'chưa làm bài chặng này',
+    bullets: 'Prefer thứ tự: Từ chối → Giảm → Sử dụng lại → Sửa chữa → Tái chế · nhôm tái chế tiết kiệm ~95 % năng lượng',
+    widget: binWidget,
+    demoNote: 'Liên kết sang cẩm nang tái chế và mô hình 3D ở trang chủ',
+    quizCount: 15, qText: 'Vật liệu nào tái chế tiết kiệm năng lượng nhất so với sản xuất mới?',
+    options: ['Nhôm (~95 % năng lượng)', 'Gạch vỡ', 'Bê tông', 'Pin đã qua sử dụng'], pick: 0,
+    explain: 'Kết quả chặng 4 hiển thị kèm lời giải, tiến độ gộp vào thẻ chặng ở trang chủ.',
+    next: 'Về mô hình môi trường ở trang chủ →',
+  },
+];
 
 // 02 – Air Quality News
 screens.push({ file: '02-visitor-air-quality-news.svg', build: () => page({ role: 'guest', title: '02 · Bản tin ô nhiễm (Air Quality News)', note: 'tooltip ngưỡng là điểm nhấn trực quan', body: (x, y, w) => {
@@ -485,7 +631,7 @@ function sitemap() {
   let s = t(48, 60, 'Sitemap hệ thống GreenLesson (24 màn · 4 vai trò)', { fs: 24, weight: '700', fill: ink });
   s += t(48, 86, 'BTL-30 · CSE122 · Nhóm 30', { fs: 13, fill: muted });
   const cols = [
-    ['Khách (3)', ['index.html\nTrang chủ / Course Overview', 'visitor-air-quality-news.html\nBản tin ô nhiễm', 'visitor-recycle-guide.html\nCẩm nang tái chế']],
+    ['Khách (3 + 4 chặng)', ['index.html\nTrang chủ / Course Overview', 'visitor-air-quality-news.html\nBản tin ô nhiễm', 'visitor-recycle-guide.html\nCẩm nang tái chế', 'visitor-track-air-quality.html\nChặng 1 · không khí', 'visitor-track-water.html\nChặng 2 · nước', 'visitor-track-climate.html\nChặng 3 · khí hậu', 'visitor-track-recycle.html\nChặng 4 · tái chế']],
     ['Sinh viên (5)', ['student-dashboard.html', 'student-lesson-view.html', 'student-sensor-dashboard.html', 'student-exercise-do.html', 'student-recycle-sim.html']],
     ['Giảng viên (5)', ['teacher-dashboard.html', 'teacher-lesson-manage.html', 'teacher-station-manage.html', 'teacher-exercise-build.html', 'teacher-grading.html']],
     ['Quản trị viên (3)', ['admin-dashboard.html', 'admin-user-management.html', 'admin-recycle-management.html']],
@@ -497,9 +643,10 @@ function sitemap() {
     s += t(x, 140, col[0], { fs: 16, weight: '700', fill: ink });
     col[1].forEach((it, j) => { s += b(x, 160 + j * 92, cw, 76, it, { fs: 12 }); });
   });
+  s += t(48, 828, 'Bốn trang chặng 01a–01d nằm ngoài danh mục 24 màn bắt buộc (màn bổ trợ, cùng nhóm với khung chatbot).', { fs: 13, fill: muted });
   s += t(48, 900, 'Khối dùng chung (8 màn): login · register · forgot-password · profile · settings · notifications · 403 · 404', { fs: 13, fill: muted });
   s += t(48, 924, 'Tính năng trực quan hóa: 06 biểu đồ Canvas · 08 mô phỏng tái chế · 02 tooltip ngưỡng · 07 bài tập từng bước', { fs: 13, fill: muted });
-  s += t(48, 948, 'Trang chủ 01: 4 chặng, mỗi chặng 15 câu — bước 1 lý thuyết tương tác (dải AQI, COD→DO), bước 2 kiểm tra toàn bề rộng', { fs: 13, fill: muted });
+  s += t(48, 948, 'Trang chủ 01: 4 thẻ chặng → mỗi chặng một trang riêng, Bước 1 lý thuyết tương tác, Bước 2 kiểm tra 15 câu (lý thuyết ẩn)', { fs: 13, fill: muted });
   return svgWrap(W, H, s);
 }
 
@@ -521,7 +668,8 @@ function mobile(title, note, items) {
 }
 
 const mobiles = [
-  ['mobile-01-index.svg', mobile('01 · Trang chủ', 'mobile 375px · lộ trình 2 bước: lý thuyết rồi kiểm tra 15 câu', [['100', 'Hero: giới thiệu môn\n[Nút Đăng nhập]'], ['56', 'Lộ trình: tab 1|2|3|4 · Bước 1 lý thuyết | Bước 2 kiểm tra 15 câu'], ['94', 'Lý thuyết chặng đang chọn\n[dải AQI 5 mức · trượt COD → DO]'], ['114', 'Kiểm tra cuối chặng · Câu 1/15 (lý thuyết bị ẩn)\n4 đáp án xáo trộn · [Giải thích] [Tiếp →]'], ['140', 'Mô hình 3D tương tác\n[kịch bản] · thanh trượt · AQI ước tính'], ['56', 'Bản tin ô nhiễm (lọc theo mức)'], ['40', 'Cẩm nang tái chế']])],
+  ['mobile-01-index.svg', mobile('01 · Trang chủ', 'mobile 375px · 4 thẻ chặng, mỗi chặng mở ra một trang riêng', [['100', 'Hero: giới thiệu môn\n[Nút Đăng nhập]'], ['94', 'Lộ trình: 4 thẻ chặng xếp dọc\n[1 Ô nhiễm] [2 Nước] [3 Khí hậu] [4 Tái chế]'], ['56', 'Mỗi thẻ: chip tiến độ + [Vào chặng →]'], ['140', 'Mô hình 3D tương tác\n[kịch bản] · thanh trượt · AQI ước tính'], ['56', 'Bản tin ô nhiễm (lọc theo mức)'], ['40', 'Cẩm nang tái chế']])],
+  ['mobile-06-track-page.svg', mobile('01a · Trang chặng 1', 'mobile 375px · pages/visitor-track-air-quality.html', [['56', '← Lộ trình 4 chặng · Đăng nhập'], ['76', 'Chặng 1/4 · Ô nhiễm không khí và chỉ số AQI\nchip: Đạt 12/15 · tiến độ'], ['56', 'Bước 1 · Lý thuyết (đang hiện)'], ['40', 'Bước 2 · Kiểm tra 15 câu'], ['150', 'Lý thuyết + dải AQI 5 mức bấm được\n(panel khuyến cáo ngay dưới)'], ['114', 'Kiểm tra cuối chặng · Câu 1/15 (lý thuyết bị ẩn)\n4 đáp án xáo trộn · [Giải thích] [Tiếp →]'], ['56', 'Điều hướng: ← chặng trước | chặng sau →']])],
   ['mobile-02-sensor-dashboard.svg', mobile('06 · Dashboard cảm biến', 'mobile 375px · bản mẫu', [['60', 'Trạm: Cầu Giấy ▾'], ['60', 'AQI 128 · Kém'], ['60', 'PM2.5 35 · COD 28'], ['210', 'Biểu đồ Canvas (thu nhỏ, vuốt ngang)'], ['60', '＋ Thêm số liệu'], ['80', 'Bảng readings (cuộn ngang)']])],
   ['mobile-03-grading.svg', mobile('13 · Chấm bài', 'mobile 375px · bản mẫu', [['90', 'Danh sách bài nộp (3)'], ['190', 'Bài làm chi tiết (stepper)'], ['70', 'Điểm (0–10) [____]'], ['70', 'Nhận xét [________]'], ['60', '[Trả điểm]']])],
   ['mobile-04-user-management.svg', mobile('15 · Quản lý người dùng', 'mobile 375px · bản mẫu', [['60', 'Tìm kiếm + lọc vai trò'], ['50', 'Nguyễn Văn A · SV · Hoạt động'], ['50', 'Trần Thị B · SV · Hoạt động'], ['50', 'Lê Văn C · GV · Hoạt động'], ['50', 'Phạm D · SV · Vô hiệu hóa'], ['60', '＋ Tạo tài khoản']])],
@@ -634,6 +782,10 @@ fs.writeFileSync(path.join(OUT, '00-sitemap.svg'), sitemap(), 'utf8');
 count++;for (const sc of screens) {
   ACTIVE_ID = ACTIVE[sc.file.slice(0, 2)] == null ? 0 : ACTIVE[sc.file.slice(0, 2)];
   fs.writeFileSync(path.join(OUT, sc.file), sc.build(), 'utf8');
+  count++;
+}
+for (const tp of trackPages) {
+  fs.writeFileSync(path.join(OUT, tp.file), trackFrame(tp), 'utf8');
   count++;
 }
 for (const [file, svg] of mobiles) {

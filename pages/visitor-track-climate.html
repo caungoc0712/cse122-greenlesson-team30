@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Chặng 3 của lộ trình GreenLesson: hiệu ứng nhà kính, CO2/CH4/N2O, nước biển dâng và bài kiểm tra 15 câu." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Chặng 3 · Biến đổi khí hậu – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body class="track-page" data-track="3">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
+            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">GreenLesson</span>
+      </a>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" href="../index.html#lo-trinh">← Lộ trình 4 chặng</a>
+        <a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section track-hero">
+      <div class="container">
+        <p class="eyebrow">Lộ trình học · Chặng 3/4</p>
+        <h1 class="page-title">Biến đổi khí hậu xảy ra như thế nào</h1>
+        <p class="section-sub">
+          Bước 1 đọc lý thuyết kèm sơ đồ bức xạ và ba con số nền. Bước 2 làm bài kiểm tra 15 câu — khi vào làm bài,
+          khối lý thuyết được ẩn đi để điểm số phản ánh đúng kiến thức của bạn.
+        </p>
+        <p class="track-hero-meta">
+          <span class="track-chip" data-chip="3">Chưa kiểm tra</span>
+          <span id="track-summary">Tiến độ: chưa làm bài kiểm tra nào · mỗi chặng 15 câu.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="lo-trinh">
+      <div class="container">
+        <div class="tracks">
+          <div class="track-panel is-active" data-step="theory" id="track-panel-3">
+            <div class="track-steps">
+              <button class="step-btn is-active" type="button" data-step="theory" aria-current="step">Bước 1 · Lý thuyết và hình tương tác</button>
+              <button class="step-btn" type="button" data-step="quiz" aria-current="false">Bước 2 · Kiểm tra cuối chặng · 15 câu</button>
+            </div>
+            <article class="theory">
+              <h3>Lớp khí nhà kính dày lên từng năm</h3>
+              <p>
+                Hiệu ứng nhà kính vốn là hiện tượng tự nhiên giúp Trái Đất ấm đủ để sống. Vấn đề nằm ở phần
+                <em>gia tăng</em>: CO₂, CH₄ và N₂O từ đốt nhiên liệu hóa thạch, chăn nuôi và phá rừng giữ thêm
+                nhiệt trong khí quyển, làm nền nhiệt tăng và thời tiết cực đoan dày hơn.
+              </p>
+              <svg class="ghs-diagram" viewBox="0 0 460 190" role="img" aria-label="Sơ đồ bức xạ mặt trời tới mặt đất và bị lớp khí nhà kính giữ lại">
+                <defs>
+                  <linearGradient id="ghsSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#e0f2fe" /><stop offset="1" stop-color="#f0fdf4" />
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="0" width="460" height="190" rx="14" fill="url(#ghsSky)" />
+                <circle cx="52" cy="42" r="18" fill="#facc15" />
+                <path d="M74 52 L150 118" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 5" fill="none" />
+                <path d="M150 118 L210 58" stroke="#fb923c" stroke-width="2.5" stroke-dasharray="5 5" fill="none" />
+                <ellipse cx="230" cy="74" rx="150" ry="24" fill="#94a3b8" opacity="0.35" />
+                <text x="230" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Lớp khí nhà kính</text>
+                <path d="M210 58 L266 104" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5 5" fill="none" />
+                <rect x="0" y="150" width="460" height="40" fill="#16a34a" opacity="0.22" />
+                <text x="16" y="176" font-size="12" font-weight="700" fill="#14532d">Mặt đất / mặt nước</text>
+                <text x="330" y="140" font-size="11.5" fill="#7c2d12">Nhiệt bị bức xạ lại ↓</text>
+              </svg>
+              <ul class="stat-row">
+                <li><strong>+1,1 °C</strong><span>Nhiệt độ trung bình toàn cầu so với thời kỳ tiền công nghiệp</span></li>
+                <li><strong>~420 ppm</strong><span>Nồng độ CO₂ trong khí quyển</span></li>
+                <li><strong>+3,4 mm/năm</strong><span>Mực nước biển dâng trung bình</span></li>
+              </ul>
+              <p class="model-note">Ba con số trên là số liệu tham khảo toàn cầu lấy từ tài liệu giảng dạy, không phải số liệu quan trắc của website GreenLesson.</p>
+              <p class="theory-cta">
+                <button class="btn btn-primary btn-sm" type="button" data-go-quiz>Làm kiểm tra cuối chặng · 15 câu</button>
+              </p>
+            </article>
+            <div class="track-quiz" id="quiz-3" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <nav class="track-pager" aria-label="Chuyển chặng học">
+          <a class="btn btn-ghost btn-sm" href="visitor-track-water.html">← Chặng 2 · Nước và sinh thái</a>
+          <a class="btn btn-primary btn-sm" href="visitor-track-recycle.html">Chặng 4 · Tái chế và giải pháp →</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>© 2026 GreenLesson · Nhóm 30 · CSE122 · <a href="../index.html">Trang chủ</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/modules/tracks.js"></script>
+</body>
+</html>

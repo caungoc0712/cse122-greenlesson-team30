@@ -189,16 +189,12 @@
 }
 
 @media (max-width: 1080px) {
-  .track-panel.is-active {
-    grid-template-columns: 1fr;
+  .track-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 900px) {
-  .track-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .cod-readout {
     grid-template-columns: 1fr;
   }
@@ -214,6 +210,10 @@
 }
 
 @media (max-width: 760px) {
+  .track-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .track-summary {
     max-width: none;
     width: 100%;
@@ -235,13 +235,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .track-tab {
-    padding: 12px;
-    gap: 8px;
-  }
-
-  .track-tab-text small {
-    display: none;
+  .track-card {
+    padding: 16px 14px;
   }
 
   .track-chip {
@@ -255,14 +250,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track-tab,
+  .track-card,
   .band-seg,
   .cod-bar-fill,
   .quiz-dot {
     transition: none;
   }
 
-  .track-tab:hover,
+  .track-card:hover,
   .band-seg:hover,
   .quiz-dot.is-current {
     transform: none;
@@ -270,12 +265,6 @@
 }
 
 /* ---------- Bước lý thuyết / kiểm tra (bổ sung) ---------- */
-
-@media (max-width: 900px) {
-  .track-panel.is-active[data-step="quiz"] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 @media (max-width: 560px) {
   .track-steps {
@@ -302,5 +291,18 @@
   .step-btn:hover {
     transition: none;
     transform: none;
+  }
+}
+
+/* ---------- Trang chặng học riêng (bổ sung) ---------- */
+
+@media (max-width: 760px) {
+  .page-title {
+    font-size: 1.55rem;
+  }
+
+  .track-pager .btn {
+    width: 100%;
+    text-align: center;
   }
 }

@@ -4,7 +4,7 @@
 - **Mã đề tài:** BTL-30
 - **Nhóm:** 30 – 3 sinh viên
 - **Loại sản phẩm:** Web frontend nhiều vai trò (nguyên mẫu), dữ liệu qua mock API (JSON Server / LocalStorage)
-- **Trạng thái hiện tại:** Mốc 1 – Chốt đề tài, phân tích nghiệp vụ, thiết kế Figma, chuẩn bị kho mã nguồn. Đã chạy được: trang chủ (lộ trình 4 chặng có lý thuyết tương tác + kiểm tra 15 câu mỗi chặng, kèm chatbot Trợ lý Xanh), đăng nhập, đăng ký.
+- **Trạng thái hiện tại:** Mốc 1 – Chốt đề tài, phân tích nghiệp vụ, thiết kế Figma, chuẩn bị kho mã nguồn. Đã chạy được: trang chủ (4 thẻ chặng học, mỗi chặng là một trang riêng gồm lý thuyết tương tác + kiểm tra 15 câu, kèm chatbot Trợ lý Xanh), đăng nhập, đăng ký.
 
 ## Thành viên
 
@@ -42,7 +42,7 @@ project-root/
 ├── index.html           # Trang chủ / Course Overview (màn Khách)
 ├── docs/                # tài liệu dự án
 ├── design/              # link thiết kế Figma + bộ wireframe SVG
-├── pages/               # HTML các màn con (hiện có login, register; còn lại ở Mốc 2)
+├── pages/               # HTML các màn con (login, register + 4 trang chặng học; các màn còn lại ở Mốc 2)
 ├── assets/
 │   ├── data/            # db.json, dữ liệu mẫu
 │   └── images/          # hình ảnh, icon

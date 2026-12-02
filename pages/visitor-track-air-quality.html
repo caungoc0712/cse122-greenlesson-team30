@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Chặng 1 của lộ trình GreenLesson: chỉ số AQI, bụi mịn PM2.5, nghịch nhiệt và bài kiểm tra 15 câu." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Chặng 1 · Ô nhiễm không khí – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body class="track-page" data-track="1">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
+            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">GreenLesson</span>
+      </a>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" href="../index.html#lo-trinh">← Lộ trình 4 chặng</a>
+        <a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section track-hero">
+      <div class="container">
+        <p class="eyebrow">Lộ trình học · Chặng 1/4</p>
+        <h1 class="page-title">Ô nhiễm không khí và chỉ số AQI</h1>
+        <p class="section-sub">
+          Bước 1 đọc lý thuyết kèm dải AQI tương tác. Bước 2 làm bài kiểm tra 15 câu — khi vào làm bài,
+          khối lý thuyết được ẩn đi để điểm số phản ánh đúng kiến thức của bạn.
+        </p>
+        <p class="track-hero-meta">
+          <span class="track-chip" data-chip="1">Chưa kiểm tra</span>
+          <span id="track-summary">Tiến độ: chưa làm bài kiểm tra nào · mỗi chặng 15 câu.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="lo-trinh">
+      <div class="container">
+        <div class="tracks">
+          <div class="track-panel is-active" data-step="theory" id="track-panel-1">
+            <div class="track-steps">
+              <button class="step-btn is-active" type="button" data-step="theory" aria-current="step">Bước 1 · Lý thuyết và hình tương tác</button>
+              <button class="step-btn" type="button" data-step="quiz" aria-current="false">Bước 2 · Kiểm tra cuối chặng · 15 câu</button>
+            </div>
+            <article class="theory">
+              <h3>Đọc chỉ số ô nhiễm không khí</h3>
+              <p>
+                Không khí ô nhiễm được tóm lại thành một con số dễ so sánh: <strong>AQI</strong>
+                (Air Quality Index). AQI càng cao thì càng xấu, và mỗi khoảng giá trị tương ứng một màu,
+                một khuyến cáo khác nhau. Chỉ số đi kèm hay dùng nhất là <strong>PM2.5</strong> — hạt bụi
+                có đường kính ≤ 2,5 µm, nhỏ gấp ~20 lần sợi tóc nên đi sâu vào phế nang và vào máu.
+              </p>
+              <ul class="theory-list">
+                <li><strong>Nguồn phát thải:</strong> giao thông, đốt rơm rạ, xây dựng, nhà máy nhiệt điện.</li>
+                <li><strong>Điều kiện thời tiết:</strong> nghịch nhiệt và lặng gió khiến bụi tích tụ sát mặt đất.</li>
+                <li><strong>Nhóm nhạy cảm:</strong> trẻ em, người cao tuổi, người mắc bệnh hô hấp – tim mạch.</li>
+              </ul>
+
+              <div class="aqi-band" id="aqi-band">
+                <p class="widget-title">Dải AQI — bấm vào từng mức để xem khuyến cáo</p>
+                <div class="band-rail" role="group" aria-label="Năm mức AQI">
+                  <button class="band-seg seg-tot" type="button" data-band="tot" aria-pressed="false"><span>Tốt</span><small>0–50</small></button>
+                  <button class="band-seg seg-tb" type="button" data-band="tb" aria-pressed="false"><span>Trung bình</span><small>51–100</small></button>
+                  <button class="band-seg seg-kem" type="button" data-band="kem" aria-pressed="false"><span>Kém</span><small>101–150</small></button>
+                  <button class="band-seg seg-xau" type="button" data-band="xau" aria-pressed="false"><span>Xấu</span><small>151–200</small></button>
+                  <button class="band-seg seg-nguyhai" type="button" data-band="nguyhai" aria-pressed="false"><span>Nguy hại</span><small>&gt; 200</small></button>
+                </div>
+                <p class="band-marker" id="band-marker" hidden></p>
+                <div class="band-detail" id="band-detail" aria-live="polite">
+                  <p class="band-detail-title">Chọn một mức ở trên</p>
+                  <p class="band-detail-text">Mỗi mức hiển thị ngưỡng, tác động tới sức khỏe và việc nên làm.</p>
+                </div>
+              </div>
+              <p class="model-note">Số liệu gắn trên dải AQI lấy từ bản ghi mẫu trong <code>assets/data/db.json</code>, dùng để minh hoạ cách đọc chỉ số.</p>
+              <p class="theory-cta">
+                <button class="btn btn-primary btn-sm" type="button" data-go-quiz>Làm kiểm tra cuối chặng · 15 câu</button>
+              </p>
+            </article>
+            <div class="track-quiz" id="quiz-1" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <nav class="track-pager" aria-label="Chuyển chặng học">
+          <a class="btn btn-ghost btn-sm" href="../index.html#lo-trinh">← Tất cả 4 chặng</a>
+          <a class="btn btn-primary btn-sm" href="visitor-track-water.html">Chặng 2 · Nước và sinh thái →</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>© 2026 GreenLesson · Nhóm 30 · CSE122 · <a href="../index.html">Trang chủ</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/modules/tracks.js"></script>
+</body>
+</html>

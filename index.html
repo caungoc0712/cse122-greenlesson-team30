@@ -84,227 +84,42 @@
           <div>
             <h2 class="section-title">Lộ trình học 4 chặng</h2>
             <p class="section-sub">
-              Chọn một chặng để đọc lý thuyết kèm hình tương tác, rồi bấm sang bước Kiểm tra. Mỗi chặng có 15 câu
-              trắc nghiệm; khi làm bài, phần lý thuyết được ẩn đi để điểm số phản ánh đúng kiến thức của bạn.
+              Mỗi chặng là một trang riêng: Bước 1 đọc lý thuyết kèm hình tương tác, Bước 2 làm 15 câu trắc nghiệm.
+              Ở bước kiểm tra, phần lý thuyết được ẩn đi để điểm số phản ánh đúng kiến thức của bạn; tiến độ lưu trên máy bạn.
             </p>
           </div>
           <p class="track-summary" id="track-summary">Tiến độ: chưa làm bài kiểm tra nào.</p>
         </div>
 
-        <div class="tracks">
-          <div class="track-tabs" role="tablist" aria-label="Bốn chặng học">
-            <button class="track-tab is-active" type="button" role="tab" id="track-tab-1" aria-controls="track-panel-1" aria-selected="true">
-              <span class="track-num" aria-hidden="true">1</span>
-              <span class="track-tab-text">
-                <strong>Ô nhiễm môi trường</strong>
-                <small>AQI, bụi mịn PM2.5, tác động sức khỏe</small>
-              </span>
-              <span class="track-chip" data-chip="1">Chưa kiểm tra</span>
-            </button>
-            <button class="track-tab" type="button" role="tab" id="track-tab-2" aria-controls="track-panel-2" aria-selected="false" tabindex="-1">
-              <span class="track-num" aria-hidden="true">2</span>
-              <span class="track-tab-text">
-                <strong>Sinh thái</strong>
-                <small>Chuỗi thức ăn, COD, phú dưỡng</small>
-              </span>
-              <span class="track-chip" data-chip="2">Chưa kiểm tra</span>
-            </button>
-            <button class="track-tab" type="button" role="tab" id="track-tab-3" aria-controls="track-panel-3" aria-selected="false" tabindex="-1">
-              <span class="track-num" aria-hidden="true">3</span>
-              <span class="track-tab-text">
-                <strong>Biến đổi khí hậu</strong>
-                <small>Khí nhà kính, kịch bản ứng phó</small>
-              </span>
-              <span class="track-chip" data-chip="3">Chưa kiểm tra</span>
-            </button>
-            <button class="track-tab" type="button" role="tab" id="track-tab-4" aria-controls="track-panel-4" aria-selected="false" tabindex="-1">
-              <span class="track-num" aria-hidden="true">4</span>
-              <span class="track-tab-text">
-                <strong>Tái chế &amp; giải pháp</strong>
-                <small>Phân loại, quy trình, 3R</small>
-              </span>
-              <span class="track-chip" data-chip="4">Chưa kiểm tra</span>
-            </button>
-          </div>
-
-          <div class="track-body">
-            <div class="track-panel is-active" role="tabpanel" id="track-panel-1" aria-labelledby="track-tab-1" data-step="theory" tabindex="0">
-              <div class="track-steps">
-                <button class="step-btn is-active" type="button" data-step="theory" aria-current="step">Bước 1 · Lý thuyết và hình tương tác</button>
-                <button class="step-btn" type="button" data-step="quiz" aria-current="false">Bước 2 · Kiểm tra cuối chặng · 15 câu</button>
-              </div>
-              <article class="theory">
-                <h3>Chặng 1 · Đọc chỉ số ô nhiễm không khí</h3>
-                <p>
-                  Không khí ô nhiễm được tóm lại thành một con số dễ so sánh: <strong>AQI</strong>
-                  (Air Quality Index). AQI càng cao thì càng xấu, và mỗi khoảng giá trị tương ứng một màu,
-                  một khuyến cáo khác nhau. Chỉ số đi kèm hay dùng nhất là <strong>PM2.5</strong> — hạt bụi
-                  có đường kính ≤ 2,5 µm, nhỏ gấp ~20 lần sợi tóc nên đi sâu vào phế nang và vào máu.
-                </p>
-                <ul class="theory-list">
-                  <li><strong>Nguồn phát thải:</strong> giao thông, đốt rơm rạ, xây dựng, nhà máy nhiệt điện.</li>
-                  <li><strong>Điều kiện thời tiết:</strong> nghịch nhiệt và lặng gió khiến bụi tích tụ sát mặt đất.</li>
-                  <li><strong>Nhóm nhạy cảm:</strong> trẻ em, người cao tuổi, người mắc bệnh hô hấp – tim mạch.</li>
-                </ul>
-
-                <div class="aqi-band" id="aqi-band">
-                  <p class="widget-title">Dải AQI — bấm vào từng mức để xem khuyến cáo</p>
-                  <div class="band-rail" role="group" aria-label="Năm mức AQI">
-                    <button class="band-seg seg-tot" type="button" data-band="tot" aria-pressed="false"><span>Tốt</span><small>0–50</small></button>
-                    <button class="band-seg seg-tb" type="button" data-band="tb" aria-pressed="false"><span>Trung bình</span><small>51–100</small></button>
-                    <button class="band-seg seg-kem" type="button" data-band="kem" aria-pressed="false"><span>Kém</span><small>101–150</small></button>
-                    <button class="band-seg seg-xau" type="button" data-band="xau" aria-pressed="false"><span>Xấu</span><small>151–200</small></button>
-                    <button class="band-seg seg-nguyhai" type="button" data-band="nguyhai" aria-pressed="false"><span>Nguy hại</span><small>&gt; 200</small></button>
-                  </div>
-                  <p class="band-marker" id="band-marker" hidden></p>
-                  <div class="band-detail" id="band-detail" aria-live="polite">
-                    <p class="band-detail-title">Chọn một mức ở trên</p>
-                    <p class="band-detail-text">Mỗi mức hiển thị ngưỡng, tác động tới sức khỏe và việc nên làm.</p>
-                  </div>
-                </div>
-                <p class="theory-cta">
-                  <button class="btn btn-primary btn-sm" type="button" data-go-quiz>Làm kiểm tra cuối chặng · 15 câu</button>
-                </p>
-              </article>
-              <div class="track-quiz" id="quiz-1" aria-live="polite"></div>
-            </div>
-
-            <div class="track-panel" role="tabpanel" id="track-panel-2" aria-labelledby="track-tab-2" data-step="theory" tabindex="0" hidden>
-              <div class="track-steps">
-                <button class="step-btn is-active" type="button" data-step="theory" aria-current="step">Bước 1 · Lý thuyết và hình tương tác</button>
-                <button class="step-btn" type="button" data-step="quiz" aria-current="false">Bước 2 · Kiểm tra cuối chặng · 15 câu</button>
-              </div>
-              <article class="theory">
-                <h3>Chặng 2 · Nước, COD và sự sống trong hệ sinh thái</h3>
-                <p>
-                  <strong>COD</strong> (Chemical Oxygen Demand) cho biết lượng oxy cần dùng để oxy hoá hết chất
-                  hữu cơ trong nước — COD cao nghĩa là nước "bẩn" nhiều. Oxy hoà tan (<strong>DO</strong>) là thứ
-                  cá và thủy sinh cần để thở. Khi chất hữu cơ và dinh dưỡng (N, P) đổ ra sông, vi khuẩn phân hủy
-                  chúng tiêu tốn oxy, tảo nở hoa rồi chết dần: đó là <strong>hiện tượng phú dưỡng</strong>.
-                </p>
-                <ul class="theory-list">
-                  <li><strong>Chuỗi thức ăn:</strong> sinh vật sản xuất → tiêu thụ bậc 1 → tiêu thụ bậc 2 → phân hủy.</li>
-                  <li><strong>Đa dạng sinh học:</strong> hệ nhiều loài phục hồi tốt hơn sau biến động.</li>
-                  <li><strong>Vai trò rừng:</strong> giữ đất, lọc bụi và giữ chất bẩn không chảy ồ ạt ra sông.</li>
-                </ul>
-
-                <div class="cod-widget" id="cod-widget">
-                  <p class="widget-title">Thanh trượt COD — xem oxy hoà tan phản ứng thế nào</p>
-                  <div class="control-head">
-                    <label for="cod-range">COD trong nước</label>
-                    <output id="cod-out" for="cod-range">6 mg/L</output>
-                  </div>
-                  <input id="cod-range" type="range" min="0" max="40" step="1" value="6" aria-describedby="cod-readout" />
-                  <div class="cod-scale" aria-hidden="true">
-                    <span>Sạch 0</span><span>Nhiễm bẩn vừa 20</span><span>Nhiễm nặng 40</span>
-                  </div>
-                  <div class="cod-readout" id="cod-readout">
-                    <div class="cod-meter">
-                      <p class="cod-meter-label">Oxy hoà tan (DO)</p>
-                      <div class="cod-bar"><span class="cod-bar-fill" id="cod-do-fill"></span></div>
-                      <p class="cod-meter-value"><strong id="cod-do">7.9</strong> mg/L</p>
-                    </div>
-                    <svg class="cod-scene" viewBox="0 0 220 120" role="img" aria-label="Sơ lược mặt nước và cá thay đổi theo nồng độ oxy">
-                      <rect x="0" y="0" width="220" height="120" rx="12" fill="#e0f2fe" id="cod-water-bg" />
-                      <path id="cod-wave" d="M0 34 C 40 24 70 44 110 34 C 150 24 186 44 220 34 L220 0 L0 0 Z" fill="#bae6fd" />
-                      <g id="cod-fish" fill="#0369a1">
-                        <path d="M40 78 q18 -12 36 0 q-18 12 -36 0 Z" />
-                        <path d="M76 78 l12 -8 v16 Z" />
-                        <circle cx="50" cy="76" r="2.2" fill="#ffffff" />
-                      </g>
-                      <g id="cod-fish-2" fill="#0ea5e9">
-                        <path d="M126 92 q14 -9 28 0 q-14 9 -28 0 Z" />
-                        <path d="M154 92 l9 -6 v12 Z" />
-                      </g>
-                      <g id="cod-algae" fill="#4d7c0f" opacity="0">
-                        <circle cx="150" cy="56" r="9" /><circle cx="168" cy="70" r="6" /><circle cx="136" cy="66" r="5" />
-                      </g>
-                    </svg>
-                    <p class="cod-note" id="cod-note"></p>
-                  </div>
-                  <p class="model-note">Số liệu mô phỏng theo quan hệ COD – DO thường gặp trong tài liệu môi trường, không phải kết quả quan trắc thật.</p>
-                </div>
-                <p class="theory-cta">
-                  <button class="btn btn-primary btn-sm" type="button" data-go-quiz>Làm kiểm tra cuối chặng · 15 câu</button>
-                </p>
-              </article>
-              <div class="track-quiz" id="quiz-2" aria-live="polite"></div>
-            </div>
-
-            <div class="track-panel" role="tabpanel" id="track-panel-3" aria-labelledby="track-tab-3" data-step="theory" tabindex="0" hidden>
-              <div class="track-steps">
-                <button class="step-btn is-active" type="button" data-step="theory" aria-current="step">Bước 1 · Lý thuyết và hình tương tác</button>
-                <button class="step-btn" type="button" data-step="quiz" aria-current="false">Bước 2 · Kiểm tra cuối chặng · 15 câu</button>
-              </div>
-              <article class="theory">
-                <h3>Chặng 3 · Biến đổi khí hậu xảy ra như thế nào</h3>
-                <p>
-                  Hiệu ứng nhà kính vốn là hiện tượng tự nhiên giúp Trái Đất ấm đủ để sống. Vấn đề nằm ở phần
-                  <em>gia tăng</em>: CO₂, CH₄ và N₂O từ đốt nhiên liệu hóa thạch, chăn nuôi và phá rừng giữ thêm
-                  nhiệt trong khí quyển, làm nền nhiệt tăng và thời tiết cực đoan dày hơn.
-                </p>
-                <svg class="ghs-diagram" viewBox="0 0 460 190" role="img" aria-label="Sơ đồ bức xạ mặt trời tới mặt đất và bị lớp khí nhà kính giữ lại">
-                  <defs>
-                    <linearGradient id="ghsSky" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stop-color="#e0f2fe" /><stop offset="1" stop-color="#f0fdf4" />
-                    </linearGradient>
-                  </defs>
-                  <rect x="0" y="0" width="460" height="190" rx="14" fill="url(#ghsSky)" />
-                  <circle cx="52" cy="42" r="18" fill="#facc15" />
-                  <path d="M74 52 L150 118" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 5" fill="none" />
-                  <path d="M150 118 L210 58" stroke="#fb923c" stroke-width="2.5" stroke-dasharray="5 5" fill="none" />
-                  <ellipse cx="230" cy="74" rx="150" ry="24" fill="#94a3b8" opacity="0.35" />
-                  <text x="230" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Lớp khí nhà kính</text>
-                  <path d="M210 58 L266 104" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5 5" fill="none" />
-                  <rect x="0" y="150" width="460" height="40" fill="#16a34a" opacity="0.22" />
-                  <text x="16" y="176" font-size="12" font-weight="700" fill="#14532d">Mặt đất / mặt nước</text>
-                  <text x="330" y="140" font-size="11.5" fill="#7c2d12">Nhiệt bị bức xạ lại ↓</text>
-                </svg>
-                <ul class="stat-row">
-                  <li><strong>+1,1 °C</strong><span>Nhiệt độ trung bình toàn cầu so với thời kỳ tiền công nghiệp</span></li>
-                  <li><strong>~420 ppm</strong><span>Nồng độ CO₂ trong khí quyển</span></li>
-                  <li><strong>+3,4 mm/năm</strong><span>Mực nước biển dâng trung bình</span></li>
-                </ul>
-                <p class="model-note">Ba con số trên là số liệu tham khảo toàn cầu lấy từ tài liệu giảng dạy, không phải số liệu quan trắc của website GreenLesson.</p>
-                <p class="theory-cta"><button class="btn btn-primary btn-sm" type="button" data-go-quiz>Làm kiểm tra cuối chặng · 15 câu</button></p>
-              </article>
-              <div class="track-quiz" id="quiz-3" aria-live="polite"></div>
-            </div>
-
-            <div class="track-panel" role="tabpanel" id="track-panel-4" aria-labelledby="track-tab-4" data-step="theory" tabindex="0" hidden>
-              <div class="track-steps">
-                <button class="step-btn is-active" type="button" data-step="theory" aria-current="step">Bước 1 · Lý thuyết và hình tương tác</button>
-                <button class="step-btn" type="button" data-step="quiz" aria-current="false">Bước 2 · Kiểm tra cuối chặng · 15 câu</button>
-              </div>
-              <article class="theory">
-                <h3>Chặng 4 · Phân loại rác và vòng đời vật liệu</h3>
-                <p>
-                  Tái chế chỉ hiệu quả khi chất thải được tách đúng ngay từ đầu. Nguyên tắc ưu tiên của 3R/5R là
-                  <strong>Giảm thiểu → Tái sử dụng → Tái chế</strong>: một món đồ không phát sinh thì tốt hơn món đồ
-                  đã dùng rồi mới đem tái chế, vì tái chế vẫn tiêu tốn năng lượng và nước.
-                </p>
-                <ul class="bin-row">
-                  <li class="bin bin-blue"><span class="bin-icon" aria-hidden="true">♻</span><strong>Tái chế</strong><small>Giấy, nhựa cứng, kim loại, thủy tinh</small></li>
-                  <li class="bin bin-green"><span class="bin-icon" aria-hidden="true">☘</span><strong>Hữu cơ</strong><small>Thức ăn thừa, lá cây → phân compost</small></li>
-                  <li class="bin bin-grey"><span class="bin-icon" aria-hidden="true">🗑</span><strong>Khác &amp; nguy hại</strong><small>Nilon bẩn, pin, bóng đèn → thu gom riêng</small></li>
-                </ul>
-                <div class="decay">
-                  <p class="widget-title">Thời gian phân hủy tham khảo (càng dài càng tốn năng lượng tái chế)</p>
-                  <ul class="decay-list">
-                    <li><span>Vỏ chuối</span><span class="decay-bar bar-1"><em></em></span><span class="decay-value">1–2 năm</span></li>
-                    <li><span>Hộp giấy</span><span class="decay-bar bar-2"><em></em></span><span class="decay-value">2–5 năm</span></li>
-                    <li><span>Túi nilon</span><span class="decay-bar bar-3"><em></em></span><span class="decay-value">~20 năm</span></li>
-                    <li><span>Pin, chip điện tử</span><span class="decay-bar bar-4"><em></em></span><span class="decay-value">100+ năm</span></li>
-                    <li><span>Chai nhựa PET</span><span class="decay-bar bar-5"><em></em></span><span class="decay-value">~450 năm</span></li>
-                    <li><span>Chai thủy tinh</span><span class="decay-bar bar-6"><em></em></span><span class="decay-value">Hàng nghìn năm</span></li>
-                  </ul>
-                </div>
-                <p><a class="btn btn-ghost btn-sm" href="#cam-nang">Xem cẩm nang tái chế chi tiết</a></p>
-                <p class="theory-cta"><button class="btn btn-primary btn-sm" type="button" data-go-quiz>Làm kiểm tra cuối chặng · 15 câu</button></p>
-              </article>
-              <div class="track-quiz" id="quiz-4" aria-live="polite"></div>
-            </div>
-          </div>
+        <div class="track-cards">
+          <article class="track-card">
+            <p class="track-card-top"><span class="track-num" aria-hidden="true">1</span><span class="track-chip" data-chip="1">Chưa kiểm tra</span></p>
+            <h3>Ô nhiễm môi trường</h3>
+            <p>Chỉ số AQI, bụi mịn PM2.5, nghịch nhiệt và cách đọc khuyến cáo sức khỏe. Kèm dải AQI tương tác 5 mức.</p>
+            <p class="track-card-meta">Kiểm tra cuối chặng · 15 câu</p>
+            <a class="btn btn-primary btn-sm" href="pages/visitor-track-air-quality.html">Vào chặng 1</a>
+          </article>
+          <article class="track-card">
+            <p class="track-card-top"><span class="track-num" aria-hidden="true">2</span><span class="track-chip" data-chip="2">Chưa kiểm tra</span></p>
+            <h3>Nước và sinh thái</h3>
+            <p>COD, oxy hoà tan, phú dưỡng, chuỗi thức ăn và vai trò của rừng. Kèm thanh trượt COD → DO.</p>
+            <p class="track-card-meta">Kiểm tra cuối chặng · 15 câu</p>
+            <a class="btn btn-primary btn-sm" href="pages/visitor-track-water.html">Vào chặng 2</a>
+          </article>
+          <article class="track-card">
+            <p class="track-card-top"><span class="track-num" aria-hidden="true">3</span><span class="track-chip" data-chip="3">Chưa kiểm tra</span></p>
+            <h3>Biến đổi khí hậu</h3>
+            <p>Hiệu ứng nhà kính, CO&#8322; / CH&#8324; / N&#8322;O, mực nước biển dâng và hai nhóm giải pháp giảm nhẹ &ndash; thích ứng.</p>
+            <p class="track-card-meta">Kiểm tra cuối chặng · 15 câu</p>
+            <a class="btn btn-primary btn-sm" href="pages/visitor-track-climate.html">Vào chặng 3</a>
+          </article>
+          <article class="track-card">
+            <p class="track-card-top"><span class="track-num" aria-hidden="true">4</span><span class="track-chip" data-chip="4">Chưa kiểm tra</span></p>
+            <h3>Tái chế và giải pháp</h3>
+            <p>Phân loại tại nguồn, vòng đời vật liệu, thời gian phân hủy và thứ tự ưu tiên của 3R/5R.</p>
+            <p class="track-card-meta">Kiểm tra cuối chặng · 15 câu</p>
+            <a class="btn btn-primary btn-sm" href="pages/visitor-track-recycle.html">Vào chặng 4</a>
+          </article>
         </div>
       </div>
     </section>

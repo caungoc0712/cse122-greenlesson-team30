@@ -454,42 +454,6 @@
     return copy;
   }
 
-  /* ---------- Tab ---------- */
-
-  function initTabs() {
-    const tabs = Array.from(document.querySelectorAll('.track-tab'));
-    if (!tabs.length) return;
-
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => select(index));
-      tab.addEventListener('keydown', (event) => {
-        const delta = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-        let target = null;
-        if (delta !== undefined) target = (index + delta + tabs.length) % tabs.length;
-        if (event.key === 'Home') target = 0;
-        if (event.key === 'End') target = tabs.length - 1;
-        if (target === null) return;
-        event.preventDefault();
-        select(target);
-        tabs[target].focus();
-      });
-    });
-
-    function select(index) {
-      tabs.forEach((tab, i) => {
-        const active = i === index;
-        tab.classList.toggle('is-active', active);
-        tab.setAttribute('aria-selected', active ? 'true' : 'false');
-        tab.tabIndex = active ? 0 : -1;
-        const panel = document.getElementById(tab.getAttribute('aria-controls'));
-        if (panel) {
-          panel.classList.toggle('is-active', active);
-          panel.hidden = !active;
-        }
-      });
-    }
-  }
-
   /* ---------- Bước lý thuyết / bước kiểm tra ---------- */
 
   function setStep(panel, step) {
@@ -500,9 +464,9 @@
       btn.setAttribute('aria-current', active ? 'step' : 'false');
     });
     if (step === 'quiz') {
-      const heading = panel.querySelector('.quiz-kicker');
-      if (heading) heading.setAttribute('tabindex', '-1');
       panel.querySelector('.track-quiz').scrollIntoView({ block: 'nearest' });
+      const firstOption = panel.querySelector('.quiz-option:not([disabled])');
+      if (firstOption) firstOption.focus();
     }
   }
 
@@ -670,8 +634,8 @@
       btn.type = 'button';
       btn.addEventListener('click', () => {
         if (panel) setStep(panel, 'theory');
-        const tab = document.getElementById('track-tab-' + index);
-        if (tab) tab.focus();
+        const theoryBtn = panel && panel.querySelector('.step-btn');
+        if (theoryBtn) theoryBtn.focus();
       });
       return btn;
     }
@@ -785,19 +749,28 @@
     paintQuestion();
   }
 
-  function init() {
-    if (!document.getElementById('lo-trinh')) return;
+  function purgeStale() {
     Object.keys(progress).forEach((key) => {
       if (!QUIZ[key] || progress[key].total !== QUIZ[key].length) delete progress[key];
     });
-    initTabs();
-    initSteps();
-    initBand();
-    initCod();
-    Object.keys(QUIZ).forEach((key) => {
-      renderQuiz(key);
-      updateChip(key, progress[key]);
-    });
+  }
+
+  function init() {
+    const pageTrack = document.body ? Number(document.body.dataset.track) : 0;
+    purgeStale();
+
+    if (pageTrack && QUIZ[pageTrack]) {
+      initSteps();
+      initBand();
+      initCod();
+      renderQuiz(pageTrack);
+      updateChip(pageTrack, progress[pageTrack]);
+      updateSummary();
+      return;
+    }
+
+    if (!document.getElementById('lo-trinh')) return;
+    Object.keys(QUIZ).forEach((key) => updateChip(key, progress[key]));
     updateSummary();
   }
 
