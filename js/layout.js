@@ -6,6 +6,7 @@ const GreenLessonLayout = (() => {
     ['Mô hình', '#mo-hinh'],
     ['Bản tin', '#ban-tin'],
     ['Cẩm nang', '#cam-nang'],
+    ['Trò chơi', '#tro-choi'],
   ];
 
   const LEAF_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9"/><path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -85,6 +86,7 @@ const GreenLessonLayout = (() => {
             '<li><a href="#mo-hinh">Mô hình môi trường</a></li>' +
             '<li><a href="#ban-tin">Bản tin ô nhiễm</a></li>' +
             '<li><a href="#cam-nang">Cẩm nang tái chế</a></li>' +
+            '<li><a href="#tro-choi">Trò chơi phân loại rác</a></li>' +
           '</ul>' +
         '</div>' +
         '<div class="footer-col">' +

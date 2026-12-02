@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Chặng 2 của lộ trình GreenLesson: COD, oxy hoà tan, phú dưỡng, chuỗi thức ăn và bài kiểm tra 15 câu." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Chặng 2 · Nước và sinh thái – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body class="track-page" data-track="2">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
+            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">GreenLesson</span>
+      </a>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" href="../index.html#lo-trinh">← Lộ trình 4 chặng</a>
+        <span class="header-auth" id="header-auth"><a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section track-hero">
+      <div class="container">
+        <p class="eyebrow">Lộ trình học · Chặng 2/4</p>
+        <h1 class="page-title">Nước, COD và sự sống trong hệ sinh thái</h1>
+        <p class="section-sub">
+          Bước 1 đọc lý thuyết kèm thanh trượt COD → oxy hoà tan. Bước 2 làm bài kiểm tra 15 câu — khi vào làm bài,
+          khối lý thuyết được ẩn đi để điểm số phản ánh đúng kiến thức của bạn.
+        </p>
+        <p class="track-hero-meta">
+          <span class="track-chip" data-chip="2">Chưa kiểm tra</span>
+          <span id="track-summary">Tiến độ: chưa làm bài kiểm tra nào · mỗi chặng 15 câu.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="lo-trinh">
+      <div class="container">
+        <div class="tracks">
+          <div class="track-panel is-active" data-step="theory" id="track-panel-2">
+            <div class="track-steps">
+              <button class="step-btn is-active" type="button" data-step="theory" aria-current="step">Bước 1 · Lý thuyết và hình tương tác</button>
+              <button class="step-btn" type="button" data-step="quiz" aria-current="false">Bước 2 · Kiểm tra cuối chặng · 15 câu</button>
+            </div>
+            <article class="theory">
+              <h3>COD, DO và hiện tượng phú dưỡng</h3>
+              <p>
+                <strong>COD</strong> (Chemical Oxygen Demand) cho biết lượng oxy cần dùng để oxy hoá hết chất
+                hữu cơ trong nước — COD cao nghĩa là nước "bẩn" nhiều. Oxy hoà tan (<strong>DO</strong>) là thứ
+                cá và thủy sinh cần để thở. Khi chất hữu cơ và dinh dưỡng (N, P) đổ ra sông, vi khuẩn phân hủy
+                chúng tiêu tốn oxy, tảo nở hoa rồi chết dần: đó là <strong>hiện tượng phú dưỡng</strong>.
+              </p>
+              <ul class="theory-list">
+                <li><strong>Chuỗi thức ăn:</strong> sinh vật sản xuất → tiêu thụ bậc 1 → tiêu thụ bậc 2 → phân hủy.</li>
+                <li><strong>Đa dạng sinh học:</strong> hệ nhiều loài phục hồi tốt hơn sau biến động.</li>
+                <li><strong>Vai trò rừng:</strong> giữ đất, lọc bụi và giữ chất bẩn không chảy ồ ạt ra sông.</li>
+              </ul>
+
+              <div class="cod-widget" id="cod-widget">
+                <p class="widget-title">Thanh trượt COD — xem oxy hoà tan phản ứng thế nào</p>
+                <div class="control-head">
+                  <label for="cod-range">COD trong nước</label>
+                  <output id="cod-out" for="cod-range">6 mg/L</output>
+                </div>
+                <input id="cod-range" type="range" min="0" max="40" step="1" value="6" aria-describedby="cod-readout" />
+                <div class="cod-scale" aria-hidden="true">
+                  <span>Sạch 0</span><span>Nhiễm bẩn vừa 20</span><span>Nhiễm nặng 40</span>
+                </div>
+                <div class="cod-readout" id="cod-readout">
+                  <div class="cod-meter">
+                    <p class="cod-meter-label">Oxy hoà tan (DO)</p>
+                    <div class="cod-bar"><span class="cod-bar-fill" id="cod-do-fill"></span></div>
+                    <p class="cod-meter-value"><strong id="cod-do">7.9</strong> mg/L</p>
+                  </div>
+                  <svg class="cod-scene" viewBox="0 0 220 120" role="img" aria-label="Sơ lược mặt nước và cá thay đổi theo nồng độ oxy">
+                    <rect x="0" y="0" width="220" height="120" rx="12" fill="#e0f2fe" id="cod-water-bg" />
+                    <path id="cod-wave" d="M0 34 C 40 24 70 44 110 34 C 150 24 186 44 220 34 L220 0 L0 0 Z" fill="#bae6fd" />
+                    <g id="cod-fish" fill="#0369a1">
+                      <path d="M40 78 q18 -12 36 0 q-18 12 -36 0 Z" />
+                      <path d="M76 78 l12 -8 v16 Z" />
+                      <circle cx="50" cy="76" r="2.2" fill="#ffffff" />
+                    </g>
+                    <g id="cod-fish-2" fill="#0ea5e9">
+                      <path d="M126 92 q14 -9 28 0 q-14 9 -28 0 Z" />
+                      <path d="M154 92 l9 -6 v12 Z" />
+                    </g>
+                    <g id="cod-algae" fill="#4d7c0f" opacity="0">
+                      <circle cx="150" cy="56" r="9" /><circle cx="168" cy="70" r="6" /><circle cx="136" cy="66" r="5" />
+                    </g>
+                  </svg>
+                  <p class="cod-note" id="cod-note"></p>
+                </div>
+                <p class="model-note">Số liệu mô phỏng theo quan hệ COD – DO thường gặp trong tài liệu môi trường, không phải kết quả quan trắc thật.</p>
+              </div>
+              <p class="theory-cta">
+                <button class="btn btn-primary btn-sm" type="button" data-go-quiz>Làm kiểm tra cuối chặng · 15 câu</button>
+              </p>
+            </article>
+            <div class="track-quiz" id="quiz-2" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <nav class="track-pager" aria-label="Chuyển chặng học">
+          <a class="btn btn-ghost btn-sm" href="visitor-track-air-quality.html">← Chặng 1 · Không khí</a>
+          <a class="btn btn-primary btn-sm" href="visitor-track-climate.html">Chặng 3 · Biến đổi khí hậu →</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>© 2026 GreenLesson · Nhóm 30 · CSE122 · <a href="../index.html">Trang chủ</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/session.js"></script>
+  <script src="../js/modules/tracks.js"></script>
+</body>
+</html>

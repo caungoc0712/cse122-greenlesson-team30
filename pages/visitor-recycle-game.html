@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Trò chơi phân loại rác của GreenLesson: kéo rác vào đúng 4 thùng hữu cơ, tái chế, còn lại và nguy hại; có tính điểm, đếm thời gian và bảng xếp hạng." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Trò chơi phân loại rác – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body class="game-page">
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
+            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">GreenLesson</span>
+      </a>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" href="../index.html#tro-choi">← Về trang chủ</a>
+        <span class="header-auth" id="header-auth"><a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a></span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section track-hero">
+      <div class="container">
+        <p class="eyebrow">Điểm nhấn tương tác · Màn bổ trợ</p>
+        <h1 class="page-title">Trò chơi phân loại rác</h1>
+        <p class="section-sub">
+          Kéo (hoặc bấm) từng món rác thả vào đúng một trong bốn thùng. Mỗi vòng chơi kéo dài
+          <strong>60 giây</strong>: thả đúng được cộng điểm và tăng chuỗi, thả sai bị trừ điểm và trừ thời gian.
+          Kết thúc vòng, điểm của bạn được lưu vào bảng xếp hạng trên máy.
+        </p>
+        <p class="track-hero-meta">
+          <span class="game-best-chip" id="game-best-chip">Chưa có điểm nào</span>
+          <span class="game-legend-hint">4 thùng: Hữu cơ · Tái chế · Còn lại · Nguy hại</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="tro-choi">
+      <div class="container">
+        <div class="game-grid">
+          <div class="game-stage">
+            <div class="game-hud" role="group" aria-label="Thông số vòng chơi">
+              <div class="hud-cell">
+                <span class="hud-label">Điểm</span>
+                <strong class="hud-value" id="hud-score">0</strong>
+              </div>
+              <div class="hud-cell">
+                <span class="hud-label">Thời gian</span>
+                <strong class="hud-value" id="hud-time">60</strong>
+                <span class="hud-unit">giây</span>
+              </div>
+              <div class="hud-cell">
+                <span class="hud-label">Chuỗi</span>
+                <strong class="hud-value" id="hud-combo">0</strong>
+              </div>
+              <div class="hud-cell hud-cell-count">
+                <span class="hud-label">Đúng / Sai</span>
+                <strong class="hud-value" id="hud-count">0 / 0</strong>
+              </div>
+            </div>
+            <div class="game-timer" aria-hidden="true"><span id="game-timer-fill"></span></div>
+
+            <p class="game-status" id="game-status">Bấm <strong>Bắt đầu vòng chơi</strong> để nhận rác.</p>
+
+            <div class="game-tray" id="game-tray" role="group" aria-label="Khay rác đang chờ phân loại"></div>
+
+            <div class="game-bins" id="game-bins">
+              <button class="bin bin-organic" type="button" data-bin="organic" aria-label="Thùng rác hữu cơ">
+                <span class="bin-icon" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" width="34" height="34" focusable="false" aria-hidden="true">
+                    <path d="M8 30c0-11 7.5-18 24-19-1 12-8 19-24 19Z" fill="currentColor" opacity=".85" />
+                    <path d="M8 30c4-8 9-13 16-15" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="bin-name">Rác hữu cơ</span>
+                <span class="bin-hint">Thức ăn, lá cây, vỏ quả</span>
+              </button>
+              <button class="bin bin-recycle" type="button" data-bin="recycle" aria-label="Thùng rác tái chế">
+                <span class="bin-icon" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" width="34" height="34" focusable="false" aria-hidden="true">
+                    <path d="M20 5l6 10h-5v6h-2v-6h-5l6-10Z" fill="currentColor" />
+                    <path d="M9 29l4.5-9 5 3-1 1.8 2.6 1.6 1-1.8 5 3L21 34H13l-4-5Z" fill="currentColor" opacity=".75" />
+                  </svg>
+                </span>
+                <span class="bin-name">Rác tái chế</span>
+                <span class="bin-hint">Giấy, nhựa, kim loại, thủy tinh</span>
+              </button>
+              <button class="bin bin-residual" type="button" data-bin="residual" aria-label="Thùng rác còn lại">
+                <span class="bin-icon" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" width="34" height="34" focusable="false" aria-hidden="true">
+                    <path d="M10 14h20l-2 18H12L10 14Z" fill="currentColor" opacity=".8" />
+                    <path d="M8 11h24v3H8z" fill="currentColor" />
+                  </svg>
+                </span>
+                <span class="bin-name">Rác còn lại</span>
+                <span class="bin-hint">Khăn giấy, nilon bẩn, xốp</span>
+              </button>
+              <button class="bin bin-hazard" type="button" data-bin="hazard" aria-label="Thùng chất thải nguy hại">
+                <span class="bin-icon" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" width="34" height="34" focusable="false" aria-hidden="true">
+                    <path d="M20 6l14 25H6L20 6Z" fill="currentColor" opacity=".85" />
+                    <path d="M20 15v9" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+                    <circle cx="20" cy="27.5" r="1.8" fill="#ffffff" />
+                  </svg>
+                </span>
+                <span class="bin-name">Nguy hại</span>
+                <span class="bin-hint">Pin, đèn huỳnh quang, thuốc</span>
+              </button>
+            </div>
+
+            <div class="game-feedback" id="game-feedback" aria-live="polite"></div>
+          </div>
+
+          <aside class="game-side" aria-label="Điều khiển và luật chơi">
+            <div class="game-controls">
+              <button class="btn btn-primary" type="button" id="game-start">Bắt đầu vòng chơi</button>
+              <button class="btn btn-ghost" type="button" id="game-pause" disabled>Tạm dừng</button>
+              <button class="btn btn-ghost" type="button" id="game-reset" disabled>Chơi lại</button>
+            </div>
+            <div class="game-rules">
+              <p class="widget-title">Luật chơi</p>
+              <ul class="theory-list">
+                <li><strong>60 giây</strong> cho mỗi vòng — hết giờ là dừng, kể cả còn rác trên khay.</li>
+                <li>Thả đúng: <strong>+10 điểm</strong>, chuỗi tăng thêm 1 (mỗi chuỗi cho tối đa +10 điểm thưởng).</li>
+                <li>Thả sai: <strong>−4 điểm</strong> và <strong>−3 giây</strong>, rác quay lại khay kèm giải thích.</li>
+                <li>Kéo thả bằng chuột, hoặc bấm món rác rồi bấm thùng (bàn phím dùng Tab + Enter).</li>
+              </ul>
+            </div>
+            <div class="game-guide">
+              <p class="widget-title">Gợi ý nhanh 4 thùng</p>
+              <ul class="guide-list" id="game-guide"></ul>
+              <p class="model-note">Danh mục rác theo phân loại phổ biến ở Việt Nam; một số địa phương có quy định riêng về màu thùng và cách gom.</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="game-result" id="game-result" hidden></div>
+
+        <div class="board-wrap" id="bang-xep-hang">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Bảng xếp hạng</h2>
+              <p class="section-sub">Điểm lưu trên máy bạn (LocalStorage), tối đa 10 lượt chơi tốt nhất.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" id="board-clear">Xoá bảng xếp hạng</button>
+          </div>
+          <div class="board-empty" id="board-empty">Chưa có lượt chơi nào được lưu.</div>
+          <table class="board-table" id="board-table" hidden>
+            <caption class="sr-only">Bảng xếp hạng trò chơi phân loại rác</caption>
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">Người chơi</th><th scope="col">Điểm</th><th scope="col">Đúng</th><th scope="col">Chính xác</th><th scope="col">Lúc</th></tr>
+            </thead>
+            <tbody id="board-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>© 2026 GreenLesson · Nhóm 30 · CSE122 · <a href="../index.html">Trang chủ</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/session.js"></script>
+  <script src="../js/recycle-game.js"></script>
+</body>
+</html>

@@ -187,3 +187,202 @@
     font-size: 1.55rem;
   }
 }
+
+@media (max-width: 1080px) {
+  .track-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .cod-readout {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-row,
+  .bin-row {
+    grid-template-columns: 1fr;
+  }
+
+  .track-panel {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .track-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .track-summary {
+    max-width: none;
+    width: 100%;
+  }
+
+  .decay-list li {
+    grid-template-columns: 92px minmax(0, 1fr);
+    font-size: 0.82rem;
+  }
+
+  .decay-value {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
+@media (max-width: 560px) {
+  .band-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .track-card {
+    padding: 16px 14px;
+  }
+
+  .track-chip {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+  }
+
+  .quiz-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-card,
+  .band-seg,
+  .cod-bar-fill,
+  .quiz-dot {
+    transition: none;
+  }
+
+  .track-card:hover,
+  .band-seg:hover,
+  .quiz-dot.is-current {
+    transform: none;
+  }
+}
+
+/* ---------- Bước lý thuyết / kiểm tra (bổ sung) ---------- */
+
+@media (max-width: 560px) {
+  .track-steps {
+    flex-direction: column;
+  }
+
+  .step-btn {
+    width: 100%;
+    text-align: left;
+  }
+
+  .quiz-dots {
+    gap: 4px;
+  }
+
+  .quiz-dot {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-btn,
+  .step-btn:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- Trang chặng học riêng (bổ sung) ---------- */
+
+@media (max-width: 760px) {
+  .page-title {
+    font-size: 1.55rem;
+  }
+
+  .track-pager .btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ---------- TrÒ CHƠI PHÂN LOẠI RÁC (responsive) ---------- */
+
+@media (max-width: 1080px) {
+  .game-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .game-hud,
+  .result-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .game-stage {
+    padding: 16px 14px;
+  }
+
+  .game-bins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bin-hint {
+    font-size: 0.68rem;
+  }
+
+  .board-table th,
+  .board-table td {
+    padding: 8px 10px;
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .game-tray {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .result-save .btn {
+    width: 100%;
+  }
+
+  .hud-value {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trash-item,
+  .trash-item:hover,
+  .bin,
+  .bin:hover,
+  .game-timer span,
+  .trash-item.is-shake {
+    transition: none;
+    transform: none;
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .teaser-bins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .teaser-bins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .teaser-actions .btn {
+    width: 100%;
+    text-align: center;
+  }
+}

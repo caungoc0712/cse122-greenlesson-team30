@@ -12,16 +12,22 @@ https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wirefr
   - Giảng viên: dashboard, lesson manage, station manage, exercise build, grading
   - Admin: dashboard, user management, recycle management
 - 1 frame bản mobile mẫu (375px) cho 4 màn đại diện: index, sensor dashboard, grading, user management
+- 4 frame trang chặng học (1440px): track-01-khong-khi, track-02-nuoc, track-03-khi-hau, track-04-tai-che — màn bổ trợ ngoài danh mục 24 màn bắt buộc
+- 1 frame mobile (375px) cho trang chặng: mobile-06-track-page
 - 1 frame khối dùng chung (1440px): trang chủ + chatbot Trợ lý Xanh (Gemini hỗ trợ, có chế độ dự phòng), kèm callout 7 hành vi
 - 1 frame mobile (375px) riêng cho chatbot Trợ lý Xanh
+- 1 frame desktop (1440px) cho trò chơi phân loại rác: game-01-phan-loai-rac — màn bổ trợ, khay rác kéo–thả vào 4 thùng, điểm + chuỗi, đồng hồ 60 giây, khung kết quả, bảng xếp hạng top 10
+- 1 frame mobile (375px) cho trò chơi: mobile-07-recycle-game — 4 thùng xếp 2×2, nút bấm nguyên hàng
+- Ghi chú: trang chủ có thêm khối `#tro-choi` giới thiệu trò chơi và dòng kỷ lục đọc từ LocalStorage; mục "Trò chơi" đã nằm trong menu và footer
 - Ghi chú trên frame: trạng thái Rỗng / Đang tải / Lỗi cho các màn đọc dữ liệu
+- Frame 01 (trang chủ) cập nhật 02/12: lộ trình 4 chặng thể hiện bằng 4 thẻ, mỗi thẻ mở sang một trang chặng riêng (pages/visitor-track-*.html). Trang chặng gồm Bước 1 lý thuyết tương tác (dải AQI 5 mức, thanh trượt COD→DO, sơ đồ khí nhà kính, thùng phân loại) và Bước 2 kiểm tra 15 câu — khi làm bài, khối lý thuyết ẩn đi và bài kiểm tra chiếm toàn bề rộng
 - Chatbot Trợ lý Xanh gọi Gemini qua `server.py` khi chạy local; trên bản deploy tĩnh tự chuyển sang bộ trả lời dự phòng, không có khóa bí mật trong mã trình duyệt
 
 ## Nguồn wireframe
 
-- Bộ khung SVG (kéo thả vào Figma): design/wireframes/ (00-sitemap + 01–16 desktop + 5 mobile + shared-01 trợ lý)
+- Bộ khung SVG (kéo thả vào Figma): design/wireframes/ (00-sitemap + 01–16 desktop + track-01…track-04 + game-01 + 7 mobile + shared-01 trợ lý = 30 tệp)
 - Sinh lại bằng: node design/generate-wireframes.mjs
 
 ## Cập nhật lần cuối
 
-01/12/2026
+02/12/2026
