@@ -306,3 +306,83 @@
     text-align: center;
   }
 }
+
+/* ---------- TrÒ CHƠI PHÂN LOẠI RÁC (responsive) ---------- */
+
+@media (max-width: 1080px) {
+  .game-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .game-hud,
+  .result-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .game-stage {
+    padding: 16px 14px;
+  }
+
+  .game-bins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bin-hint {
+    font-size: 0.68rem;
+  }
+
+  .board-table th,
+  .board-table td {
+    padding: 8px 10px;
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .game-tray {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .result-save .btn {
+    width: 100%;
+  }
+
+  .hud-value {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trash-item,
+  .trash-item:hover,
+  .bin,
+  .bin:hover,
+  .game-timer span,
+  .trash-item.is-shake {
+    transition: none;
+    transform: none;
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .teaser-bins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .teaser-bins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .teaser-actions .btn {
+    width: 100%;
+    text-align: center;
+  }
+}

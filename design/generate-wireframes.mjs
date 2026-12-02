@@ -631,7 +631,7 @@ function sitemap() {
   let s = t(48, 60, 'Sitemap hệ thống GreenLesson (24 màn · 4 vai trò)', { fs: 24, weight: '700', fill: ink });
   s += t(48, 86, 'BTL-30 · CSE122 · Nhóm 30', { fs: 13, fill: muted });
   const cols = [
-    ['Khách (3 + 4 chặng)', ['index.html\nTrang chủ / Course Overview', 'visitor-air-quality-news.html\nBản tin ô nhiễm', 'visitor-recycle-guide.html\nCẩm nang tái chế', 'visitor-track-air-quality.html\nChặng 1 · không khí', 'visitor-track-water.html\nChặng 2 · nước', 'visitor-track-climate.html\nChặng 3 · khí hậu', 'visitor-track-recycle.html\nChặng 4 · tái chế']],
+    ['Khách (3 + 4 chặng + trò chơi)', ['index.html\nTrang chủ / Course Overview', 'visitor-air-quality-news.html\nBản tin ô nhiễm', 'visitor-recycle-guide.html\nCẩm nang tái chế', 'visitor-track-air-quality.html\nChặng 1 · không khí', 'visitor-track-water.html\nChặng 2 · nước', 'visitor-track-climate.html\nChặng 3 · khí hậu', 'visitor-track-recycle.html\nChặng 4 · tái chế', 'visitor-recycle-game.html\nTrò chơi phân loại rác']],
     ['Sinh viên (5)', ['student-dashboard.html', 'student-lesson-view.html', 'student-sensor-dashboard.html', 'student-exercise-do.html', 'student-recycle-sim.html']],
     ['Giảng viên (5)', ['teacher-dashboard.html', 'teacher-lesson-manage.html', 'teacher-station-manage.html', 'teacher-exercise-build.html', 'teacher-grading.html']],
     ['Quản trị viên (3)', ['admin-dashboard.html', 'admin-user-management.html', 'admin-recycle-management.html']],
@@ -641,11 +641,11 @@ function sitemap() {
   cols.forEach((col, i) => {
     const x = 48 + i * (cw + g);
     s += t(x, 140, col[0], { fs: 16, weight: '700', fill: ink });
-    col[1].forEach((it, j) => { s += b(x, 160 + j * 92, cw, 76, it, { fs: 12 }); });
+    col[1].forEach((it, j) => { s += b(x, 160 + j * 84, cw, 70, it, { fs: 12 }); });
   });
-  s += t(48, 828, 'Bốn trang chặng 01a–01d nằm ngoài danh mục 24 màn bắt buộc (màn bổ trợ, cùng nhóm với khung chatbot).', { fs: 13, fill: muted });
+  s += t(48, 828, 'Bốn trang chặng 01a–01d, màn trò chơi 01e và khung chatbot nằm ngoài danh mục 24 màn bắt buộc (màn bổ trợ).', { fs: 13, fill: muted });
   s += t(48, 900, 'Khối dùng chung (8 màn): login · register · forgot-password · profile · settings · notifications · 403 · 404', { fs: 13, fill: muted });
-  s += t(48, 924, 'Tính năng trực quan hóa: 06 biểu đồ Canvas · 08 mô phỏng tái chế · 02 tooltip ngưỡng · 07 bài tập từng bước', { fs: 13, fill: muted });
+  s += t(48, 924, 'Trực quan hóa: 06 biểu đồ Canvas · 08 mô phỏng tái chế · 02 tooltip ngưỡng · 01e kéo–thả 4 thùng + bảng xếp hạng', { fs: 13, fill: muted });
   s += t(48, 948, 'Trang chủ 01: 4 thẻ chặng → mỗi chặng một trang riêng, Bước 1 lý thuyết tương tác, Bước 2 kiểm tra 15 câu (lý thuyết ẩn)', { fs: 13, fill: muted });
   return svgWrap(W, H, s);
 }
@@ -673,6 +673,7 @@ const mobiles = [
   ['mobile-02-sensor-dashboard.svg', mobile('06 · Dashboard cảm biến', 'mobile 375px · bản mẫu', [['60', 'Trạm: Cầu Giấy ▾'], ['60', 'AQI 128 · Kém'], ['60', 'PM2.5 35 · COD 28'], ['210', 'Biểu đồ Canvas (thu nhỏ, vuốt ngang)'], ['60', '＋ Thêm số liệu'], ['80', 'Bảng readings (cuộn ngang)']])],
   ['mobile-03-grading.svg', mobile('13 · Chấm bài', 'mobile 375px · bản mẫu', [['90', 'Danh sách bài nộp (3)'], ['190', 'Bài làm chi tiết (stepper)'], ['70', 'Điểm (0–10) [____]'], ['70', 'Nhận xét [________]'], ['60', '[Trả điểm]']])],
   ['mobile-04-user-management.svg', mobile('15 · Quản lý người dùng', 'mobile 375px · bản mẫu', [['60', 'Tìm kiếm + lọc vai trò'], ['50', 'Nguyễn Văn A · SV · Hoạt động'], ['50', 'Trần Thị B · SV · Hoạt động'], ['50', 'Lê Văn C · GV · Hoạt động'], ['50', 'Phạm D · SV · Vô hiệu hóa'], ['60', '＋ Tạo tài khoản']])],
+  ['mobile-07-recycle-game.svg', mobile('01e · Trò chơi phân loại rác', 'mobile 375px · pages/visitor-recycle-game.html · 4 thùng xếp 2×2', [['56', '← Về trang chủ · Chào, Đăng [Đăng xuất]'], ['72', 'H1: Trò chơi phân loại rác\nchip kỷ lục · 4 thùng'], ['48', 'HUD 2×2: Điểm · Thời gian · Chuỗi · Đúng/Sai\n+ thanh thời gian'], ['84', 'Khay rác 4 thẻ xếp dọc (kéo lên/xuống thùng)'], ['84', '4 thùng 2×2 · chạm thùng để thả'], ['52', 'Phản hồi: "Đúng! +14 điểm" / "Thùng đúng: …"'], ['60', '[Bắt đầu] [Tạm dừng] [Chơi lại]'], ['96', 'Khung kết quả + bảng xếp hạng (cuộn ngang)']])],
 ];
 
 // Khung dùng chung – Trợ lý Xanh (chatbot SV2)
@@ -777,6 +778,82 @@ function assistantMobileFrame() {
   return svgWrap(375, 812, s);
 }
 
+// 01e – Trò chơi phân loại rác (màn bổ trợ)
+function gameFrame() {
+  return page({ role: 'guest', title: '01e · Trò chơi phân loại rác (trang riêng)', note: 'pages/visitor-recycle-game.html · kéo–thả 4 thùng · tính điểm, đếm thời gian, bảng xếp hạng LocalStorage · header theo trạng thái đăng nhập', body: (x, y, w) => {
+    const gy = y + 92;
+    const gh = 392;
+    const stageW = Math.round(w * 0.64);
+    const sideW = w - stageW - 16;
+    const sx = x + 20;
+    const iw = stageW - 40;
+
+    let s = b(x, y, w, 76, 'Eyebrow: Điểm nhấn tương tác · Màn bổ trợ      H1: Trò chơi phân loại rác\nChip: "Điểm cao nhất của bạn: 90 · 1 lượt đã lưu"      4 thùng: Hữu cơ · Tái chế · Còn lại · Nguy hại', { align: 'left', fs: 12, fill: '#fbfdff', rx: 12 });
+
+    s += b(x, gy, stageW, gh, '', { fill: '#ffffff', stroke: line, rx: 14 });
+    const cellW = (iw - 3 * 10) / 4;
+    [['Điểm', '0'], ['Thời gian', '60 giây'], ['Chuỗi', '0'], ['Đúng / Sai', '0 / 0']].forEach((cd, i) => {
+      s += b(sx + i * (cellW + 10), gy + 18, cellW, 52, cd[0] + '\n' + cd[1], { fs: 11, fill: '#f8fafc', rx: 10 });
+    });
+    s += b(sx, gy + 80, iw, 10, '', { fill: soft2, stroke: 'none', rx: 5 });
+    s += b(sx, gy + 80, Math.round(iw * 0.7), 10, '', { fill: '#86efac', stroke: 'none', rx: 5 });
+    s += t(sx, gy + 110, 'Còn 42 giây — chọn thùng cho từng món rác.  Sai → "−4 điểm, −3 giây" (dưới 10 giây: thanh chuyển đỏ)', { fs: 11, fill: muted });
+
+    s += t(sx, gy + 134, 'Khay rác · 4 thẻ (kéo thả, hoặc bấm chọn rồi bấm thùng, hoặc Tab + Enter)', { fs: 11, weight: '700', fill: ink });
+    const tw = (iw - 3 * 10) / 4;
+    ['Vỏ trứng', 'Chai nhựa PET', 'Khăn giấy đã dùng', 'Pin tiểu đã hết'].forEach((lb, i) => {
+      s += b(sx + i * (tw + 10), gy + 144, tw, 56, lb + '\n' + (i === 1 ? 'Đang chọn · bấm vào thùng' : 'Kéo hoặc bấm'), { fs: 10, rx: 10, fill: i === 1 ? '#e5e7eb' : '#ffffff', color: ink });
+    });
+
+    s += t(sx, gy + 224, 'Bốn thùng — sáng viền khi đang chọn món rác, đậm lên khi kéo đè', { fs: 11, weight: '700', fill: ink });
+    const bw2 = (iw - 3 * 10) / 4;
+    [['Rác hữu cơ\nThức ăn, lá cây, vỏ quả'], ['Rác tái chế\nGiấy, nhựa, kim loại'], ['Rác còn lại\nKhăn giấy, xốp, nilon bẩn'], ['Nguy hại\nPin, bóng đèn, thuốc']].forEach((bn, i) => {
+      s += b(sx + i * (bw2 + 10), gy + 234, bw2, 72, bn[0] + '\n' + bn[1], { fs: 10, rx: 12, fill: i === 0 ? '#f0fdf4' : '#ffffff', color: ink });
+    });
+    s += b(sx, gy + 318, iw, 56, 'Phản hồi (aria-live): "Đúng! +14 điểm (gồm 4 điểm chuỗi)" · sai → "Thùng đúng: Rác còn lại" + vì sao, rác ở lại khay', { align: 'left', fs: 10, fill: '#f8fafc', rx: 10 });
+
+    const px2 = x + stageW + 16 + 20;
+    const pw = sideW - 40;
+    s += b(x + stageW + 16, gy, sideW, gh, '', { fill: '#ffffff', stroke: line, rx: 14 });
+    s += b(px2, gy + 18, (pw - 10) / 2, 32, 'Bắt đầu vòng chơi', { fs: 10, fill: soft2, color: ink });
+    s += b(px2 + (pw - 10) / 2 + 10, gy + 18, (pw - 10) / 2, 32, 'Tạm dừng', { fs: 10 });
+    s += b(px2, gy + 58, pw, 32, 'Chơi lại', { fs: 10 });
+    s += t(px2, gy + 118, 'Luật chơi', { fs: 12, weight: '700', fill: ink });
+    ['60 giây mỗi vòng — hết giờ là dừng', 'Đúng +10, chuỗi cho tối đa +10 thưởng', 'Sai −4 điểm và −3 giây', 'Kéo thả · bấm chọn · Tab + Enter'].forEach((rl, i) => {
+      s += t(px2, gy + 140 + i * 20, '• ' + rl, { fs: 10, fill: muted });
+    });
+    s += t(px2, gy + 236, 'Gợi ý nhanh 4 thùng (sinh từ danh mục 30 món rác)', { fs: 12, weight: '700', fill: ink });
+    ['Hữu cơ: cơm thừa, vỏ trứng, bã cà phê', 'Tái chế: chai PET, carton, lon nhôm', 'Còn lại: khăn giấy, hộp xốp, lốp xe', 'Nguy hại: pin, bóng đèn, thuốc hết hạn'].forEach((gl, i) => {
+      s += b(px2, gy + 248 + i * 34, pw, 30, gl, { fs: 10, align: 'left', fill: '#f8fafc', color: ink, rx: 8 });
+    });
+
+    const ry2 = gy + gh + 14;
+    s += b(x, ry2, w, 150, '', { fill: '#fbfdff', stroke: line, rx: 14 });
+    s += t(x + 20, ry2 + 32, 'Khung kết quả (chỉ hiện khi hết giờ) — 90 điểm · "Khá — nắm được nhóm chính"', { fs: 13, weight: '700', fill: ink });
+    const statW = (w - 40 - 3 * 10) / 4;
+    [['Đúng', '10 món'], ['Sai', '4 món'], ['Chính xác', '71 %'], ['Chuỗi dài nhất', '6']].forEach((st, i) => {
+      s += b(x + 20 + i * (statW + 10), ry2 + 44, statW, 40, st[0] + ': ' + st[1], { fs: 11, fill: '#ffffff', rx: 10 });
+    });
+    s += b(x + 20, ry2 + 96, 280, 34, 'Tên hiển thị (đã điền theo tài khoản)', { fs: 10, align: 'left', fill: '#ffffff' });
+    s += b(x + 312, ry2 + 96, 200, 34, 'Lưu vào bảng xếp hạng', { fs: 10, fill: soft2, color: ink });
+    s += b(x + 524, ry2 + 96, 120, 34, 'Chơi lại', { fs: 10 });
+    s += t(x + 666, ry2 + 118, '"Đã lưu ở vị trí #1 của bảng xếp hạng."', { fs: 11, fill: muted });
+
+    const by = ry2 + 164;
+    s += t(x, by, 'Bảng xếp hạng · top 10 trên máy này (LocalStorage) — [Xoá bảng xếp hạng]', { fs: 14, weight: '700', fill: ink });
+    s += table(x, by + 12, w, [
+      { label: '#', w: 0.06 }, { label: 'Người chơi', w: 0.26 }, { label: 'Điểm', w: 0.13 },
+      { label: 'Đúng', w: 0.13 }, { label: 'Chính xác', w: 0.16 }, { label: 'Lúc', w: 0.26 },
+    ], [
+      ['1', 'Nguyễn Văn A', '90', '10/14', '71%', '16:48 02-12'],
+      ['2', 'Trần Thị B', '72', '9/12', '75%', '16:20 02-12'],
+      ['3', 'Lê Văn C', '58', '7/9', '78%', '15:55 02-12'],
+    ], 28);
+    s += t(x, by + 158, 'Bảng rỗng: "Chưa có lượt chơi nào được lưu." · điểm không gửi đi đâu, không so giữa các thiết bị', { fs: 11, fill: muted });
+    return s;
+  } });
+}
+
 let count = 0;
 fs.writeFileSync(path.join(OUT, '00-sitemap.svg'), sitemap(), 'utf8');
 count++;for (const sc of screens) {
@@ -795,5 +872,7 @@ for (const [file, svg] of mobiles) {
 fs.writeFileSync(path.join(OUT, 'shared-01-assistant-widget.svg'), assistantFrame(), 'utf8');
 count++;
 fs.writeFileSync(path.join(OUT, 'mobile-05-assistant-widget.svg'), assistantMobileFrame(), 'utf8');
+count++;
+fs.writeFileSync(path.join(OUT, 'game-01-phan-loai-rac.svg'), gameFrame(), 'utf8');
 count++;
 console.log('Generated ' + count + ' wireframe SVG files in ' + OUT);

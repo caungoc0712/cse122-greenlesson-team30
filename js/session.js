@@ -42,3 +42,5 @@ const GreenLessonSession = (() => {
 
   return { current, apply };
 })();
+
+window.GreenLessonSession = GreenLessonSession;

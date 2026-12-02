@@ -320,6 +320,32 @@
         <div id="tips-list" class="news-grid" aria-live="polite" aria-busy="true"></div>
       </div>
     </section>
+    <section id="tro-choi" class="section section-tint">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Trò chơi phân loại rác</h2>
+            <p class="section-sub">
+              Kéo (hoặc bấm) rác thả vào đúng thùng trong <strong>60 giây</strong>: hữu cơ, tái chế, còn lại và
+              chất thải nguy hại. Thả đúng được cộng điểm và tăng chuỗi, thả sai bị trừ điểm và trừ thời gian;
+              kết thúc vòng, điểm của bạn vào bảng xếp hạng.
+            </p>
+          </div>
+          <p class="track-summary" id="recycle-game-best">Kỷ lục trên máy này: chưa có</p>
+        </div>
+        <ul class="teaser-bins">
+          <li class="teaser-chip teaser-organic"><strong>Rác hữu cơ</strong><span>Cơm thừa, vỏ quả, lá cây</span></li>
+          <li class="teaser-chip teaser-recycle"><strong>Rác tái chế</strong><span>Chai PET, carton, lon nhôm</span></li>
+          <li class="teaser-chip teaser-residual"><strong>Rác còn lại</strong><span>Khăn giấy, hộp xốp, nilon bẩn</span></li>
+          <li class="teaser-chip teaser-hazard"><strong>Nguy hại</strong><span>Pin, bóng đèn, thuốc hết hạn</span></li>
+        </ul>
+        <p class="teaser-actions">
+          <a class="btn btn-primary" href="pages/visitor-recycle-game.html">Chơi ngay · 60 giây</a>
+          <a class="btn btn-ghost" href="pages/visitor-recycle-game.html#bang-xep-hang">Xem bảng xếp hạng</a>
+        </p>
+        <p class="model-note">Bảng xếp hạng lưu trên máy bạn (LocalStorage), không gửi đi đâu và không so giữa các thiết bị.</p>
+      </div>
+    </section>
   </main>
 
   <footer id="site-footer" class="site-footer"></footer>
@@ -329,6 +355,7 @@
   <script src="js/model.js"></script>
   <script src="js/main.js"></script>
   <script src="js/modules/tracks.js"></script>
+  <script src="js/recycle-game.js"></script>
   <script src="js/chatbot.js"></script>
 </body>
 </html>
