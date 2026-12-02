@@ -19,7 +19,7 @@
 |---|---|
 | SV1 | "Dựng khung wireframe low-fi cho 8 màn khách và sinh viên theo bảng kiểm kê, ghi chú trạng thái Rỗng / Đang tải / Lỗi" · "Liệt kê thao tác JavaScript cho từng màn theo yêu cầu đề" |
 | SV2 | "Phác schema db.json cho users, lessons, sensors, readings, recycleTips, exercises, submissions" · "Mô tả luồng dữ liệu của 5 màn giảng viên" · "Dựng chatbot gọi Gemini qua máy chủ local, khoá API để trong `.env`, thêm bộ trả lời dự phòng khi không có máy chủ" |
-| SV3 | "Viết script Node sinh sitemap và 16 wireframe SVG low-fi 1440×1024" · "Dựng design system CSS với token xanh lá, responsive" · "Viết widget trợ lý hỏi đáp theo bộ quy tắc, chuẩn hoá dấu tiếng Việt" (widget này sau đó được gỡ) |
+| SV3 | "Viết script Node sinh sitemap và 16 wireframe SVG low-fi 1440×1024" · "Dựng design system CSS với token xanh lá, responsive" · "Viết widget trợ lý hỏi đáp theo bộ quy tắc, chuẩn hoá dấu tiếng Việt" (widget này sau đó được gỡ) · "Mở rộng lộ trình 4 chặng: mỗi chặng 15 câu trắc nghiệm, tách bước lý thuyết và bước kiểm tra" |
 
 > Cột prompt ở trên ghi bản rút gọn của từng lượt hỏi chính. Lịch sử phiên làm việc đầy đủ của từng thành viên được bổ sung khi hoàn thiện báo cáo ở Mốc 4.
 
@@ -32,6 +32,7 @@
 | Form đăng nhập / đăng ký (SV3) | Khung HTML + CSS + hàm kiểm tra hợp lệ | Gộp vào design system chung, bỏ phần ghi chú AI tự thêm, chạy lại các trường hợp lỗi | Bấm thử từng trường hợp sai trên trình duyệt, kiểm tra email trùng và độ mạnh mật khẩu |
 | Chatbot Trợ lý Xanh (SV2) | Khung chat, lời gọi `/api/chat`, bộ trả lời dự phòng | Nhóm kiểm thử trên bản deploy tĩnh: không có `server.py` thì widget tự chuyển dự phòng, nhãn "Gemini hỗ trợ · có chế độ dự phòng" giữ nguyên cho đúng thực tế; rà lại để không đưa `.env` lên kho mã | Hỏi thử "AQI mới nhất" trên GitHub Pages, đối chiếu câu trả lời với `db.json` và kiểm tra kho mã không có khoá API |
 | Widget trợ lý quy tắc (SV3, đã gỡ) | Khung giao diện và bộ trả lời mẫu | Nhóm so sánh với chatbot Gemini của SV2: bản SV2 trả lời được câu hỏi ngoài bộ quy tắc và giữ khoá ở máy chủ, nên nhóm chốt dùng bản SV2 và xoá `js/assistant.js` cùng phần CSS liên quan | Kiểm tra trang chủ không còn nút "Hỏi trợ lý" cũ, chỉ còn "Trợ lý Xanh" |
+| Lộ trình 4 chặng: lý thuyết tương tác + 60 câu hỏi kiểm tra (SV3) | Khối tab 4 chặng, dải AQI 5 mức, thanh trượt COD→DO, bộ 60 câu trắc nghiệm kèm lời giải và chấm điểm | SV3 rà lại từng câu hỏi và đáp án đối chiếu tài liệu học tập, thống nhất ngưỡng đạt 10/15, tách riêng bước làm bài để lý thuyết không hiển thị cạnh câu hỏi, đổi thứ tự đáp án để không đoán theo vị trí | Bấm thử cả 4 chặng trên trình duyệt, kiểm tra điểm và lời giải hiển thị đúng, thử lại trên màn hình hẹp và xem bảng điều khiển trình duyệt không báo lỗi |
 
 ## 4. Lỗi gặp phải khi dùng AI
 

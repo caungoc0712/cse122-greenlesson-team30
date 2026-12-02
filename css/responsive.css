@@ -187,3 +187,120 @@
     font-size: 1.55rem;
   }
 }
+
+@media (max-width: 1080px) {
+  .track-panel.is-active {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .track-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cod-readout {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-row,
+  .bin-row {
+    grid-template-columns: 1fr;
+  }
+
+  .track-panel {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .track-summary {
+    max-width: none;
+    width: 100%;
+  }
+
+  .decay-list li {
+    grid-template-columns: 92px minmax(0, 1fr);
+    font-size: 0.82rem;
+  }
+
+  .decay-value {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
+@media (max-width: 560px) {
+  .band-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .track-tab {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .track-tab-text small {
+    display: none;
+  }
+
+  .track-chip {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+  }
+
+  .quiz-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-tab,
+  .band-seg,
+  .cod-bar-fill,
+  .quiz-dot {
+    transition: none;
+  }
+
+  .track-tab:hover,
+  .band-seg:hover,
+  .quiz-dot.is-current {
+    transform: none;
+  }
+}
+
+/* ---------- Bước lý thuyết / kiểm tra (bổ sung) ---------- */
+
+@media (max-width: 900px) {
+  .track-panel.is-active[data-step="quiz"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .track-steps {
+    flex-direction: column;
+  }
+
+  .step-btn {
+    width: 100%;
+    text-align: left;
+  }
+
+  .quiz-dots {
+    gap: 4px;
+  }
+
+  .quiz-dot {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-btn,
+  .step-btn:hover {
+    transition: none;
+    transform: none;
+  }
+}

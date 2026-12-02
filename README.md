@@ -4,7 +4,7 @@
 - **Mã đề tài:** BTL-30
 - **Nhóm:** 30 – 3 sinh viên
 - **Loại sản phẩm:** Web frontend nhiều vai trò (nguyên mẫu), dữ liệu qua mock API (JSON Server / LocalStorage)
-- **Trạng thái hiện tại:** Mốc 1 – Chốt đề tài, phân tích nghiệp vụ, thiết kế Figma, chuẩn bị kho mã nguồn. Đã chạy được: trang chủ (kèm chatbot Trợ lý Xanh), đăng nhập, đăng ký.
+- **Trạng thái hiện tại:** Mốc 1 – Chốt đề tài, phân tích nghiệp vụ, thiết kế Figma, chuẩn bị kho mã nguồn. Đã chạy được: trang chủ (lộ trình 4 chặng có lý thuyết tương tác + kiểm tra 15 câu mỗi chặng, kèm chatbot Trợ lý Xanh), đăng nhập, đăng ký.
 
 ## Thành viên
 
@@ -48,7 +48,7 @@ project-root/
 │   └── images/          # hình ảnh, icon
 ├── css/                 # style.css (design system), responsive.css, chatbot.css
 ├── js/                  # main.js, api.js, layout.js, model.js, chatbot.js, login.js, register.js
-│   └── modules/         # (Mốc 2–3) chart.js, aqi.js, sim.js, stepper.js
+│   └── modules/         # tracks.js (đã có) · chart.js, aqi.js, sim.js, stepper.js (Mốc 2–3)
 ├── server.py            # máy chủ local cho chatbot Gemini
 ├── tests/               # kiểm thử server.py
 └── .env.example         # mẫu cấu hình GEMINI_API_KEY

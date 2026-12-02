@@ -15,6 +15,7 @@ https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wirefr
 - 1 frame khối dùng chung (1440px): trang chủ + chatbot Trợ lý Xanh (Gemini hỗ trợ, có chế độ dự phòng), kèm callout 7 hành vi
 - 1 frame mobile (375px) riêng cho chatbot Trợ lý Xanh
 - Ghi chú trên frame: trạng thái Rỗng / Đang tải / Lỗi cho các màn đọc dữ liệu
+- Frame 01 (trang chủ) cập nhật 02/12: lộ trình 4 chặng gồm Bước 1 lý thuyết tương tác (dải AQI 5 mức, thanh trượt COD→DO) và Bước 2 kiểm tra 15 câu mỗi chặng — khi làm bài, khối lý thuyết ẩn đi và bài kiểm tra chiếm toàn bề rộng
 - Chatbot Trợ lý Xanh gọi Gemini qua `server.py` khi chạy local; trên bản deploy tĩnh tự chuyển sang bộ trả lời dự phòng, không có khóa bí mật trong mã trình duyệt
 
 ## Nguồn wireframe
@@ -24,4 +25,4 @@ https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wirefr
 
 ## Cập nhật lần cuối
 
-01/12/2026
+02/12/2026
