@@ -112,6 +112,8 @@ Màn 1e là điểm nhấn tương tác mở từ mục "Trò chơi" trên menu 
 
 Đã có mã chạy được: `index.html` (kèm chatbot Trợ lý Xanh), `pages/login.html`, `pages/register.html`, 4 trang chặng học `pages/visitor-track-*.html` và màn trò chơi `pages/visitor-recycle-game.html` (màn bổ trợ, xem mục 1A).
 
+Về thiết kế: **đã nhập đủ 30 frame wireframe vào file Figma của nhóm, chia 5 page** — `01 · Sitemap` (1), `02 · Desktop nghiệp vụ` (16 màn 01–16), `03 · Desktop bổ trợ` (4 trang chặng + trò chơi), `04 · Di động` (6 frame 375px), `05 · Trợ lý Xanh` (2 frame chatbot). Bộ nguồn SVG nằm ở `design/wireframes/`; chi tiết xem `design/figma-link.txt`.
+
 Còn lại 21 màn (Khách 2, Sinh viên 5, Giảng viên 5, Admin 3, dùng chung 6) — thuộc Mốc 2 (hạn 20/12/2026). Riêng đăng nhập hiện chuyển về trang chủ; điều hướng theo vai trò hoàn thiện khi có dashboard các vai trò.
 
-Chatbot Trợ lý Xanh và 4 trang chặng là khối bổ sung ngoài 24 màn, đã khai báo trong `docs/ai-usage-report.md` và `design/figma-link.txt`.
+Chatbot Trợ lý Xanh, 4 trang chặng và trò chơi phân loại rác là khối bổ sung ngoài 24 màn, đã khai báo trong `docs/ai-usage-report.md` và `design/figma-link.txt`.
