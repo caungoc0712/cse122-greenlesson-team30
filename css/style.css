@@ -28,6 +28,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 92px;
 }
 
 body {
@@ -151,12 +152,30 @@ a:hover {
   border-radius: 999px;
   color: var(--ink);
   font-weight: 600;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
 
 .main-nav a:hover {
   background: var(--green-50);
   color: var(--green-800);
   text-decoration: none;
+}
+
+/* mục tương ứng với phần đang xem trên màn hình (js/layout.js) */
+.main-nav a.is-active {
+  background: var(--green-50);
+  color: var(--green-900);
+  box-shadow: inset 0 -3px 0 var(--green-500);
+}
+
+.main-nav a.is-active:hover {
+  color: var(--green-900);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-nav a {
+    transition: none;
+  }
 }
 
 .header-actions {
