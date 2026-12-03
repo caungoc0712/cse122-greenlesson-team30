@@ -23,6 +23,20 @@ https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wirefr
 - Frame 01 (trang chủ) cập nhật 02/12: lộ trình 4 chặng thể hiện bằng 4 thẻ, mỗi thẻ mở sang một trang chặng riêng (pages/visitor-track-*.html). Trang chặng gồm Bước 1 lý thuyết tương tác (dải AQI 5 mức, thanh trượt COD→DO, sơ đồ khí nhà kính, thùng phân loại) và Bước 2 kiểm tra 15 câu — khi làm bài, khối lý thuyết ẩn đi và bài kiểm tra chiếm toàn bề rộng
 - Chatbot Trợ lý Xanh gọi Gemini qua `server.py` khi chạy local; trên bản deploy tĩnh tự chuyển sang bộ trả lời dự phòng, không có khóa bí mật trong mã trình duyệt
 
+## Trạng thái nhập vào Figma
+
+Đã nhập đủ **30 frame** vào file Figma ở trên, chia **5 page** (đối chiếu 1–1 với `design/wireframes/`):
+
+| Page | Số frame | Gồm |
+|---|---|---|
+| `01 · Sitemap` | 1 | 00-sitemap |
+| `02 · Desktop nghiệp vụ` | 16 | 01-index … 16-admin-recycle-management |
+| `03 · Desktop bổ trợ` | 5 | track-01-khong-khi, track-02-nuoc, track-03-khi-hau, track-04-tai-che, game-01-phan-loai-rac — màn bổ trợ, không tính vào 24 màn bắt buộc |
+| `04 · Di động` | 6 | mobile-01-index, mobile-02-sensor-dashboard, mobile-03-grading, mobile-04-user-management, mobile-06-track-page, mobile-07-recycle-game |
+| `05 · Trợ lý Xanh` | 2 | shared-01-assistant-widget (1440px), mobile-05-assistant-widget (375px) |
+
+Lưu ý khi làm Mốc 2–3: Figma giữ bản copy sau khi nhập, nên sửa SVG trong `design/wireframes/` sẽ không tự cập nhật frame đã nhập — phải xóa frame cũ và nhập lại tệp mới.
+
 ## Nguồn wireframe
 
 - Bộ khung SVG (kéo thả vào Figma): design/wireframes/ (00-sitemap + 01–16 desktop + track-01…track-04 + game-01 + 7 mobile + shared-01 trợ lý = 30 tệp)
@@ -30,4 +44,4 @@ https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wirefr
 
 ## Cập nhật lần cuối
 
-02/12/2026
+02/12/2026 — nhập đủ 30 frame vào Figma, chia 5 page như bảng trên
