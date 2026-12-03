@@ -8,7 +8,7 @@ Tổng cộng: **24 màn hình** = 16 màn nghiệp vụ (Khách 3, Sinh viên 5
 
 | # | Tệp | Giao diện | CRUD | Chức năng chính | Tương tác JS | Trạng thái phải phủ | Người |
 |---|---|---|---|---|---|---|---|
-| 1 | `index.html` | Trang chủ / Course Overview | R | Giới thiệu môn, 4 thẻ chặng học (mỗi chặng mở sang một trang riêng), bản tin ô nhiễm mới nhất | Render bản tin từ API, chip tiến độ đọc LocalStorage, dải AQI, thanh trượt COD→DO, mô hình 3D, menu mobile, CTA đăng nhập | Đang tải, Rỗng, Lỗi | SV1 |
+| 1 | `index.html` | Trang chủ / Course Overview | R | Giới thiệu môn, 4 thẻ chặng học (mỗi chặng mở sang một trang riêng), bản tin ô nhiễm mới nhất | Render bản tin từ API, chip tiến độ đọc LocalStorage, dải AQI, thanh trượt COD→DO, mô hình 3D, menu mobile, CTA đăng nhập, tô sáng mục menu tương ứng với phần đang xem (scrollspy trong `js/layout.js`) | Đang tải, Rỗng, Lỗi | SV1 |
 | 2 | `pages/visitor-air-quality-news.html` | Air Quality News | R | Bản tin + bảng ngưỡng AQI theo quy chuẩn | Tooltip ngưỡng (hover + focus bàn phím), lọc khu vực | Đang tải, Rỗng (lọc không khớp), Lỗi | SV1 |
 | 3 | `pages/visitor-recycle-guide.html` | Recycle Guide | R | Cẩm nang tái chế công khai theo loại chất thải | Tìm kiếm, accordion quy trình xử lý | Đang tải, Rỗng, Lỗi | SV1 |
 
