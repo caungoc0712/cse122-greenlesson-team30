@@ -1,6 +1,13 @@
 const GreenLessonLogin = (() => {
   const SESSION_KEY = 'greenlesson-session';
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // Chỉ nhận tên trang trong thư mục pages/ — chặn open redirect qua ?next=https://…
+  const NEXT_RE = /^[\w-]+\.html(?:\?[\w%=&#.,-]+)?$/;
+
+  function nextTarget() {
+    const raw = new URLSearchParams(location.search).get('next') || '';
+    return NEXT_RE.test(raw) ? raw : '';
+  }
 
   const form = document.getElementById('login-form');
   if (!form) return;
@@ -88,10 +95,13 @@ const GreenLessonLogin = (() => {
     try {
       const user = await window.GreenLessonAPI.login(emailValue, passwordValue);
       localStorage.setItem(SESSION_KEY, JSON.stringify({ ...user, loggedInAt: new Date().toISOString() }));
+      const target = nextTarget();
       submit.textContent = 'Đăng nhập thành công';
-      showMessage('Xin chào ' + user.name + ', đang chuyển về trang chủ…', 'success');
+      showMessage(target
+        ? 'Xin chào ' + user.name + ', đang mở trang ' + target.split('?')[0].replace('.html', '') + '…'
+        : 'Xin chào ' + user.name + ', đang chuyển về trang chủ…', 'success');
       window.setTimeout(() => {
-        window.location.href = '../index.html';
+        window.location.href = target || '../index.html';
       }, 900);
     } catch (error) {
       showMessage(error && error.message ? error.message : 'Không đăng nhập được. Kiểm tra kết nối rồi thử lại.', 'error');

@@ -386,3 +386,227 @@
     text-align: center;
   }
 }
+
+/* ---------- MÀN SV1 (02–08) ---------- */
+
+@media (max-width: 1080px) {
+  .threshold-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .exercise-grid,
+  .lesson-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lesson-toc-wrap {
+    position: static;
+  }
+
+  .guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .student-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 22px;
+  }
+
+  .student-sidebar {
+    position: static;
+  }
+
+  .reading-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .student-hero {
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .threshold-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guide-grid,
+  .lesson-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-form {
+    padding: 14px;
+  }
+
+  .filter-field {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .search-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-canvas {
+    height: 230px;
+  }
+
+  .chart-wrap {
+    padding: 10px;
+  }
+
+  .chart-tooltip {
+    font-size: 0.74rem;
+    max-width: 200px;
+  }
+
+  .stepper {
+    padding: 16px 14px;
+  }
+
+  .step-panel {
+    padding: 14px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 9px 11px;
+    font-size: 0.84rem;
+  }
+
+  .banner-slot {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-value {
+    font-size: 1.6rem;
+  }
+
+  .sim-bins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stepper-rail {
+    gap: 8px 12px;
+  }
+
+  .stepper-label {
+    font-size: 0.8rem;
+  }
+
+  .stepper-actions .btn,
+  .form-actions .btn {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .threshold-grid,
+  .kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-canvas {
+    height: 200px;
+  }
+
+  .stepper-dot {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
+  }
+
+  .lesson-layout {
+    gap: 18px;
+  }
+}
+
+/* ---------- HEADER CHUNG (mọi màn, kể cả màn SV1) ---------- */
+/* Trên máy bảng/diện thoại, cụm nút góc phải xuống dòng riêng thay vì tràn ngang. */
+@media (max-width: 860px) {
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    min-height: 58px;
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .header-actions,
+  .track-page .header-actions {
+    order: 3;
+    flex: 1 1 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .header-auth {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  .header-inner {
+    row-gap: 6px;
+  }
+
+  .header-actions,
+  .track-page .header-actions {
+    gap: 6px;
+  }
+
+  .header-auth {
+    gap: 6px;
+  }
+
+  .header-actions .btn,
+  .header-auth .btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .role-badge {
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-nav a,
+  .accordion-toggle,
+  .guide-card,
+  .stepper-dot,
+  .step-answer,
+  .sim-progress-fill,
+  .sim-progress span,
+  .filter-field select,
+  .filter-field input {
+    transition: none;
+  }
+
+  .bin:hover,
+  .bin.is-over {
+    transform: none;
+  }
+}
