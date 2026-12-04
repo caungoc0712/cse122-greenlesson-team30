@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Bảng điều khiển sinh viên GreenLesson: tiến độ học, điểm bài tập, cảnh báo AQI theo ngưỡng và danh sách bài sắp tới hạn." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Bảng điều khiển sinh viên – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body class="student-page dashboard-page">
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
+            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">GreenLesson</span>
+      </a>
+      <div class="header-actions">
+        <span class="role-badge" id="role-badge" hidden></span>
+        <a class="btn btn-ghost btn-sm" href="../index.html">← Trang khách</a>
+        <span class="header-auth" id="header-auth"><a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a></span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container student-shell">
+      <aside class="student-sidebar" aria-label="Điều hướng khu vực sinh viên">
+        <p class="sidebar-title">Khu vực sinh viên</p>
+        <nav>
+          <ul class="sidebar-nav">
+            <li><a class="is-active" href="student-dashboard.html" aria-current="page">Hôm nay</a></li>
+            <li><a href="student-lesson-view.html">Bài giảng</a></li>
+            <li><a href="student-exercise-do.html">Bài tập</a></li>
+            <li><a href="student-sensor-dashboard.html">Dashboard cảm biến</a></li>
+            <li><a href="visitor-recycle-guide.html">Cẩm nang tái chế</a></li>
+            <li><a href="student-recycle-sim.html">Mô phỏng tái chế</a></li>
+            <li><a href="#diem-cua-toi">Điểm của tôi</a></li>
+          </ul>
+        </nav>
+        <p class="sidebar-note">Tiến độ chặng học và bản nháp lưu trên máy bạn (LocalStorage), không gửi đi đâu.</p>
+      </aside>
+
+      <div class="student-main">
+        <div class="state access-gate" id="access-gate" hidden></div>
+
+        <div id="page-content">
+          <section class="section student-hero">
+            <div>
+              <p class="eyebrow">Màn 4 · Vai trò: Sinh viên</p>
+              <h1 class="page-title" id="student-greeting">Chào bạn</h1>
+              <p class="section-sub">
+                Tóm tắt hôm nay: tiến độ học, điểm bài tập, cảnh báo chất lượng không khí và các bài sắp tới hạn.
+              </p>
+            </div>
+            <p class="hero-actions">
+              <a class="btn btn-primary btn-sm" href="student-lesson-view.html">Đọc bài giảng</a>
+              <a class="btn btn-ghost btn-sm" href="student-sensor-dashboard.html">Số liệu cảm biến</a>
+            </p>
+          </section>
+
+          <section class="section" id="can-bao">
+            <div class="banner-slot" id="aqi-banner" aria-live="polite" aria-busy="true"></div>
+          </section>
+
+          <section class="section" id="hom-nay">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Chỉ số hôm nay</h2>
+                <p class="section-sub">Tính từ tiến độ chặng học, bài tập đã chấm và số liệu cảm biến mới nhất.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" id="reset-local">Khôi phục dữ liệu mẫu</button>
+            </div>
+            <div class="kpi-grid" id="kpi-cards" aria-live="polite" aria-busy="true"></div>
+          </section>
+
+          <section class="section" id="bai-tap">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Bài tập sắp tới hạn</h2>
+                <p class="section-sub">Trạng thái lấy từ bản nộp của bạn: Chưa làm · Đang làm · Đã nộp · Đã chấm · Bị trả lại.</p>
+              </div>
+            </div>
+            <div id="exercise-list" class="table-slot" aria-live="polite" aria-busy="true"></div>
+          </section>
+
+          <section class="section" id="diem-cua-toi">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Bài giảng và điểm</h2>
+                <p class="section-sub">Bài giảng đã xuất bản kèm trạng thái hoàn thành của bạn.</p>
+              </div>
+            </div>
+            <div id="lesson-list" class="lesson-grid" aria-live="polite" aria-busy="true"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>© 2026 GreenLesson · Nhóm 30 · CSE122 · <a href="../index.html">Trang chủ</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/session.js"></script>
+  <script src="../js/modules/aqi.js"></script>
+  <script src="../js/modules/ui.js"></script>
+  <script src="../js/modules/access.js"></script>
+  <script src="../js/student-dashboard.js"></script>
+</body>
+</html>
