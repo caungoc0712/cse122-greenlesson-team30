@@ -33,9 +33,9 @@ Màn 1e là điểm nhấn tương tác mở từ mục "Trò chơi" trên menu 
 | # | Tệp | Giao diện | CRUD | Chức năng chính | Tương tác JS | Trạng thái phải phủ | Người |
 |---|---|---|---|---|---|---|---|
 | 4 | `pages/student-dashboard.html` | Dashboard | R | Tiến độ học, điểm mới, cảnh báo ô nhiễm, bài sắp hạn | Render KPI, banner cảnh báo theo ngưỡng AQI, menu bài tập | Đang tải, Rỗng, Lỗi | SV1 |
-| 5 | `pages/student-lesson-view.html` | Lesson View | R | Học bài giảng ô nhiễm, sinh thái, biến đổi khí hậu | Mục lục cuộn theo nội dung (IntersectionObserver + dự phòng khi cuộn, có đánh dấu ✓ đã đọc), quiz nhanh phản hồi tức thì, đánh dấu hoàn thành | Đang tải, Lỗi, Thành công | SV1 |
-| 6 | `pages/student-sensor-dashboard.html` | Sensor Dashboard (điểm nhấn) | C/R/U | Thẻ KPI AQI/PM2.5/COD theo trạm, biểu đồ Canvas, bảng số liệu, thêm số liệu đo | Vẽ biểu đồ Canvas + tooltip (chuột + phím), lọc trạm/thời gian/khu vực, form thêm–sửa reading + validation, nút khôi phục dữ liệu mẫu | Đang tải, Rỗng (trạm chưa có số liệu), Lỗi, Thành công | SV1 |
-| 7 | `pages/student-exercise-do.html` | Exercise Do | C/R/U | Làm bài tập nghiên cứu tình huống theo bước, nộp bài, xem điểm và lời giải | Stepper tiến/lùi, kiểm tra số ký tự tối thiểu, lưu nháp LocalStorage, nộp bài, hiển thị kết quả | Nháp, Đang chờ, Đã chấm, Bị trả lại, Đã đóng | SV1 |
+| 5 | `pages/student-lesson-view.html` | Lesson View | R | Học bài giảng ô nhiễm, sinh thái, biến đổi khí hậu | Mục lục cuộn theo nội dung, đánh dấu hoàn thành, quiz nhanh | Đang tải, Lỗi, Thành công | SV1 |
+| 6 | `pages/student-sensor-dashboard.html` | Sensor Dashboard (điểm nhấn) | C/R/U | Thẻ KPI AQI/PM2.5/COD theo trạm, biểu đồ Canvas, bảng số liệu, thêm số liệu đo | Vẽ biểu đồ Canvas + tooltip, lọc trạm/thời gian, form thêm reading + validation | Đang tải, Rỗng (trạm chưa có số liệu), Lỗi, Thành công | SV1 |
+| 7 | `pages/student-exercise-do.html` | Exercise Do | C/R/U | Làm bài tập nghiên cứu tình huống theo bước, nộp bài, xem điểm và lời giải | Stepper tiến/lùi, lưu nháp LocalStorage, nộp bài, hiển thị kết quả | Nháp, Đang chờ, Đã chấm, Bị trả lại | SV1 |
 | 8 | `pages/student-recycle-sim.html` | Recycle Sim (điểm nhấn) | C/R/U | Mô phỏng phân loại chất thải vào 3 thùng | Kéo thả + bấm chọn, phản hồi đúng/sai kèm giải thích, tính điểm, tổng kết | Thành công (hoàn thành), Đã hủy/làm lại | SV1 |
 
 ## 3. Giảng viên (5 màn)
@@ -117,29 +117,3 @@ Về thiết kế: **đã nhập đủ 30 frame wireframe vào file Figma của 
 Còn lại 21 màn (Khách 2, Sinh viên 5, Giảng viên 5, Admin 3, dùng chung 6) — thuộc Mốc 2 (hạn 20/12/2026). Riêng đăng nhập hiện chuyển về trang chủ; điều hướng theo vai trò hoàn thiện khi có dashboard các vai trò.
 
 Chatbot Trợ lý Xanh, 4 trang chặng và trò chơi phân loại rác là khối bổ sung ngoài 24 màn, đã khai báo trong `docs/ai-usage-report.md` và `design/figma-link.txt`.
-
-## 9A. Tiến độ SV1 tại 04/12/2026 (8 màn Khách + Sinh viên)
-
-8 màn của SV1 đã có mã, chạy được và đã kiểm thủ công trên trình duyệt:
-
-| Màn | Tệp | Điểm đã làm |
-|---|---|---|
-| 01 Trang chủ | `index.html` | Khối `#sinh-vien` giới thiệu 4 màn sinh viên + tài khoản demo; CTA sang màn 02/03; card chặng/nhánh điều hướng cập nhật |
-| 02 Bản tin AQI | `pages/visitor-air-quality-news.html` | Bộ lọc khu vực + thời gian + mức AQI (chip `aria-pressed`), phân trang 12 bản tin với nút "Xem thêm", trạng thái Rỗng kèm nút xóa bộ lọc, tooltip ngưỡng (hover + focus) |
-| 03 Cẩm nang | `pages/visitor-recycle-guide.html` | Tìm kiếm + chip loại, accordion 20 bước có `aria-expanded`, đếm "x/5 loại đã duyệt", trạng thái Rỗng kèm nút xóa từ khóa |
-| 04 Dashboard SV | `pages/student-dashboard.html` | 3 KPI, banner cảnh báo AQI, bảng bài sắp hạn (bọc `.table-scroll`), danh sách bài giảng, nút "Khôi phục dữ liệu mẫu" |
-| 05 Bài giảng | `pages/student-lesson-view.html` | Mục lục theo dõi mục đang đọc + ✓ đã đọc (IntersectionObserver, dự phòng quét khi cuộn để chạy cả khi tab nền), quiz nhanh phản hồi đúng/sai + điểm, đánh dấu hoàn thành |
-| 06 Cảm biến | `pages/student-sensor-dashboard.html` | Biểu đồ Canvas (dải ngưỡng, tooltip chuột + phím Home/←/→/End), lọc nhanh 24h/72h/tất cả, thêm–sửa số liệu có validation, giữ nguyên bộ lọc sau khi lưu |
-| 07 Bài tập | `pages/student-exercise-do.html` | Stepper 3 bước, chặn bước thiếu ký tự, nháp LocalStorage, đủ 5 trạng thái: Nháp / Đang chờ / Đã chấm (điểm + nhận xét + lời giải) / Bị trả lại (nộp lại) / Đã đóng (chỉ xem) |
-| 08 Mô phỏng | `pages/student-recycle-sim.html` | Kéo–thả + bấm chọn, phản hồi đúng/sai kèm giải thích, thanh tiến trình, tổng kết điểm – số lượt – độ chính xác |
-
-Thay đổi ở tệp dùng chung: `js/api.js` thêm `getLessons/getLesson/getExercises/getExercise/getSubmissions/getSubmission/submitExercise/getSimSetup` và cơ chế ghi bù ngoại tuyến (`greenlesson-local-rows-v1`, `greenlesson-local-patches-v1`); `js/modules/access.js` chặn màn theo vai trò và gắn `?next=` vào link đăng nhập; `js/login.js` tôn trọng `?next=` (chỉ nhận tên trang trong `pages/`, chặn open redirect); header chung tự xuống dòng ở ≤860px để không tràn ngang trên tablet/điện thoại.
-
-Chưa xong / cần người khác phối hợp:
-
-- [ ] Mở PR `feature/*` → `dev` cho từng cụm màn và lấy ≥1 review ngoài tác giả (quy ước nhóm).
-- [ ] Video OBS giải thích luồng màn 06–07.
-- [ ] `pages/forgot-password.html`, `profile.html`, `settings.html`, `notifications.html`, `403.html`, `404.html` (SV3).
-- [ ] 5 màn giảng viên (SV2) — màn 07/08 cần `teacher-grading.html` chấm bài để demo vòng đầy đủ.
-- [ ] `js/guard.js` (SV3) sẽ thay `js/modules/access.js`; các màn chỉ cần giữ nguyên `data-roles`.
-- [ ] Màn 06/07 chỉ ghi được vào `db.json` khi chạy `json-server`; không có máy chủ thì dữ liệu nằm ở LocalStorage của máy đang demo.
