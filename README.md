@@ -106,8 +106,8 @@ Tài khoản demo (mật khẩu bất kỳ ≥ 6 ký tự, chưa có hash): `sv1
 
 ## Quy ước làm việc
 
-- Nhánh: `main` (phát hành) → `dev` (tích hợp) → `feature/<mã-thẻ>-<tên-ngắn>`.
-  Nhánh mặc định trên GitHub là `dev`; `main` được cập nhật bằng fast-forward từ `dev` khi chốt mốc.
+- Nhánh: `feature/<mã-thẻ>-<tên-ngắn>` → PR vào `dev` (tích hợp) → PR phát hành `dev` → `main` (phát hành).
+  Nhánh mặc định trên GitHub là `main` vì GitHub Pages build từ nhánh này; không push thẳng vào `main`.
 - Commit theo Conventional Commits: `feat:`, `fix:`, `style:`, `docs:`, `refactor:`.
   Không dùng `update`, `done`, `final`, `fix code`.
 - Không viết CSS inline; toàn bộ style nằm trong `css/`.
