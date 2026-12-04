@@ -11,19 +11,19 @@ Tài liệu này liệt kê từng deliverable của Mốc 1 kèm bằng chứng
 | 2 | Kho mã nguồn GitHub có nhánh `main` / `dev` | Xong | `https://github.com/caungoc0712/cse122-greenlesson-team30`, nhánh mặc định `main` (Pages build từ đây), `dev` là nhánh tích hợp |
 | 3 | Tài liệu phân công | Xong | `docs/team-assignment.md` (vai trò, màn phụ trách, trách nhiệm chéo, quy ước Git/commit, nhịp họp, định nghĩa hoàn thành mỗi màn) |
 | 4 | Bảng kiểm kê màn hình (bảng công việc) | Xong | `docs/screen-list.md` — 24 màn bắt buộc + màn bổ trợ 1a–1e, cột CRUD / tương tác JS / trạng thái phải phủ / người phụ trách; mục 6 đối chiếu phủ trạng thái, mục 7 ánh xạ tính năng trực quan hóa |
-| 5 | Thiết kế Figma | **Còn treo** | File: `design/figma-link.txt`. Bộ nguồn SVG đã đủ **38 tệp** trên `dev` (PR #8 merge 04/12, commit `6766248`): sitemap (1) + 16 màn nghiệp vụ + 4 trang chặng + trò chơi + trợ lý + 7 mobile + 8 màn dùng chung 17–24. **8 frame 17–24 chưa nhập Figma page `06 · Desktop dùng chung`**, và 10 dòng chữ trong 5 frame đó tràn mép phải cần sửa |
+| 5 | Thiết kế Figma | **Còn treo** | File: `design/figma-link.txt`. Bộ nguồn SVG đã đủ **38 tệp** trên `dev` (PR #8 merge 04/12, commit `6766248`): sitemap (1) + 16 màn nghiệp vụ + 4 trang chặng + trò chơi + trợ lý + 7 mobile + 8 màn dùng chung 17–24. **8 frame 17–24 chưa nhập Figma page `06 · Desktop dùng chung`**. Đo lại toàn bộ 38 tệp theo metric Arial: không dòng nào tràn khung, chỉ 1 nhãn tràn 8px qua viền panel ở `mobile-05-assistant-widget.svg` (bản sửa ở `design/sua-nhan-tran-panel` @ `da0003e`) |
 | 6 | Mã chạy được đầu kỳ | Xong | Trên `dev`: `index.html`, `pages/login.html`, `pages/register.html`, `pages/visitor-track-air-quality.html`, `visitor-track-water.html`, `visitor-track-climate.html`, `visitor-track-recycle.html`, `pages/visitor-recycle-game.html` + chatbot Trợ lý Xanh |
-| 7 | Quy trình Git: nhánh, PR, review | Xong | PR #3, #4, #5 merge vào `dev`; PR #7 merge 04/12; PR #8 (thiết kế) merge 04/12; PR #11 (bảng này) và PR #13 (hoàn tác `main`) đang chờ review |
+| 7 | Quy trình Git: nhánh, PR, review | Xong | PR #3, #4, #5, #7, #8 đã merge vào `dev`; đang chờ review: PR #11 (bảng này), PR #13 (hoàn tác `main`), PR từ nhánh `design/sua-nhan-tran-panel` |
 | 8 | Khai báo sử dụng AI | Xong phần đầu kỳ | `docs/ai-usage-report.md` — công cụ, prompt chính, phần AI sinh vs nhóm sửa, lỗi gặp phải; bản đầy đủ hoàn thiện ở Mốc 4 |
 
 ## 2. Việc còn lại của Mốc 1 và người xử lý
 
 | Việc | Người | Ghi chú |
 |---|---|---|
-| Sửa 10 dòng chữ tràn mép phải trong `17-login`, `18-register`, `19-forgot-password`, `23-403` (và 1 dòng sát ngưỡng ở `24-404`), chạy lại `node design/generate-wireframes.mjs`, nộp thành PR khác vào `dev` | SV3 | PR #8 đã merge 04/12 trước khi bản review kịp gửi, nên phần sửa chuyển thành việc nối tiếp trên `dev`. Tọa độ `x/y` từng dòng nằm ở comment review trong PR #8 |
+| Mở PR từ `design/sua-nhan-tran-panel` @ `da0003e` vào `dev` rồi merge | SV1 tạo, SV2 hoặc SV3 review | Nhãn `Số liệu demo mới nhất (không thời gian thực):` tràn 8px qua viền hộp 249px ở `mobile-05-assistant-widget.svg`; sửa 1 dòng trong generator + 2 tệp SVG. **Con số "10 dòng tràn" trong comment review PR #8 là lỗi thước đo của người review, không phải lỗi wireframe — SV3 không cần sửa các frame 17–24** |
 | Merge PR #13 (revert) vào `main`, rồi bấm **Close pull request** trên PR #9 | SV3 là chủ repo nên merge `main`; đóng PR #9 do bạn Việt quyết | Qoder không tự merge `main`, và thao tác đóng PR #9 bị chặn vì chưa được ủy quyền rõ ràng. Mã Mốc 2 vẫn còn ở nhánh `feature/sv1-student-screens`, tag `backup-sv1-8-man`, `sv1-work-706be3b.bundle`, `sv1-moc2.patch` |
 | Nhập 8 frame 17–24 vào Figma page `06 · Desktop dùng chung`; nhập lại frame `00-sitemap` (đã đổi 1 dòng) | SV3 | Kéo thả một lượt 8 tệp trong `design/wireframes/` |
-| Sửa luôn 3 frame mobile tràn khung 375px (`mobile-01-index`, `mobile-05-assistant-widget`, `mobile-07-recycle-game`) | SV3 | Cùng lỗi cột ghi chú với 8 frame trên, không chặn Mốc 1 |
+| Bỏ việc "sửa 3 frame mobile tràn khung 375px" | SV3 | Đo lại: `mobile-01-index`, `mobile-05-assistant-widget`, `mobile-07-recycle-game` đều nằm trong khung 375px; `mobile-07` sát mép nhất (chữ cuối kết thúc tại x=368, vẫn còn 7px) |
 | Cập nhật thẻ công việc trên LMS: Todo → Done, kèm link repo và link các PR đã merge | SV1 (bạn Việt) | Qoder không truy cập được LMS |
 | Chốt lại với nhóm: video OBS tính ở Mốc 1 hay Mốc 4 | Cả nhóm | `docs/project-proposal.md` mục 11 xếp video ở Mốc 4, còn `docs/team-assignment.md` mục 6 đưa video vào định nghĩa hoàn thành mỗi màn → hai tài liệu đang khác nhau |
 
@@ -44,8 +44,10 @@ git diff --stat 0794e60 revert/sv1-moc2-from-main -- index.html pages js css ass
 
 Kiểm tra `main` sau khi merge PR #13: `git ls-tree -r --name-only origin/main -- pages | wc -l` vẫn ra 8, không còn `pages/student-*.html` hay `js/modules/chart.js`, và `docs/moc1-checklist.md` vẫn còn.
 
+Cách đo chữ trong wireframe (dùng cho cả lần rà sau): ước lượng bề rộng mỗi `<text>` bằng bảng advance width của Arial theo từng ký tự, bỏ dấu thanh/dấu mũ về chữ cái gốc, nhân `font-size`, tính cả `text-anchor="middle"`, rồi so với mép panel chứa nó. Không dùng cách chia ký tự thành nhóm rộng/hẹp: tiếng Việt có dấu bị tính quá rộng nên sinh báo động giả, đó chính xác là lý do comment review trong PR #8 nêu sai "10 dòng tràn".
+
 Mở thử trên trình duyệt (Live Server hoặc GitHub Pages): trang chủ hiển thị 4 thẻ chặng, trang chặng làm được 15 câu, trò chơi phân loại rác chơi hết một vòng, đăng nhập/đăng ký chạy và điều hướng đúng.
 
 ## 5. Kết luận
 
-Mốc 1 **đã đủ điều kiện nộp về tài liệu và repo**: 6/8 hạng mục xong hẳn, hạng mục thiết kế còn hai việc nhỏ của SV3 (sửa 10 dòng chữ tràn — PR #8 đã merge nên làm ở PR nối tiếp — và nhập 8 frame vào Figma page `06 · Desktop dùng chung`). Bốn việc cần chốt trước hạn 06/12: merge PR #13 để `main` về đúng phạm vi Mốc 1, đóng PR #9 (mã Mốc 2 giữ trên nhánh, làm lại thành PR Mốc 2), cập nhật trạng thái thẻ trên LMS, và thống nhất video OBS thuộc Mốc 1 hay Mốc 4. Sau khi nộp Mốc 1, công việc Mốc 2 (hạn 20/12, ≥70% số màn) tiếp tục từ nhánh `feature/sv1-student-screens` @ `706be3b` cộng các màn của SV2/SV3.
+Mốc 1 **đã đủ điều kiện nộp về tài liệu và repo**: 6/8 hạng mục xong hẳn. Hạng mục thiết kế chỉ còn việc tay của SV3 là nhập 8 frame 17–24 vào Figma page `06 · Desktop dùng chung` và nhập lại `00-sitemap`; phần dây chữ tràn nêu trong review PR #8 đã đo lại và chỉ còn một nhãn thật sự tràn, bản sửa nằm ở `design/sua-nhan-tran-panel`. Bốn việc cần chốt trước hạn 06/12: merge PR #13 để `main` về đúng phạm vi Mốc 1, đóng PR #9 (mã Mốc 2 giữ trên nhánh, làm lại thành PR Mốc 2), cập nhật trạng thái thẻ trên LMS, và thống nhất video OBS thuộc Mốc 1 hay Mốc 4. Sau khi nộp Mốc 1, công việc Mốc 2 (hạn 20/12, ≥70% số màn) tiếp tục từ nhánh `feature/sv1-student-screens` @ `706be3b` cộng các màn của SV2/SV3.
