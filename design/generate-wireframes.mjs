@@ -132,7 +132,7 @@ function page(opts) {
   const ch = chrome(opts.role);
   let body = t(ch.cx, 116, opts.title, { fs: 22, weight: '700', fill: ink });
   body += t(ch.cx, 140, 'Wireframe lo-fi · ' + opts.note, { fs: 12, fill: muted });
-  body += opts.body(ch.cx, 164, ch.cw);
+  body += opts.body(ch.cx, 164 + (opts.dy || 0), ch.cw);
   body += t(ch.cx, H - 24, 'Trạng thái cần thể hiện: Đang tải · Rỗng · Thành công · Lỗi (và trạng thái nghiệp vụ riêng nếu có)', { fs: 12, fill: muted });
   return svgWrap(W, H, ch.svg + body);
 }
@@ -626,6 +626,386 @@ screens.push({ file: '16-admin-recycle-management.svg', build: () => page({ role
   return s;
 } }) });
 
+// ---------- Khối dùng chung: màn 17–24 ----------
+
+function panel(x, y, w, h, title, lines) {
+  let s = b(x, y, w, h, '', { fill: '#fbfdff', rx: 14 });
+  s += t(x + 18, y + 28, title, { fs: 13, weight: '700', fill: ink });
+  const max = Math.floor((w - 40) / 6.2);
+  let row = 0;
+  lines.forEach((ln) => {
+    const out = [];
+    let cur = '';
+    String(ln).split(' ').forEach((word) => {
+      if ((cur + ' ' + word).trim().length > max) { out.push(cur.trim()); cur = word; }
+      else cur = (cur + ' ' + word).trim();
+    });
+    if (cur) out.push(cur);
+    out.forEach((seg, i) => {
+      s += t(x + 18, y + 56 + row * 24, (i === 0 ? '· ' : '   ') + seg, { fs: 12, fill: muted });
+      row++;
+    });
+  });
+  return s;
+}
+
+function field(x, y, w, label, o = {}) {
+  let s = t(x, y, label, { fs: 12, weight: '600', fill: ink });
+  s += b(x, y + 10, o.iw || w, 40, o.value || o.ph || '', {
+    align: 'left', fs: 12, fill: '#ffffff', color: o.value ? ink : muted,
+    stroke: o.error ? '#b91c1c' : line,
+  });
+  if (o.toggle) s += b(x + (o.iw || w) - 74, y + 14, 62, 32, 'Hiện', { fs: 11, fill: soft });
+  if (o.error) s += t(x + 2, y + 66, o.error, { fs: 11, fill: '#b91c1c' });
+  return s;
+}
+
+function authCard(o) {
+  const cw = o.cw || 520;
+  const cx = Math.round((W - cw) / 2);
+  const top = 104;
+  const ch = 528;
+  const lpW = cx - 100;
+  const rpX = cx + cw + 52;
+  const rpW = W - 48 - rpX;
+
+  let s = '<rect x="0" y="72" width="' + W + '" height="' + (H - 72) + '" fill="#f8fafc"/>';
+  s += '<rect x="0" y="0" width="' + W + '" height="72" fill="#ffffff"/>' + l(0, 72, W, 72);
+  s += b(48, 20, 34, 32, '', { fill: soft2, rx: 6 });
+  s += t(92, 42, 'GreenLesson', { fs: 17, weight: '700', fill: ink });
+  s += b(W - 224, 22, 176, 28, '← Về trang chủ', { fs: 12, fill: '#ffffff', rx: 14 });
+  s += b(cx - 28, top, cw + 56, ch, '', { fill: '#ffffff', rx: 18 });
+  s += t(cx, top + 46, 'CSE122 · Nhóm 30', { fs: 12, fill: muted });
+  s += t(cx, top + 82, o.title, { fs: 26, weight: '700', fill: ink });
+  s += t(cx, top + 108, o.sub, { fs: 13, fill: muted });
+  s += o.body(cx, top + 142, cw);
+  s += panel(48, 120, lpW, 372, o.left[0], o.left[1]);
+  s += panel(rpX, 120, rpW, 372, o.right[0], o.right[1]);
+  s += t(cx, 676, 'Wireframe lo-fi · ' + o.note, { fs: 12, fill: muted });
+  s += t(cx, 700, 'Trạng thái cần thể hiện: ' + o.states, { fs: 12, fill: muted });
+  s += panel(48, 730, W - 96, 190, o.bottom[0], o.bottom[1]);
+  s += t(48, H - 24, '© 2026 GreenLesson · Nhóm 30 · CSE122', { fs: 12, fill: muted });
+  return svgWrap(W, H, s);
+}
+
+function accountMenu(active) {
+  const items = ['Hồ sơ cá nhân', 'Cài đặt', 'Thông báo', 'Đăng xuất'];
+  let s = b(W - 340, 84, 292, 162, '', { fill: '#ffffff', rx: 12 });
+  s += t(W - 322, 108, 'Menu tài khoản (bấm avatar ở header)', { fs: 11, fill: muted });
+  items.forEach((it, i) => {
+    const on = it === active;
+    s += b(W - 322, 118 + i * 30, 256, 26, '', { fill: on ? soft2 : '#ffffff', stroke: on ? line : '#ffffff', rx: 8 });
+    s += t(W - 310, 136 + i * 30, it, { fs: 12, fill: on ? ink : muted, weight: on ? '700' : '400' });
+  });
+  return s;
+}
+
+// 17 – Đăng nhập
+screens.push({ file: '17-login.svg', build: () => authCard({
+  title: '17 · Đăng nhập (login.html)', sub: 'Dùng email nhà trường cấp để vào hệ thống GreenLesson.',
+  note: 'màn dùng chung · đã có mã chạy được trên trang demo',
+  states: 'Lỗi (sai thông tin) · Vô hiệu hóa (tài khoản bị khóa) · Đang tải (nút submit khi chờ kiểm tra)',
+  left: ['Quy tắc kiểm tra dữ liệu vào', [
+    'Email bắt buộc, đúng định dạng, có ký tự @',
+    'Mật khẩu bắt buộc, không để trống',
+    'Sai thông tin: báo một dòng lỗi chung, không chỉ rõ trường nào',
+    'Nút Đăng nhập disable khi form còn trống',
+    'Tài khoản bị khóa: chuyển màn 23 · Không đủ quyền',
+    'Lỗi hiển thị bằng aria-live để trình đọc màn hình đọc được',
+  ]],
+  right: ['Sau khi đăng nhập', [
+    'Lưu phiên vào LocalStorage, khoá greenlesson-session',
+    'Header đổi từ nút Đăng nhập sang Chào, <tên> + Đăng xuất',
+    'Về đích theo vai trò: sinh viên 04, giảng viên 09, quản trị 14',
+    'Điều hướng theo vai trò hoàn thiện ở Mốc 3 (hiện về trang chủ)',
+    'Bản Pages không có máy chủ nên chỉ là đăng nhập mô phỏng',
+    'Nhãn "mô phỏng" giữ nguyên trên màn hình để người xem hiểu',
+  ]],
+  bottom: ['Liên kết và luồng', [
+    'Chưa có tài khoản? Đăng ký ngay → màn 18',
+    'Quên mật khẩu? → màn 19',
+    'Logo và nút Về trang chủ → màn 01',
+    'Khối ghi chú tài khoản demo đặt dưới card, chỉ phục vụ buổi bảo vệ',
+  ]],
+  body: (x, y, w) => {
+    let s = field(x, y, w, 'Email', { ph: 'example@e.tlu.edu.vn' });
+    s += field(x, y + 76, w, 'Mật khẩu', { ph: '••••••••', toggle: true });
+    s += '<rect x="' + x + '" y="' + (y + 160) + '" width="' + w + '" height="40" rx="8" fill="#fef2f2" stroke="#b91c1c"/>';
+    s += t(x + 14, y + 185, 'Email hoặc mật khẩu không đúng. Vui lòng thử lại.', { fs: 12, fill: '#b91c1c' });
+    s += b(x, y + 216, w, 44, 'Đăng nhập', { fs: 14, weight: '700', fill: soft2, color: ink });
+    s += b(x, y + 274, w, 34, 'Quên mật khẩu?', { fs: 12, fill: soft, rx: 14 });
+    s += t(x, y + 330, 'Chưa có tài khoản? Đăng ký ngay', { fs: 13, fill: muted });
+    s += t(x, y + 362, 'Nút Hiện/Ẩn đổi nhãn và aria-pressed theo trạng thái mật khẩu', { fs: 12, fill: muted });
+    return s;
+  },
+}) });
+
+// 18 – Đăng ký
+screens.push({ file: '18-register.svg', build: () => authCard({
+  title: '18 · Đăng ký (register.html)', sub: 'Tạo tài khoản sinh viên cho lớp Khoa học môi trường.',
+  note: 'màn dùng chung · đã có mã chạy được trên trang demo',
+  states: 'Lỗi (trùng email, mật khẩu yếu, nhập lại không khớp) · Thành công (đã tạo tài khoản)',
+  left: ['Quy tắc kiểm tra dữ liệu vào', [
+    'Họ và tên tối thiểu 3 ký tự, không chứa số',
+    'Email đúng định dạng và chưa có trong dữ liệu',
+    'Mật khẩu tối thiểu 8 ký tự, có cả chữ và số',
+    'Nhập lại mật khẩu phải khớp ô phía trên',
+    'Vạch độ mạnh cập nhật ngay khi đang gõ',
+    'Mỗi lỗi trỏ đúng ô nhập tương ứng',
+  ]],
+  right: ['Luồng và dữ liệu', [
+    'Ghi tài khoản mới qua js/api.js (LocalStorage trên bản deploy)',
+    'Thành công: hiện khối thông báo rồi sang màn 17',
+    'Không gửi email xác thực, nguyên mẫu chỉ mô phỏng',
+    'Mật khẩu chỉ phục vụ thử nghiệp vụ, không phải cơ chế bảo mật',
+    'Sinh viên tự đăng ký; giảng viên và quản trị do SV3 tạo ở màn 15',
+    'Tài khoản mới có vai trò Sinh viên, trạng thái Hoạt động',
+  ]],
+  bottom: ['Liên kết và luồng', [
+    'Đã có tài khoản? Đăng nhập → màn 17',
+    'Logo → màn 01; không có đường tắt vào khu vực giảng viên, quản trị',
+    'Sau khi tạo, tiến độ chặng học và bảng xếp hạng trò chơi bắt đầu từ trống',
+  ]],
+  body: (x, y, w) => {
+    let s = field(x, y, w, 'Họ và tên', { ph: 'Nguyễn Văn A' });
+    s += field(x, y + 68, w, 'Email', { ph: 'example@e.tlu.edu.vn', error: 'Email này đã có tài khoản.' });
+    s += field(x, y + 146, w, 'Mật khẩu', { ph: '••••••••', toggle: true });
+    for (let i = 0; i < 4; i++) {
+      s += '<rect x="' + (x + i * (w / 4 + 4)) + '" y="' + (y + 196) + '" width="' + (w / 4 - 4) + '" height="6" rx="3" fill="' + (i < 2 ? '#15803d' : '#e5e7eb') + '"/>';
+    }
+    s += t(x, y + 218, 'Độ mạnh: Trung bình', { fs: 11, fill: muted });
+    s += field(x, y + 234, w, 'Nhập lại mật khẩu', { ph: '••••••••' });
+    s += b(x, y + 306, w, 44, 'Tạo tài khoản', { fs: 14, weight: '700', fill: soft2, color: ink });
+    s += t(x, y + 372, 'Đã có tài khoản? Đăng nhập', { fs: 13, fill: muted });
+    return s;
+  },
+}) });
+
+// 19 – Quên mật khẩu
+screens.push({ file: '19-forgot-password.svg', build: () => authCard({
+  title: '19 · Quên mật khẩu (forgot-password.html)',
+  sub: 'Nhập email nhà trường để nhận liên kết khôi phục.',
+  note: 'màn dùng chung · mô phỏng, không gửi email thật',
+  states: 'Thành công (đã gửi yêu cầu) · Lỗi (định dạng email sai) · Đang tải',
+  left: ['Quy tắc kiểm tra dữ liệu vào', [
+    'Email bắt buộc và đúng định dạng',
+    'Gõ nút cách hai đầu: tự cắt trước khi kiểm tra',
+    'Nút Gửi disable khi ô email còn trống',
+    'Một địa chỉ gửi nhiều lần trong ngày vẫn báo cùng một thông điệp',
+  ]],
+  right: ['Ghi chú triển khai', [
+    'Chỉ ghi yêu cầu khôi phục vào dữ liệu mock kèm dấu thời gian',
+    'Liên kết khôi phục là giả lập, không có hộp thư thật',
+    'Trên trang demo: khối Thành công xuất hiện tại chỗ',
+    'Phần dữ liệu này SV2 giữ trong assets/data/db.json',
+  ]],
+  bottom: ['Liên kết và luồng', [
+    'Nhớ mật khẩu? Quay lại đăng nhập → màn 17',
+    'Không cho biết email nào có trong hệ thống, tránh lộ danh sách tài khoản',
+    'Logo → màn 01',
+  ]],
+  body: (x, y, w) => {
+    let s = field(x, y, w, 'Email', { ph: 'example@e.tlu.edu.vn' });
+    s += b(x, y + 76, w, 44, 'Gửi yêu cầu khôi phục', { fs: 14, weight: '700', fill: soft2, color: ink });
+    s += '<rect x="' + x + '" y="' + (y + 138) + '" width="' + w + '" height="80" rx="10" fill="#f0fdf4" stroke="#15803d"/>';
+    s += t(x + 16, y + 168, 'Đã gửi yêu cầu khôi phục tới email của bạn.', { fs: 13, weight: '700', fill: '#14532d' });
+    s += t(x + 16, y + 192, 'Kiểm tra hộp thư (mô phỏng). Liên kết hết hạn sau 30 phút.', { fs: 12, fill: muted });
+    s += t(x, y + 252, 'Nhớ mật khẩu? Quay lại đăng nhập', { fs: 13, fill: muted });
+    return s;
+  },
+}) });
+
+// 23 – Không đủ quyền
+screens.push({ file: '23-403.svg', build: () => authCard({
+  cw: 560,
+  title: '23 · Không đủ quyền (403.html)', sub: 'Bạn đang mở một màn không thuộc vai trò của mình.',
+  note: 'màn dùng chung · do guard phân quyền chuyển về đây',
+  states: 'Lỗi (kèm vai trò hiện tại và đường dẫn bị chặn)',
+  left: ['Khi nào xuất hiện', [
+    'Sinh viên mở pages/teacher-grading.html hoặc pages/admin-*.html',
+    'Khách chưa đăng nhập mở màn cần phiên',
+    'Tài khoản bị quản trị khóa ở màn 15',
+    'Nhúng thẳng liên kết vào từ trình duyệt',
+  ]],
+  right: ['Nút điều hướng', [
+    'Về trang chủ → màn 01',
+    'Đến bảng điều khiển đúng vai trò: 04, 09 hoặc 14',
+    'Đăng xuất để đổi tài khoản khác',
+    'Nhãn nút đổi theo role đang lưu trong phiên',
+  ]],
+  bottom: ['Ghi chú triển khai', [
+    'Guard đọc phiên ở js/session.js, chạy trước khi nội dung hiển thị',
+    'Không để lộ dữ liệu của vai trò khác dù chỉ trong vài khung hình',
+    'Khối mã lỗi 403 vẽ bằng CSS, không dùng ảnh',
+  ]],
+  body: (x, y, w) => {
+    let s = b(x, y, 96, 96, '403', { fs: 22, weight: '700', fill: soft, color: ink, rx: 20 });
+    s += t(x, y + 132, 'Bạn không có quyền xem màn hình này.', { fs: 16, weight: '700', fill: ink });
+    s += t(x, y + 160, 'Vai trò của bạn: Sinh viên · Đường dẫn: pages/teacher-grading.html', { fs: 13, fill: muted });
+    s += b(x, y + 188, 176, 42, 'Về trang chủ', { fs: 13, fill: soft2, color: ink });
+    s += b(x + 188, y + 188, 200, 42, 'Đến Dashboard của tôi', { fs: 13 });
+    s += b(x + 400, y + 188, 140, 42, 'Đăng xuất', { fs: 13 });
+    s += t(x, y + 262, 'Sau khi đăng xuất: quay về màn 17, phiên bị xóa khỏi LocalStorage', { fs: 12, fill: muted });
+    return s;
+  },
+}) });
+
+// 24 – Không tìm thấy
+screens.push({ file: '24-404.svg', build: () => authCard({
+  cw: 560,
+  title: '24 · Không tìm thấy (404.html)', sub: 'Đường dẫn không tồn tại trên GreenLesson.',
+  note: 'màn dùng chung · cũng là trang 404 của GitHub Pages',
+  states: 'Lỗi (hiển thị đúng đường dẫn người dùng gõ)',
+  left: ['Khi nào xuất hiện', [
+    'Gõ sai tên tệp trong thư mục pages/',
+    'Link trỏ tới màn chưa làm (21 màn còn lại của Mốc 2)',
+    'Trang 404 mặc định của GitHub Pages',
+  ]],
+  right: ['Nút điều hướng', [
+    'Về trang chủ → màn 01',
+    'Bốn lối vào chính: Lộ trình, Bản tin, Cẩm nang, Trò chơi',
+    'Bốn chặng học: trang 1a đến 1d',
+    'Không có ô tìm kiếm, nguyên mẫu không cần',
+  ]],
+  bottom: ['Ghi chú triển khai', [
+    'Đường dẫn lỗi đọc từ location.pathname, in ra đúng như người dùng gõ',
+    'Không tự chuyển hướng sau thời gian chờ, để người đọc kịp hiểu lỗi',
+    'Giữ header và footer chung để không lạc khỏi hệ thống',
+  ]],
+  body: (x, y, w) => {
+    let s = b(x, y, 96, 96, '404', { fs: 22, weight: '700', fill: soft, color: ink, rx: 20 });
+    s += t(x, y + 132, 'Không tìm thấy trang bạn cần.', { fs: 16, weight: '700', fill: ink });
+    s += t(x, y + 160, 'Đường dẫn: /pages/student-recycle-sim.html', { fs: 13, fill: muted });
+    s += b(x, y + 188, 176, 42, 'Về trang chủ', { fs: 13, fill: soft2, color: ink });
+    const links = ['Lộ trình', 'Bản tin', 'Cẩm nang', 'Trò chơi'];
+    const lw = (w - 196 - 3 * 10) / 4;
+    links.forEach((it, i) => { s += b(x + 188 + i * (lw + 10), y + 188, lw, 42, it, { fs: 12 }); });
+    s += t(x, y + 262, 'Hàng liên kết lối tắt hiển thị như chip nhỏ dưới nút chính', { fs: 12, fill: muted });
+    return s;
+  },
+}) });
+
+// 20 – Hồ sơ cá nhân
+screens.push({ file: '20-profile.svg', build: () => page({ dy: 92, role: 'student', title: '20 · Hồ sơ cá nhân (profile.html)', note: 'màn dùng chung · R/U', body: (x, y, w) => {
+  let s = accountMenu('Hồ sơ cá nhân');
+  const lw = 300;
+  s += b(x, y, lw, 236, '', { fill: '#ffffff', rx: 14 });
+  s += '<circle cx="' + (x + 56) + '" cy="' + (y + 60) + '" r="30" fill="' + soft2 + '" stroke="' + line + '"/>';
+  s += t(x + 100, y + 54, 'Nguyễn Văn A', { fs: 15, weight: '700', fill: ink });
+  s += t(x + 100, y + 76, 'Sinh viên · K61', { fs: 12, fill: muted });
+  s += b(x + 20, y + 112, 260, 34, 'MSSV 2551261000', { fs: 12, fill: soft, rx: 10 });
+  s += b(x + 20, y + 156, 260, 34, 'Đổi ảnh đại diện', { fs: 12 });
+  s += t(x + 20, y + 212, 'Email nhà trường không tự đổi được,', { fs: 11, fill: muted });
+  s += t(x + 20, y + 228, 'muốn sửa liên hệ quản trị ở màn 15', { fs: 11, fill: muted });
+
+  const fx = x + lw + 24;
+  const fw = w - lw - 24;
+  s += b(fx, y, fw, 470, '', { fill: '#ffffff', rx: 14 });
+  s += t(fx + 24, y + 36, 'Thông tin cá nhân', { fs: 15, weight: '700', fill: ink });
+  const colW = (fw - 72) / 2;
+  s += field(fx + 24, y + 60, colW, 'Họ và tên', { value: 'Nguyễn Văn A' });
+  s += field(fx + 24, y + 146, colW, 'Số điện thoại', { ph: '09xx xxx xxx' });
+  s += field(fx + 24, y + 232, colW, 'Lớp', { value: 'K61-CSE122-01' });
+  s += field(fx + 48 + colW, y + 60, colW, 'Email (chỉ đọc)', { value: 'a@e.tlu.edu.vn' });
+  s += field(fx + 48 + colW, y + 146, colW, 'Ngành', { value: 'Công nghệ thông tin' });
+  s += field(fx + 48 + colW, y + 232, colW, 'Khóa', { ph: '2025' });
+  s += t(fx + 24, y + 322, 'Giới thiệu ngắn', { fs: 12, weight: '600', fill: ink });
+  s += b(fx + 24, y + 332, fw - 48, 74, 'Ô nhập nhiều dòng, kiểm tra độ dài tối đa 240 ký tự', { align: 'left', fs: 12, color: muted });
+  s += b(fx + 24, y + 420, 140, 38, 'Lưu thay đổi', { fs: 13, fill: soft2, color: ink });
+  s += b(fx + 176, y + 420, 92, 38, 'Hủy', { fs: 13 });
+  s += panel(x, y + 500, w, 168, 'Quy tắc kiểm tra và trạng thái phải phủ', [
+    'Họ tên không để trống và không chứa số · số điện thoại theo định dạng Việt Nam',
+    'Email và MSSV chỉ đọc · muốn đổi phải nhờ quản trị ở màn 15',
+    'Nút Lưu disable khi form chưa hợp lệ · rời trang khi còn thay đổi chưa lưu thì cảnh báo',
+    'Thành công: thông báo nổi Đã cập nhật hồ sơ · Lỗi: giữ nguyên dữ liệu cũ và cho thử lại',
+  ]);
+  return s;
+} }) });
+
+// 21 – Cài đặt
+screens.push({ file: '21-settings.svg', build: () => page({ dy: 92, role: 'student', title: '21 · Cài đặt (settings.html)', note: 'màn dùng chung · R/U', body: (x, y, w) => {
+  let s = accountMenu('Cài đặt');
+  const colW = (w - 24) / 2;
+  s += b(x, y, colW, 236, '', { fill: '#ffffff', rx: 14 });
+  s += t(x + 24, y + 36, 'Giao diện', { fs: 15, weight: '700', fill: ink });
+  ['Sáng (mặc định)', 'Tối', 'Theo hệ thống'].forEach((it, i) => {
+    const on = i === 0;
+    s += '<circle cx="' + (x + 34) + '" cy="' + (y + 76 + i * 44) + '" r="9" fill="#ffffff" stroke="' + (on ? '#15803d' : line) + '" stroke-width="' + (on ? 3 : 1) + '"/>';
+    s += t(x + 56, y + 81 + i * 44, it, { fs: 13, fill: on ? ink : muted, weight: on ? '600' : '400' });
+  });
+  s += b(x + colW - 232, y + 62, 104, 44, 'nền sáng', { fs: 11, fill: '#f0fdf4' });
+  s += b(x + colW - 120, y + 62, 104, 44, 'nền tối', { fs: 11, fill: '#1f2937', color: '#e5e7eb' });
+  s += t(x + 24, y + 196, 'Áp dụng ngay khi chọn, lưu vào LocalStorage', { fs: 11, fill: muted });
+  s += t(x + 24, y + 216, 'khóa greenlesson-prefs, đọc lại khi tải trang', { fs: 11, fill: muted });
+
+  const rx = x + colW + 24;
+  s += b(rx, y, colW, 236, '', { fill: '#ffffff', rx: 14 });
+  s += t(rx + 24, y + 36, 'Cỡ chữ', { fs: 15, weight: '700', fill: ink });
+  s += '<line x1="' + (rx + 24) + '" y1="' + (y + 84) + '" x2="' + (rx + colW - 60) + '" y2="' + (y + 84) + '" stroke="' + line + '" stroke-width="3"/>';
+  s += '<circle cx="' + (rx + (colW - 84) / 2) + '" cy="' + (y + 84) + '" r="11" fill="#15803d"/>';
+  ['Nhỏ', 'Vừa', 'Lớn'].forEach((it, i) => {
+    s += t(rx + 24 + i * ((colW - 100) / 2), y + 116, it, { fs: 12, fill: muted });
+  });
+  s += t(rx + 24, y + 152, 'Chỉ đổi cỡ chữ cơ bản, không đổi bố cục', { fs: 11, fill: muted });
+  s += t(rx + 24, y + 172, 'Bỏ qua chuyển động khi máy bật giảm thiểu', { fs: 11, fill: muted });
+  s += b(rx + 24, y + 184, 150, 36, 'Đặt lại mặc định', { fs: 12 });
+
+  const rows = [['Điểm và bài nộp mới', true], ['Bài tập sắp hết hạn', true], ['Cảnh báo chất lượng không khí', true], ['Thông báo từ giảng viên', false]];
+  s += b(x, y + 260, w, 216, '', { fill: '#ffffff', rx: 14 });
+  s += t(x + 24, y + 296, 'Thông báo', { fs: 15, weight: '700', fill: ink });
+  rows.forEach((r, i) => {
+    const ry = y + 314 + i * 38;
+    s += t(x + 24, ry + 20, r[0], { fs: 13, fill: '#374151' });
+    s += b(x + w - 96, ry, 56, 26, '', { fill: r[1] ? '#15803d' : soft, rx: 13 });
+    s += '<circle cx="' + (x + w - 96 + (r[1] ? 42 : 14)) + '" cy="' + (ry + 13) + '" r="9" fill="#ffffff"/>';
+    s += l(x + 24, ry + 34, x + w - 24, ry + 34, { stroke: '#e5e7eb' });
+  });
+  s += t(x + 24, y + 496, 'Tắt một loại chỉ ẩn thông báo ở màn 22, không chặn dữ liệu', { fs: 11, fill: muted });
+  s += b(x, y + 524, 160, 40, 'Lưu cài đặt', { fs: 13, fill: soft2, color: ink });
+  s += t(x + 176, y + 549, 'Thành công: thông báo nổi Đã lưu tùy chọn · tải lại trang vẫn giữ nguyên giá trị', { fs: 12, fill: muted });
+  return s;
+} }) });
+
+// 22 – Thông báo
+screens.push({ file: '22-notifications.svg', build: () => page({ dy: 92, role: 'student', title: '22 · Thông báo (notifications.html)', note: 'màn dùng chung · R/U', body: (x, y, w) => {
+  let s = accountMenu('Thông báo');
+  s += b(x, y, 150, 34, 'Tất cả (18)', { fs: 12, fill: soft2, color: ink });
+  s += b(x + 162, y, 160, 34, 'Chưa đọc (5)', { fs: 12 });
+  s += b(x + 334, y, 170, 34, 'Đã đọc (13)', { fs: 12 });
+  s += b(x + w - 220, y, 220, 34, 'Đánh dấu tất cả đã đọc', { fs: 12 });
+  const rows = [
+    ['Chưa đọc', 'Giảng viên đã chấm bài Tập 3', 'Bạn đạt 8/10 · xem lời giải từng bước', '10 phút trước'],
+    ['Chưa đọc', 'Bài tập sắp hết hạn', 'Nộp bài Chương 2 trước 23:59 ngày 08/12', '2 giờ trước'],
+    ['Chưa đọc', 'Cảnh báo chất lượng không khí', 'Trạm Tây Hồ AQI 168, mức Xấu', 'Hôm qua'],
+    ['Đã đọc', 'Điểm danh lớp K61-CSE122-01', 'Bạn vắng buổi 4, liên hệ giảng viên', '01/12'],
+    ['Đã đọc', 'Hướng dẫn tái chế mới', 'Nhóm đã duyệt quy trình tái chế pin', '29/11'],
+  ];
+  rows.forEach((r, i) => {
+    const ry = y + 52 + i * 78;
+    const on = r[0] === 'Chưa đọc';
+    s += b(x, ry, w, 68, '', { fill: on ? '#fbfdff' : '#ffffff', rx: 12, stroke: on ? '#bbf7d0' : '#e5e7eb' });
+    if (on) s += '<circle cx="' + (x + 22) + '" cy="' + (ry + 34) + '" r="6" fill="#15803d"/>';
+    s += t(x + 44, ry + 28, r[1], { fs: 14, weight: '600', fill: ink });
+    s += t(x + 44, ry + 50, r[2], { fs: 12, fill: muted });
+    s += t(x + w - 150, ry + 26, r[3], { fs: 12, fill: muted });
+    s += b(x + w - 150, ry + 36, 130, 24, on ? 'Đánh dấu đã đọc' : 'Đã đọc', { fs: 11, fill: on ? soft2 : '#ffffff' });
+  });
+  const pw = (w - 24) / 2;
+  s += panel(x, y + 456, pw, 172, 'Trạng thái phải phủ', [
+    'Rỗng: Chưa có thông báo nào, kèm nút Về trang chủ',
+    'Đang tải: ba khung xương chờ dữ liệu từ mock API',
+    'Đã đọc hết: dòng "18 thông báo đã đọc hết" và nút Lọc',
+    'Lỗi: mất kết nối mock API, hiện nút Thử lại',
+  ]);
+  s += panel(x + pw + 24, y + 456, pw, 172, 'Tương tác', [
+    'Bấm một dòng: mở màn liên quan (điểm, bài tập, cảnh báo)',
+    'Ba chip lọc ở đầu trang đổi tập danh sách',
+    'Số chưa đọc hiển thị trên badge ở menu tài khoản',
+    'Trạng thái đã đọc dùng chung với tùy chọn ở màn 21',
+  ]);
+  return s;
+} }) });
+
 // 00 – Sitemap
 function sitemap() {
   let s = t(48, 60, 'Sitemap hệ thống GreenLesson (24 màn · 4 vai trò)', { fs: 24, weight: '700', fill: ink });
@@ -644,7 +1024,7 @@ function sitemap() {
     col[1].forEach((it, j) => { s += b(x, 160 + j * 84, cw, 70, it, { fs: 12 }); });
   });
   s += t(48, 828, 'Bốn trang chặng 01a–01d, màn trò chơi 01e và khung chatbot nằm ngoài danh mục 24 màn bắt buộc (màn bổ trợ).', { fs: 13, fill: muted });
-  s += t(48, 900, 'Khối dùng chung (8 màn): login · register · forgot-password · profile · settings · notifications · 403 · 404', { fs: 13, fill: muted });
+  s += t(48, 900, 'Khối dùng chung (8 màn, có frame riêng 17–24): login · register · forgot-password · profile · settings · notifications · 403 · 404', { fs: 13, fill: muted });
   s += t(48, 924, 'Trực quan hóa: 06 biểu đồ Canvas · 08 mô phỏng tái chế · 02 tooltip ngưỡng · 01e kéo–thả 4 thùng + bảng xếp hạng', { fs: 13, fill: muted });
   s += t(48, 948, 'Trang chủ 01: 4 thẻ chặng → mỗi chặng một trang riêng, Bước 1 lý thuyết tương tác, Bước 2 kiểm tra 15 câu (lý thuyết ẩn)', { fs: 13, fill: muted });
   return svgWrap(W, H, s);
@@ -699,7 +1079,7 @@ function assistantPanel(x, y, w, h) {
 
   const by2 = uy + 58;
   s += b(bx, by2, Math.round(inner * 0.8), 96, '', { fill: '#f3f7f4', stroke: '#dbe7de', rx: 14 });
-  s += t(bx + 14, by2 + 24, 'Số liệu demo mới nhất (không thời gian thực):', { fs: 11 });
+  s += t(bx + 14, by2 + 24, 'Số liệu demo, không thời gian thực:', { fs: 11 });
   s += t(bx + 14, by2 + 46, '• Cầu Giấy: AQI 121 – Kém', { fs: 11.5 });
   s += t(bx + 14, by2 + 66, '• Hà Đông: AQI 88 – Trung bình', { fs: 11.5 });
   s += t(bx + 14, by2 + 86, '• Long Biên: AQI 75 – Trung bình', { fs: 11.5 });
