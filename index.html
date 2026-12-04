@@ -25,11 +25,11 @@
             để sinh viên hiểu bài nhanh hơn, giảng viên theo dõi tiến độ rõ hơn.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#ban-tin">Xem bản tin ô nhiễm</a>
-            <a class="btn btn-ghost" href="#cam-nang">Khám phá cẩm nang tái chế</a>
+            <a class="btn btn-primary" href="pages/visitor-air-quality-news.html">Xem bản tin ô nhiễm</a>
+            <a class="btn btn-ghost" href="pages/visitor-recycle-guide.html">Khám phá cẩm nang tái chế</a>
           </div>
           <ul class="hero-meta">
-            <li>3 trạm cảm biến</li>
+            <li>4 trạm cảm biến</li>
             <li>4 chặng học</li>
             <li>Cảnh báo theo ngưỡng AQI</li>
           </ul>
@@ -296,6 +296,7 @@
             <h2 class="section-title">Bản tin ô nhiễm mới nhất</h2>
             <p class="section-sub">Số liệu mới nhất từ các trạm cảm biến, phân hạng theo ngưỡng AQI.</p>
           </div>
+          <a class="btn btn-ghost btn-sm" href="pages/visitor-air-quality-news.html">Xem tất cả bản tin</a>
         </div>
         <div class="filter-bar" id="news-filter" role="group" aria-label="Lọc bản tin theo mức AQI">
           <button class="chip" type="button" data-level="all" aria-pressed="true">Tất cả</button>
@@ -316,6 +317,7 @@
             <h2 class="section-title">Cẩm nang tái chế</h2>
             <p class="section-sub">Quy trình xử lý đã được quản trị viên duyệt.</p>
           </div>
+          <a class="btn btn-ghost btn-sm" href="pages/visitor-recycle-guide.html">Mở cẩm nang đầy đủ</a>
         </div>
         <div id="tips-list" class="news-grid" aria-live="polite" aria-busy="true"></div>
       </div>
@@ -344,6 +346,51 @@
           <a class="btn btn-ghost" href="pages/visitor-recycle-game.html#bang-xep-hang">Xem bảng xếp hạng</a>
         </p>
         <p class="model-note">Bảng xếp hạng lưu trên máy bạn (LocalStorage), không gửi đi đâu và không so giữa các thiết bị.</p>
+      </div>
+    </section>
+
+    <section id="sinh-vien" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Khu vực sinh viên</h2>
+            <p class="section-sub">
+              Cần đăng nhập bằng tài khoản sinh viên. Bản demo dùng <strong>sv1@e.tlu.edu.vn</strong>
+              (mật khẩu bất kỳ &ge; 6 ký tự). Tiến độ, bản nháp và số liệu bạn nhập được lưu trên máy cho tới khi có server thật.
+            </p>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="pages/login.html">Đăng nhập</a>
+        </div>
+        <div class="track-cards">
+          <article class="track-card">
+            <p class="track-card-top"><span class="track-num" aria-hidden="true">1</span><span class="track-chip">Màn 4</span></p>
+            <h3>Bảng điều tra tiến độ</h3>
+            <p>Cảnh báo AQI theo nơi bạn học, KPI tiến độ chặng, điểm bài tập đã chấm và danh sách bài sắp tới hạn.</p>
+            <p class="track-card-meta">Tổng hợp từ 6 nguồn dữ liệu</p>
+            <a class="btn btn-primary btn-sm" href="pages/student-dashboard.html">Mở bảng tiến độ</a>
+          </article>
+          <article class="track-card">
+            <p class="track-card-top"><span class="track-num" aria-hidden="true">2</span><span class="track-chip">Màn 5</span></p>
+            <h3>Bài giảng kèm kiểm tra</h3>
+            <p>Đọc từng mục có mục lục theo dõi đã đọc, làm 3 câu kiểm tra nhanh và xem lời giải sau khi nộp.</p>
+            <p class="track-card-meta">2 bài đã xuất bản · có đánh dấu hoàn thành</p>
+            <a class="btn btn-primary btn-sm" href="pages/student-lesson-view.html">Đọc bài giảng</a>
+          </article>
+          <article class="track-card">
+            <p class="track-card-top"><span class="track-num" aria-hidden="true">3</span><span class="track-chip">Màn 6</span></p>
+            <h3>Dữ liệu cảm biến</h3>
+            <p>Lọc theo trạm và khoảng thời gian, rê chuột hoặc dùng phím mũi tên trên biểu đồ, thêm &ndash; sửa số liệu quan trắc.</p>
+            <p class="track-card-meta">Biểu đồ Canvas + bảng + form CRUD</p>
+            <a class="btn btn-primary btn-sm" href="pages/student-sensor-dashboard.html">Xem số liệu</a>
+          </article>
+          <article class="track-card">
+            <p class="track-card-top"><span class="track-num" aria-hidden="true">4</span><span class="track-chip">Màn 7&ndash;8</span></p>
+            <h3>Bài tập từng bước &amp; mô phỏng</h3>
+            <p>Làm bài tập tình huống theo từng bước có lưu nháp, rồi thử mô phỏng phân loại rác 3 thùng để ôn trước khi nộp.</p>
+            <p class="track-card-meta">Có trạng thái Nháp &middot; Đã nộp &middot; Đã chấm</p>
+            <a class="btn btn-primary btn-sm" href="pages/student-exercise-do.html">Làm bài tập</a>
+          </article>
+        </div>
       </div>
     </section>
   </main>
