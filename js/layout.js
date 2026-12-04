@@ -103,9 +103,52 @@ const GreenLessonLayout = (() => {
       '</div>';
   }
 
+  function initScrollSpy() {
+    const header = document.getElementById('site-header');
+    let ticking = false;
+
+    function update() {
+      ticking = false;
+      // Vạch kích hoạt nằm thấp hơn điểm đáp của link (scroll-padding-top 92px) nên bấm menu là tô sáng ngay.
+      const offset = (header ? header.offsetHeight : 0) + 48;
+      const links = [...document.querySelectorAll('.main-nav a[href^="#"]')]
+        .map((link) => [document.getElementById(link.getAttribute('href').slice(1)), link])
+        .filter((entry) => entry[0]);
+      if (!links.length) return;
+
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 6;
+      let current = null;
+      links.forEach(([section, link]) => {
+        if (section.getBoundingClientRect().top - offset <= 0) current = link;
+      });
+      if (atBottom) current = links[links.length - 1][1];
+
+      links.forEach(([, link]) => {
+        link.classList.remove('is-active');
+        link.removeAttribute('aria-current');
+      });
+      if (current) {
+        current.classList.add('is-active');
+        current.setAttribute('aria-current', 'true');
+      }
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     renderHeader();
     renderFooter();
+    initScrollSpy();
   });
 
   return { renderHeader, renderFooter };
