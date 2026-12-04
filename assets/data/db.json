@@ -2,43 +2,482 @@
   "users": [
     { "id": "u1", "name": "Phạm Hải Đăng", "email": "2551261000@e.tlu.edu.vn", "role": "admin", "status": "Hoạt động" },
     { "id": "u2", "name": "Nguyễn Văn Anh Tuấn", "email": "sv2@e.tlu.edu.vn", "role": "teacher", "status": "Hoạt động" },
-    { "id": "u3", "name": "Nguyễn Tuấn Việt", "email": "sv1@e.tlu.edu.vn", "role": "student", "status": "Hoạt động" }
+    { "id": "u3", "name": "Nguyễn Tuấn Việt", "email": "sv1@e.tlu.edu.vn", "role": "student", "status": "Hoạt động" },
+    { "id": "u4", "name": "Trần Minh Anh", "email": "sv4@e.tlu.edu.vn", "role": "student", "status": "Hoạt động" }
   ],
   "lessons": [
-    { "id": "l1", "title": "Chỉ số AQI và phân hạng", "topic": "Ô nhiễm", "summary": "Ngưỡng AQI theo quy chuẩn và ý nghĩa từng dải màu.", "status": "Đã xuất bản" },
-    { "id": "l2", "title": "PM2.5: nguồn và tác động", "topic": "Ô nhiễm", "summary": "Bụi mịn ảnh hưởng hô hấp và tim mạch như thế nào.", "status": "Đã xuất bản" },
-    { "id": "l3", "title": "Chu trình tái chế nhựa", "topic": "Tái chế", "summary": "Từ thu gom đến hạt nhựa tái sinh.", "status": "Nháp" }
+    {
+      "id": "l1",
+      "title": "Chỉ số AQI và phân hạng",
+      "topic": "Ô nhiễm không khí",
+      "summary": "Ngưỡng AQI theo quy chuẩn, ý nghĩa từng dải màu và cách đọc khuyến cáo sức khỏe.",
+      "status": "Đã xuất bản",
+      "authorId": "u2",
+      "updatedAt": "2026-12-02T09:00:00+07:00",
+      "minutes": 12,
+      "content": [
+        {
+          "id": "nguong-aqi",
+          "heading": "Ngưỡng AQI",
+          "body": "AQI (Air Quality Index) quy tụ nhiều chất ô nhiễm về một thang 0–500 để so sánh nhanh mức độ ảnh hưởng tới sức khỏe. Mỗi khoảng giá trị gắn với một màu và một khuyến cáo hành động.",
+          "list": [
+            "0–50 Tốt: không khí sạch, sinh hoạt bình thường.",
+            "51–100 Trung bình: chấp nhận được, nhóm nhạy cảm nên theo dõi.",
+            "101–150 Kém: nhóm nhạy cảm bị ảnh hưởng, hạn chế hoạt động ngoài trời kéo dài.",
+            "151–200 Xấu: cả cộng đồng bị ảnh hưởng, nên đeo khẩu trang đạt chuẩn.",
+            "201–500 Nguy hại: tránh các hoạt động ngoài trời."
+          ]
+        },
+        {
+          "id": "pm25-cod",
+          "heading": "PM2.5 và COD",
+          "body": "PM2.5 là bụi mịn có đường kính ≤ 2,5 µm, luồn sâu vào phế nang rồi vào máu, ảnh hưởng hô hấp và tim mạch. COD (Chemical Oxygen Demand) đo lượng oxy cần dùng để oxy hoá chất hữu cơ trong nước — COD càng cao, nước càng ô nhiễm và nguy cơ thiếu oxy cho thuỷ sinh càng lớn.",
+          "list": [
+            "PM2.5 ≤ 25 µg/m³: ngưỡng tham khảo tốt cho đô thị.",
+            "PM2.5 > 50 µg/m³: bụi mịn ở mức đáng lo.",
+            "COD > 30 mg/L: nguồn nước chịu tải chất hữu cơ cao."
+          ]
+        },
+        {
+          "id": "vi-du-chuoi",
+          "heading": "Ví dụ chuỗi số liệu",
+          "body": "Trạm Cầu Giấy ngày 03/12/2026 có chỉ số tăng dần theo khung giờ cao điểm: 00h ≈ 127, 06h ≈ 137, 09h ≈ 165, 12h ≈ 141, 15h ≈ 151, 18h ≈ 171, 21h ≈ 171. Nhìn theo chuỗi (không chỉ một giá trị tức thời) mới thấy xu hướng và đỉnh ô nhiễm để bố trí hoạt động ngoài trời.",
+          "list": [
+            "Ba bước đọc chuỗi: xác định xu hướng → tìm đỉnh → so với ngưỡng 100 và 150.",
+            "Đỉnh thường trùng khung 7–9h và 17–19h."
+          ]
+        },
+        {
+          "id": "bai-tap-nhanh",
+          "heading": "Bài tập nhanh",
+          "body": "Hãy mở màn Sensor Dashboard, chọn Trạm Cầu Giấy và khoảng 24 giờ gần nhất để đối chiếu chuỗi số liệu vừa học với biểu đồ do chính bạn vẽ từ dữ liệu mock."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "question": "AQI 180 thuộc mức nào?",
+          "options": ["Trung bình", "Kém", "Xấu"],
+          "correctIndex": 2,
+          "explanation": "151–200 là mức Xấu: cả cộng đồng bắt đầu bị ảnh hưởng."
+        },
+        {
+          "id": "q2",
+          "question": "Chỉ số nào phản ánh ô nhiễm hữu cơ trong nước?",
+          "options": ["COD", "AQI", "PM2.5"],
+          "correctIndex": 0,
+          "explanation": "COD đo lượng oxy cần thiết để oxy hoá chất hữu cơ trong nước."
+        },
+        {
+          "id": "q3",
+          "question": "Vì sao nên đọc AQI theo chuỗi thời gian?",
+          "options": [
+            "Vì một giá trị tức thời luôn sai",
+            "Vì cần thấy xu hướng và đỉnh ô nhiễm trong ngày",
+            "Vì biểu đồ đẹp hơn danh sách"
+          ],
+          "correctIndex": 1,
+          "explanation": "Chuỗi thời gian cho thấy xu hướng và khung giờ đỉnh để điều chỉnh hoạt động."
+        }
+      ]
+    },
+    {
+      "id": "l2",
+      "title": "PM2.5: nguồn và tác động",
+      "topic": "Ô nhiễm không khí",
+      "summary": "Bụi mịn sinh ra từ đâu và ảnh hưởng hô hấp, tim mạch như thế nào.",
+      "status": "Đã xuất bản",
+      "authorId": "u2",
+      "updatedAt": "2026-11-30T16:30:00+07:00",
+      "minutes": 10,
+      "content": [
+        {
+          "id": "nguon",
+          "heading": "Nguồn phát sinh",
+          "body": "PM2.5 sinh ra trực tiếp từ khói xe, đốt rơm rạ, bụi công trình và xây dựng; hoặc hình thành thứ cấp từ SO₂, NOₓ, VOC trong khí quyển.",
+          "list": [
+            "Giao thông: nguồn chính ở đô thị.",
+            "Sản xuất và đốt sinh khối: nguồn theo mùa.",
+            "Nghịch nhiệt: giữ bụi sát mặt đất."
+          ]
+        },
+        {
+          "id": "tac-dong",
+          "heading": "Tác động sức khỏe",
+          "body": "Hạt bụi ≤ 2,5 µm đi sâu vào phế nang, vượt qua hàng rào máu và gây viêm. Nhóm nhạy cảm — trẻ em, người cao tuổi, người bệnh hô hấp và tim mạch — chịu tác động rõ rệt nhất."
+        },
+        {
+          "id": "phan-ung",
+          "heading": "Phản ứng phù hợp",
+          "body": "Theo dõi ngưỡng AQI, giảm hoạt động ngoài trời khi vượt 150, dùng khẩu trang đạt chuẩn N95/KN95 và máy lọc khí khi trong nhà bí."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "question": "PM2.5 có đường kính tối đa bao nhiêu?",
+          "options": ["2,5 µm", "10 µm", "25 µm"],
+          "correctIndex": 0,
+          "explanation": "PM2.5 là hạt có đường kính ≤ 2,5 µm."
+        },
+        {
+          "id": "q2",
+          "question": "Hiện tượng thời tiết nào khiến bụi tích tụ sát mặt đất?",
+          "options": ["Nghịch nhiệt", "Mưa rào", "Gió mùa"],
+          "correctIndex": 0,
+          "explanation": "Lớp nghịch nhiệt ngăn đối lưu nên bụi không thoát lên cao được."
+        }
+      ]
+    },
+    {
+      "id": "l3",
+      "title": "Chu trình tái chế nhựa",
+      "topic": "Tái chế",
+      "summary": "Từ thu gom đến hạt nhựa tái sinh và giới hạn của tái chế.",
+      "status": "Nháp",
+      "authorId": "u2",
+      "updatedAt": "2026-11-28T11:00:00+07:00",
+      "minutes": 8,
+      "content": [
+        {
+          "id": "thu-gom",
+          "heading": "Thu gom và phân loại",
+          "body": "Nhựa chỉ tái chế hiệu quả khi được phân loại tại nguồn và không lẫn tạp chất hữu cơ."
+        },
+        {
+          "id": "xu-ly",
+          "heading": "Xử lý",
+          "body": "Nhựa được rửa, nghiền, phân loại theo mật độ rồi nấu đùn thành hạt nhựa tái sinh."
+        }
+      ],
+      "quiz": []
+    }
   ],
   "sensors": [
-    { "id": "s1", "name": "Trạm Cầu Giấy", "location": "Cầu Giấy, Hà Nội", "status": "Hoạt động" },
-    { "id": "s2", "name": "Trạm Hà Đông", "location": "Hà Đông, Hà Nội", "status": "Hoạt động" },
-    { "id": "s3", "name": "Trạm Long Biên", "location": "Long Biên, Hà Nội", "status": "Hoạt động" }
+    { "id": "s1", "name": "Trạm Cầu Giấy", "location": "Cầu Giấy, Hà Nội", "area": "Nội thành", "params": ["AQI", "PM2.5", "COD"], "status": "Hoạt động" },
+    { "id": "s2", "name": "Trạm Hà Đông", "location": "Hà Đông, Hà Nội", "area": "Nội thành", "params": ["AQI", "PM2.5", "COD"], "status": "Hoạt động" },
+    { "id": "s3", "name": "Trạm Long Biên", "location": "Long Biên, Hà Nội", "area": "Ven đô", "params": ["AQI", "PM2.5"], "status": "Hoạt động" },
+    { "id": "s4", "name": "Trạm Hòa Lạc", "location": "Thạch Thất, Hà Nội", "area": "Ven đô", "params": ["AQI"], "status": "Bảo trì" }
   ],
   "readings": [
-    { "id": "r1", "sensorId": "s1", "aqi": 128, "pm25": 35, "cod": 28, "recordedAt": "2026-11-27T08:00:00+07:00" },
-    { "id": "r2", "sensorId": "s1", "aqi": 140, "pm25": 41, "cod": 30, "recordedAt": "2026-11-27T09:00:00+07:00" },
-    { "id": "r3", "sensorId": "s1", "aqi": 121, "pm25": 33, "cod": 27, "recordedAt": "2026-11-27T10:00:00+07:00" },
-    { "id": "r4", "sensorId": "s2", "aqi": 96, "pm25": 22, "cod": 25, "recordedAt": "2026-11-27T08:00:00+07:00" },
-    { "id": "r5", "sensorId": "s2", "aqi": 102, "pm25": 24, "cod": 26, "recordedAt": "2026-11-27T09:00:00+07:00" },
-    { "id": "r6", "sensorId": "s2", "aqi": 88, "pm25": 20, "cod": 22, "recordedAt": "2026-11-27T10:00:00+07:00" },
-    { "id": "r7", "sensorId": "s3", "aqi": 72, "pm25": 18, "cod": 21, "recordedAt": "2026-11-27T08:00:00+07:00" },
-    { "id": "r8", "sensorId": "s3", "aqi": 68, "pm25": 17, "cod": 19, "recordedAt": "2026-11-27T09:00:00+07:00" },
-    { "id": "r9", "sensorId": "s3", "aqi": 75, "pm25": 19, "cod": 20, "recordedAt": "2026-11-27T10:00:00+07:00" }
+    { "id": "r1", "sensorId": "s1", "time": "2026-12-01T00:00:00+07:00", "aqi": 86, "pm25": 34, "cod": 31 },
+    { "id": "r2", "sensorId": "s2", "time": "2026-12-01T00:00:00+07:00", "aqi": 56, "pm25": 25, "cod": 22 },
+    { "id": "r3", "sensorId": "s3", "time": "2026-12-01T00:00:00+07:00", "aqi": 35, "pm25": 12, "cod": 21 },
+    { "id": "r4", "sensorId": "s1", "time": "2026-12-01T03:00:00+07:00", "aqi": 74, "pm25": 31, "cod": 35 },
+    { "id": "r5", "sensorId": "s2", "time": "2026-12-01T03:00:00+07:00", "aqi": 56, "pm25": 24, "cod": 26 },
+    { "id": "r6", "sensorId": "s3", "time": "2026-12-01T03:00:00+07:00", "aqi": 22, "pm25": 11, "cod": 22 },
+    { "id": "r7", "sensorId": "s1", "time": "2026-12-01T06:00:00+07:00", "aqi": 93, "pm25": 40, "cod": 33 },
+    { "id": "r8", "sensorId": "s2", "time": "2026-12-01T06:00:00+07:00", "aqi": 76, "pm25": 33, "cod": 26 },
+    { "id": "r9", "sensorId": "s3", "time": "2026-12-01T06:00:00+07:00", "aqi": 47, "pm25": 23, "cod": 21 },
+    { "id": "r10", "sensorId": "s1", "time": "2026-12-01T09:00:00+07:00", "aqi": 137, "pm25": 55, "cod": 31 },
+    { "id": "r11", "sensorId": "s2", "time": "2026-12-01T09:00:00+07:00", "aqi": 104, "pm25": 47, "cod": 21 },
+    { "id": "r12", "sensorId": "s3", "time": "2026-12-01T09:00:00+07:00", "aqi": 77, "pm25": 31, "cod": 20 },
+    { "id": "r13", "sensorId": "s1", "time": "2026-12-01T12:00:00+07:00", "aqi": 102, "pm25": 42, "cod": 35 },
+    { "id": "r14", "sensorId": "s2", "time": "2026-12-01T12:00:00+07:00", "aqi": 82, "pm25": 31, "cod": 21 },
+    { "id": "r15", "sensorId": "s3", "time": "2026-12-01T12:00:00+07:00", "aqi": 55, "pm25": 25, "cod": 15 },
+    { "id": "r16", "sensorId": "s1", "time": "2026-12-01T15:00:00+07:00", "aqi": 114, "pm25": 51, "cod": 31 },
+    { "id": "r17", "sensorId": "s2", "time": "2026-12-01T15:00:00+07:00", "aqi": 94, "pm25": 38, "cod": 23 },
+    { "id": "r18", "sensorId": "s3", "time": "2026-12-01T15:00:00+07:00", "aqi": 66, "pm25": 28, "cod": 16 },
+    { "id": "r19", "sensorId": "s1", "time": "2026-12-01T18:00:00+07:00", "aqi": 142, "pm25": 62, "cod": 33 },
+    { "id": "r20", "sensorId": "s2", "time": "2026-12-01T18:00:00+07:00", "aqi": 111, "pm25": 47, "cod": 21 },
+    { "id": "r21", "sensorId": "s3", "time": "2026-12-01T18:00:00+07:00", "aqi": 81, "pm25": 36, "cod": 21 },
+    { "id": "r22", "sensorId": "s1", "time": "2026-12-01T21:00:00+07:00", "aqi": 128, "pm25": 52, "cod": 28 },
+    { "id": "r23", "sensorId": "s2", "time": "2026-12-01T21:00:00+07:00", "aqi": 106, "pm25": 45, "cod": 24 },
+    { "id": "r24", "sensorId": "s3", "time": "2026-12-01T21:00:00+07:00", "aqi": 79, "pm25": 30, "cod": 17 },
+    { "id": "r25", "sensorId": "s1", "time": "2026-12-02T00:00:00+07:00", "aqi": 102, "pm25": 41, "cod": 34 },
+    { "id": "r26", "sensorId": "s2", "time": "2026-12-02T00:00:00+07:00", "aqi": 76, "pm25": 34, "cod": 25 },
+    { "id": "r27", "sensorId": "s3", "time": "2026-12-02T00:00:00+07:00", "aqi": 45, "pm25": 21, "cod": 16 },
+    { "id": "r28", "sensorId": "s1", "time": "2026-12-02T03:00:00+07:00", "aqi": 88, "pm25": 34, "cod": 32 },
+    { "id": "r29", "sensorId": "s2", "time": "2026-12-02T03:00:00+07:00", "aqi": 68, "pm25": 26, "cod": 25 },
+    { "id": "r30", "sensorId": "s3", "time": "2026-12-02T03:00:00+07:00", "aqi": 31, "pm25": 12, "cod": 21 },
+    { "id": "r31", "sensorId": "s1", "time": "2026-12-02T06:00:00+07:00", "aqi": 109, "pm25": 44, "cod": 35 },
+    { "id": "r32", "sensorId": "s2", "time": "2026-12-02T06:00:00+07:00", "aqi": 84, "pm25": 34, "cod": 22 },
+    { "id": "r33", "sensorId": "s3", "time": "2026-12-02T06:00:00+07:00", "aqi": 52, "pm25": 23, "cod": 17 },
+    { "id": "r34", "sensorId": "s1", "time": "2026-12-02T09:00:00+07:00", "aqi": 153, "pm25": 62, "cod": 31 },
+    { "id": "r35", "sensorId": "s2", "time": "2026-12-02T09:00:00+07:00", "aqi": 116, "pm25": 47, "cod": 22 },
+    { "id": "r36", "sensorId": "s3", "time": "2026-12-02T09:00:00+07:00", "aqi": 99, "pm25": 42, "cod": 21 },
+    { "id": "r37", "sensorId": "s1", "time": "2026-12-02T12:00:00+07:00", "aqi": 121, "pm25": 51, "cod": 33 },
+    { "id": "r38", "sensorId": "s2", "time": "2026-12-02T12:00:00+07:00", "aqi": 94, "pm25": 41, "cod": 22 },
+    { "id": "r39", "sensorId": "s3", "time": "2026-12-02T12:00:00+07:00", "aqi": 72, "pm25": 32, "cod": 15 },
+    { "id": "r40", "sensorId": "s1", "time": "2026-12-02T15:00:00+07:00", "aqi": 130, "pm25": 57, "cod": 30 },
+    { "id": "r41", "sensorId": "s2", "time": "2026-12-02T15:00:00+07:00", "aqi": 103, "pm25": 44, "cod": 25 },
+    { "id": "r42", "sensorId": "s3", "time": "2026-12-02T15:00:00+07:00", "aqi": 80, "pm25": 32, "cod": 17 },
+    { "id": "r43", "sensorId": "s1", "time": "2026-12-02T18:00:00+07:00", "aqi": 161, "pm25": 69, "cod": 28 },
+    { "id": "r44", "sensorId": "s2", "time": "2026-12-02T18:00:00+07:00", "aqi": 130, "pm25": 55, "cod": 21 },
+    { "id": "r45", "sensorId": "s3", "time": "2026-12-02T18:00:00+07:00", "aqi": 102, "pm25": 43, "cod": 20 },
+    { "id": "r46", "sensorId": "s1", "time": "2026-12-02T21:00:00+07:00", "aqi": 142, "pm25": 63, "cod": 34 },
+    { "id": "r47", "sensorId": "s2", "time": "2026-12-02T21:00:00+07:00", "aqi": 112, "pm25": 44, "cod": 25 },
+    { "id": "r48", "sensorId": "s3", "time": "2026-12-02T21:00:00+07:00", "aqi": 80, "pm25": 34, "cod": 17 },
+    { "id": "r49", "sensorId": "s1", "time": "2026-12-03T00:00:00+07:00", "aqi": 127, "pm25": 50, "cod": 33 },
+    { "id": "r50", "sensorId": "s2", "time": "2026-12-03T00:00:00+07:00", "aqi": 101, "pm25": 41, "cod": 25 },
+    { "id": "r51", "sensorId": "s3", "time": "2026-12-03T00:00:00+07:00", "aqi": 61, "pm25": 23, "cod": 22 },
+    { "id": "r52", "sensorId": "s1", "time": "2026-12-03T03:00:00+07:00", "aqi": 113, "pm25": 49, "cod": 30 },
+    { "id": "r53", "sensorId": "s2", "time": "2026-12-03T03:00:00+07:00", "aqi": 90, "pm25": 38, "cod": 24 },
+    { "id": "r54", "sensorId": "s3", "time": "2026-12-03T03:00:00+07:00", "aqi": 65, "pm25": 26, "cod": 22 },
+    { "id": "r55", "sensorId": "s1", "time": "2026-12-03T06:00:00+07:00", "aqi": 137, "pm25": 60, "cod": 29 },
+    { "id": "r56", "sensorId": "s2", "time": "2026-12-03T06:00:00+07:00", "aqi": 113, "pm25": 47, "cod": 27 },
+    { "id": "r57", "sensorId": "s3", "time": "2026-12-03T06:00:00+07:00", "aqi": 80, "pm25": 32, "cod": 17 },
+    { "id": "r58", "sensorId": "s1", "time": "2026-12-03T09:00:00+07:00", "aqi": 165, "pm25": 67, "cod": 29 },
+    { "id": "r59", "sensorId": "s2", "time": "2026-12-03T09:00:00+07:00", "aqi": 138, "pm25": 58, "cod": 26 },
+    { "id": "r60", "sensorId": "s3", "time": "2026-12-03T09:00:00+07:00", "aqi": 116, "pm25": 52, "cod": 18 },
+    { "id": "r61", "sensorId": "s1", "time": "2026-12-03T12:00:00+07:00", "aqi": 141, "pm25": 58, "cod": 27 },
+    { "id": "r62", "sensorId": "s2", "time": "2026-12-03T12:00:00+07:00", "aqi": 115, "pm25": 46, "cod": 22 },
+    { "id": "r63", "sensorId": "s3", "time": "2026-12-03T12:00:00+07:00", "aqi": 95, "pm25": 42, "cod": 21 },
+    { "id": "r64", "sensorId": "s1", "time": "2026-12-03T15:00:00+07:00", "aqi": 151, "pm25": 61, "cod": 34 },
+    { "id": "r65", "sensorId": "s2", "time": "2026-12-03T15:00:00+07:00", "aqi": 130, "pm25": 56, "cod": 27 },
+    { "id": "r66", "sensorId": "s3", "time": "2026-12-03T15:00:00+07:00", "aqi": 105, "pm25": 41, "cod": 21 },
+    { "id": "r67", "sensorId": "s1", "time": "2026-12-03T18:00:00+07:00", "aqi": 171, "pm25": 74, "cod": 31 },
+    { "id": "r68", "sensorId": "s2", "time": "2026-12-03T18:00:00+07:00", "aqi": 154, "pm25": 64, "cod": 28 },
+    { "id": "r69", "sensorId": "s3", "time": "2026-12-03T18:00:00+07:00", "aqi": 129, "pm25": 55, "cod": 17 },
+    { "id": "r70", "sensorId": "s1", "time": "2026-12-03T21:00:00+07:00", "aqi": 171, "pm25": 72, "cod": 30 },
+    { "id": "r71", "sensorId": "s2", "time": "2026-12-03T21:00:00+07:00", "aqi": 129, "pm25": 56, "cod": 24 },
+    { "id": "r72", "sensorId": "s3", "time": "2026-12-03T21:00:00+07:00", "aqi": 112, "pm25": 49, "cod": 15 }
   ],
   "recycleTips": [
-    { "id": "t1", "wasteType": "Nhựa", "process": "Làm sạch → Phân loại → Tái chế hạt", "feasibility": "Cao", "summary": "Súc rửa chai lọ trước khi bỏ vào thùng tái chế.", "status": "Đã duyệt" },
-    { "id": "t2", "wasteType": "Giấy", "process": "Thu gom → Loại tạp chất → Nghiền bột", "feasibility": "Cao", "summary": "Giữ giấy khô, gấp phẳng để tiết kiệm diện tích.", "status": "Đã duyệt" },
-    { "id": "t3", "wasteType": "Pin & ắc quy", "process": "Thu gom riêng → Xử lý chuyên dụng", "feasibility": "Thấp", "summary": "Tuyệt đối không bỏ pin vào thùng rác sinh hoạt.", "status": "Đã duyệt" },
-    { "id": "t4", "wasteType": "Thủy tinh", "process": "Rửa → Nghiền → Nấu chảy", "feasibility": "Cao", "summary": "Bọc kỹ mảnh vỡ trước khi đem thu gom.", "status": "Đã duyệt" },
-    { "id": "t5", "wasteType": "Hữu cơ", "process": "Ủ compost → Phân bón", "feasibility": "Cao", "summary": "Tách riêng rau củ thừa để ủ phân tại nhà.", "status": "Đã duyệt" },
-    { "id": "t6", "wasteType": "Kim loại", "process": "Phân loại → Nấu chảy → Đúc", "feasibility": "Trung bình", "summary": "Đang chờ quản trị viên duyệt nội dung.", "status": "Đang chờ" }
+    {
+      "id": "t1",
+      "wasteType": "Nhựa PET",
+      "summary": "Súc rửa chai lọ trước khi bỏ vào thùng tái chế.",
+      "process": "Làm sạch → Phân loại → Nghiền → Tái chế hạt",
+      "feasibility": "Cao",
+      "status": "Đã duyệt",
+      "steps": [
+        { "label": "Làm sạch", "detail": "Đổ hết nước uống, súc nhanh, bóc nhãn và nắp nếu có thể." },
+        { "label": "Ép gọn", "detail": "Dẹp chai để giảm thể tích khi thu gom." },
+        { "label": "Phân loại theo mã", "detail": "PET (số 1) và HDPE (số 2) nên tách riêng." },
+        { "label": "Chuyển tới điểm thu gom", "detail": "Túi nilon mỏng và hộp xốp thường không nhận ở thùng chung cư." }
+      ]
+    },
+    {
+      "id": "t2",
+      "wasteType": "Giấy",
+      "summary": "Giữ giấy khô, gấp phẳng để tiết kiệm diện tích.",
+      "process": "Thu gom → Loại tạp chất → Nghiền bột → Xeo thành giấy mới",
+      "feasibility": "Cao",
+      "status": "Đã duyệt",
+      "steps": [
+        { "label": "Giữ khô sạch", "detail": "Giấy dính dầu mỡ (hộp pizza) không tái chế được." },
+        { "label": "Gỡ tạp chất", "detail": "Tháo ghim, băng dính, lớp cán nilon." },
+        { "label": "Nghiền bột", "detail": "Giấy được pha nước tạo bột giấy." },
+        { "label": "Xeo và cán khô", "detail": "Bột giấy được ép thành cuộn giấy tái sinh." }
+      ]
+    },
+    {
+      "id": "t3",
+      "wasteType": "Pin & ắc quy",
+      "summary": "Tuyệt đối không bỏ pin vào thùng rác sinh hoạt.",
+      "process": "Thu gom riêng → Lưu kho chuyên dụng → Xử lý kim loại nặng",
+      "feasibility": "Thấp",
+      "status": "Đã duyệt",
+      "steps": [
+        { "label": "Thu gom riêng", "detail": "Bỏ vào điểm thu hồi pin của siêu thị hoặc trường học." },
+        { "label": "Bảo quản an toàn", "detail": "Dán đầu cực, tránh ẩm, không để chung với kim loại." },
+        { "label": "Vận chuyển chuyên dụng", "detail": "Đơn vị có phép xử lý mới được thu gom số lượng lớn." },
+        { "label": "Xử lý kim loại nặng", "detail": "Chì, cadimi, thủy ngân được tách và trung hoà." }
+      ]
+    },
+    {
+      "id": "t4",
+      "wasteType": "Thủy tinh",
+      "summary": "Bọc kỹ mảnh vỡ trước khi đem thu gom.",
+      "process": "Rửa → Phân loại màu → Nghiền → Nấu chảy → Đúc lại",
+      "feasibility": "Cao",
+      "status": "Đã duyệt",
+      "steps": [
+        { "label": "Rửa và lột nhãn", "detail": "Không cần rửa bằng chất tẩy mạnh." },
+        { "label": "Tách theo màu", "detail": "Thủy tinh trong, xanh, nâu tái chế thành lô khác nhau." },
+        { "label": "Nghiền thành calcin", "detail": "Mảnh vỡ được xử lý an toàn bằng găng tay dày." },
+        { "label": "Nấu chảy ở ~1500°C", "detail": "Thủy tinh nóng chảy được đúc thành chai mới." }
+      ]
+    },
+    {
+      "id": "t5",
+      "wasteType": "Rác hữu cơ",
+      "summary": "Tách riêng rau củ thừa để ủ phân tại nhà.",
+      "process": "Phân loại → Ủ compost → Phối trộn → Phân bón",
+      "feasibility": "Cao",
+      "status": "Đã duyệt",
+      "steps": [
+        { "label": "Tách tại nguồn", "detail": "Thức ăn thừa, vỏ rau củ, bã cà phê vào thùng hữu cơ." },
+        { "label": "Ủ yếm khí hoặc compost", "detail": "Cân bằng chất xanh (đạm) và chất nâu (carbon)." },
+        { "label": "Đảo và kiểm soát ẩm", "detail": "Ủ chín sau 6–10 tuần với đống ủ thông thoáng." },
+        { "label": "Sử dụng cho cây", "detail": "Phân compost cải tạo đất, giảm phân hoá học." }
+      ]
+    },
+    {
+      "id": "t6",
+      "wasteType": "Kim loại",
+      "summary": "Lon nhôm tái chế vòng lặp gần như vô hạn.",
+      "process": "Phân loại → Nấu chảy → Đúc phôi",
+      "feasibility": "Trung bình",
+      "status": "Đang chờ",
+      "steps": [
+        { "label": "Làm dẹp lon", "detail": "Giảm thể tích khi thu gom." },
+        { "label": "Phân loại bằng nam châm", "detail": "Tách sắt khỏi nhôm, đồng." },
+        { "label": "Nấu chảy", "detail": "Nhôm nóng chảy ở ~660°C, tốn ít năng lượng hơn sản xuất mới." }
+      ]
+    }
   ],
   "exercises": [
-    { "id": "e1", "title": "Phân tích AQI 3 ngày", "summary": "Đọc chuỗi số liệu và đề xuất giải pháp.", "status": "Đang mở" },
-    { "id": "e2", "title": "Đề xuất giải pháp tái chế", "summary": "Chọn loại chất thải và xây quy trình xử lý.", "status": "Đang mở" }
+    {
+      "id": "e1",
+      "title": "Phân tích AQI 3 ngày",
+      "summary": "Đọc chuỗi số liệu và đề xuất giải pháp.",
+      "status": "Đang mở",
+      "dueAt": "2026-12-08T23:59:00+07:00",
+      "scenario": "Bạn là trợ lý quan trắc tại Trạm Cầu Giấy. Chuỗi số liệu 3 ngày gần nhất cho thấy AQI thường vượt 150 vào khung 7–9h và 17–19h. Hãy phân tích và đề xuất giải pháp giảm thiểu cho khoa.",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "Nhận số liệu",
+          "prompt": "Liệt kê 3 giá trị AQI cao nhất kèm giờ đo mà bạn đọc được từ Sensor Dashboard của Trạm Cầu Giấy.",
+          "hint": "Dùng bộ lọc trạm + khoảng 24 giờ gần nhất, rồi đọc bảng số liệu bên dưới biểu đồ.",
+          "minChars": 20
+        },
+        {
+          "id": "s2",
+          "title": "Đánh giá",
+          "prompt": "Các giá trị đó thuộc mức nào theo ngưỡng AQI và ảnh hưởng ra sao tới hoạt động ngoài trời của sinh viên?",
+          "hint": "So sánh với ngưỡng 100 và 150; nêu rõ nhóm bị ảnh hưởng.",
+          "minChars": 30
+        },
+        {
+          "id": "s3",
+          "title": "Đề xuất giải pháp",
+          "prompt": "Đề xuất 2 giải pháp giảm thiểu khả thi trong khuôn viên trường và cách đo hiệu quả.",
+          "hint": "Ưu tiên giải pháp tác động vào khung giờ đỉnh và có chỉ số theo dõi.",
+          "minChars": 40
+        }
+      ],
+      "rubric": [
+        "Trích đúng số liệu từ dashboard, có giờ đo (3 điểm).",
+        "Phân hạng theo ngưỡng AQI và giải thích tác động (3 điểm).",
+        "Đề xuất cụ thể, khả thi (3 điểm).",
+        "Nêu được cách đo hiệu quả (1 điểm)."
+      ],
+      "solutionSteps": [
+        "Chọn trạm và khoảng thời gian, đọc đỉnh AQI trong bảng số liệu.",
+        "Đối chiếu từng giá trị với dải ngưỡng: ≤100 Trung bình, 101–150 Kém, 151–200 Xấu.",
+        "Đề xuất: dời hoạt động ngoài trời khỏi khung 7–9h và 17–19h; trồng dải cây chắn bụi, giám sát bụi công trình.",
+        "Đo hiệu quả bằng cách so AQI trung bình cùng khung giờ trước và sau 2 tuần."
+      ]
+    },
+    {
+      "id": "e2",
+      "title": "Đề xuất giải pháp tái chế",
+      "summary": "Chọn loại chất thải và xây quy trình xử lý.",
+      "status": "Đang mở",
+      "dueAt": "2026-12-15T23:59:00+07:00",
+      "scenario": "Khu ký túc xá phát sinh nhiều chai nhựa và hộp thức ăn một lần dùng. Hãy chọn một loại chất thải và thiết kế quy trình phân loại, thu gom tại nguồn.",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "Xác định dòng chất thải",
+          "prompt": "Chọn loại chất thải và giải thích vì sao dòng này nên ưu tiên tách riêng.",
+          "hint": "Căn cứ khối lượng, khả năng tái chế và mức gây ô nhiễm.",
+          "minChars": 25
+        },
+        {
+          "id": "s2",
+          "title": "Thiết kế quy trình",
+          "prompt": "Mô tả 3–4 bước của quy trình phân loại và thu gom tại nguồn.",
+          "hint": "Mỗi bước nêu rõ ai làm và làm khi nào.",
+          "minChars": 40
+        },
+        {
+          "id": "s3",
+          "title": "Tiêu chí đánh giá",
+          "prompt": "Nêu chỉ số và tần suất bạn dùng để biết quy trình có hiệu quả.",
+          "hint": "Ví dụ: tỷ lệ chất thải lẫn, khối lượng thu được mỗi tuần.",
+          "minChars": 30
+        }
+      ],
+      "rubric": [
+        "Lựa chọn dòng chất thải có lý do (2 điểm).",
+        "Quy trình đủ bước, khả thi (4 điểm).",
+        "Có chỉ số đo lường (3 điểm).",
+        "Trình bày rõ ràng (1 điểm)."
+      ],
+      "solutionSteps": [
+        "Chọn chai PET vì khối lượng lớn và giá trị tái chế cao.",
+        "Bố trí thùng riêng ở cửa căng tin, dán hướng dẫn có ảnh.",
+        "Tình nguyện viên kiểm tra lẫn tạp chất mỗi tối.",
+        "Đo tỷ lệ chai sạch/tổng chai thu được theo tuần."
+      ]
+    },
+    {
+      "id": "e3",
+      "title": "Đọc số liệu COD kênh nội đô",
+      "summary": "Bài mẫu dành cho giảng viên, chưa mở cho sinh viên.",
+      "status": "Đã đóng",
+      "dueAt": "2026-11-20T23:59:00+07:00",
+      "scenario": "Phân tích COD của kênh nội đô trong 5 ngày.",
+      "steps": [
+        { "id": "s1", "title": "Thu thập", "prompt": "Liệt kê giá trị COD theo ngày.", "hint": "", "minChars": 20 },
+        { "id": "s2", "title": "Nhận xét", "prompt": "So sánh với ngưỡng 30 mg/L.", "hint": "", "minChars": 20 }
+      ],
+      "rubric": ["Đúng dữ liệu (5 điểm)", "Nhận xét dựa trên ngưỡng (5 điểm)"],
+      "solutionSteps": ["Đọc bảng COD", "Đối chiếu ngưỡng 30 mg/L"]
+    }
   ],
   "submissions": [
-    { "id": "sub1", "exerciseId": "e1", "userId": "u3", "status": "Chờ chấm", "score": null },
-    { "id": "sub2", "exerciseId": "e2", "userId": "u3", "status": "Đã chấm", "score": 8 }
+    {
+      "id": "sub1",
+      "exerciseId": "e1",
+      "userId": "u4",
+      "status": "Đang chờ",
+      "score": null,
+      "feedback": null,
+      "submittedAt": "2026-12-03T20:15:00+07:00",
+      "answers": {
+        "s1": "AQI cao nhất: 171 lúc 18h và 21h ngày 03/12, 165 lúc 09h ngày 03/12.",
+        "s2": "Cả ba giá trị thuộc mức Xấu (151–200). Sinh viên tập thể dục buổi sáng và hoạt động ngoài trời buổi tối sẽ chịu tác động rõ về hô hấp.",
+        "s3": "Giải pháp: dời lịch hoạt động ngoài trời ra khung 10–15h; trồng dải cây chắn bụi dọc cổng. Đo hiệu quả bằng AQI trung bình cùng khung giờ sau 2 tuần."
+      }
+    },
+    {
+      "id": "sub2",
+      "exerciseId": "e2",
+      "userId": "u3",
+      "status": "Đã chấm",
+      "score": 8.5,
+      "feedback": "Quy trình khả thi, thiếu chỉ số đo tạp chất ở bước kiểm tra cuối ngày.",
+      "submittedAt": "2026-11-29T21:40:00+07:00",
+      "answers": {
+        "s1": "Chọn chai PET vì khối lượng lớn, giá trị tái chế cao.",
+        "s2": "Thùng riêng ở căng tin → dán hướng dẫn → tình nguyện viên phân loại buổi tối → chuyển cho đơn vị thu gom.",
+        "s3": "Đo khối lượng PET thu được mỗi tuần và tỷ lệ lẫn tạp chất."
+      }
+    },
+    {
+      "id": "sub3",
+      "exerciseId": "e3",
+      "userId": "u3",
+      "status": "Bị trả lại",
+      "score": null,
+      "feedback": "Số liệu lấy sai trạm, hãy làm lại với Trạm Long Biên.",
+      "submittedAt": "2026-11-18T09:05:00+07:00",
+      "answers": {
+        "s1": "COD: 22, 25, 31, 28, 33.",
+        "s2": "Vượt ngưỡng 30 mg/L vào hai ngày cuối."
+      }
+    }
+  ],
+  "simBins": [
+    { "id": "organic", "name": "Rác hữu cơ", "hint": "Thức ăn, rau củ, vỏ quả", "tone": "organic" },
+    { "id": "recycle", "name": "Rác tái chế", "hint": "Giấy, nhựa, kim loại, thủy tinh", "tone": "recycle" },
+    { "id": "hazard", "name": "Nguy hại", "hint": "Pin, bóng đèn, thuốc hết hạn", "tone": "hazard" }
+  ],
+  "simItems": [
+    { "id": "i1", "name": "Vỏ chuối", "bin": "organic", "why": "Xử lý sinh học được, ủ compost sau vài tuần." },
+    { "id": "i2", "name": "Chai nhựa PET", "bin": "recycle", "why": "Nhóm nhựa mã 1, tái sinh thành hạt nhựa." },
+    { "id": "i3", "name": "Pin AA đã hết", "bin": "hazard", "why": "Chứa kim loại nặng, phải thu gom riêng." },
+    { "id": "i4", "name": "Giấy báo cũ", "bin": "recycle", "why": "Nghiền bột giấy để xeo lại." },
+    { "id": "i5", "name": "Bóng đèn huỳnh quang", "bin": "hazard", "why": "Có thủy ngân, vỡ ra rất nguy hiểm." },
+    { "id": "i6", "name": "Rau thừa", "bin": "organic", "why": "Phân hủy nhanh, phù hợp ủ compost." },
+    { "id": "i7", "name": "Hộp sữa giấy", "bin": "recycle", "why": "Còn lớp tráng nhựa nhưng vẫn tái chế được ở điểm thu gom phù hợp." },
+    { "id": "i8", "name": "Lon nhôm", "bin": "recycle", "why": "Kim loại tái chế nhiều vòng, tiết kiệm năng lượng." },
+    { "id": "i9", "name": "Vỉ thuốc hết hạn", "bin": "hazard", "why": "Chất thải dược phẩm cần xử lý riêng." },
+    { "id": "i10", "name": "Vỏ tôm", "bin": "organic", "why": "Vỏ tôm cua thuộc nhóm hữu cơ, ủ được." }
   ]
 }
