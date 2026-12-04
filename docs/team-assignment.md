@@ -30,7 +30,7 @@ Xem bảng đầy đủ trong `docs/screen-list.md`. Tóm tắt:
 ```text
 Thẻ công việc (Todo) → nhánh feature/... → code → commit chuẩn → push
 → mở Pull Request vào dev → review (≥1 người, không phải tác giả) → merge dev
-→ kiểm thử trên dev → cuối kỳ merge dev → main
+→ kiểm thử trên dev → mở PR phát hành dev → main khi cần lên Pages hoặc chốt mốc
 ```
 
 - Nhánh: `main`, `dev`, `feature/<mã-thẻ>-<tên-ngắn>` (ví dụ `feature/c12-sensor-dashboard`).
@@ -42,7 +42,7 @@ Thẻ công việc (Todo) → nhánh feature/... → code → commit chuẩn →
   - `refactor: split chart drawing into module`
 - **Không chấp nhận** commit kiểu: `update`, `done`, `final`, `fix code`.
 - Mỗi PR phải ghi: mã thẻ, màn hình/tệp thay đổi, cách kiểm tra, ảnh chụp hoặc link video ngắn.
-- Không commit trực tiếp vào `main`; chỉ merge vào `main` ở Mốc 4.
+- Không commit trực tiếp vào `main`; chỉ đưa code lên `main` bằng PR phát hành (GitHub Pages build từ `main`).
 
 ## 4. Quy ước đặt tên
 

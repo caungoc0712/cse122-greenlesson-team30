@@ -108,7 +108,7 @@ Màn 1e là điểm nhấn tương tác mở từ mục "Trò chơi" trên menu 
 - [ ] Video OBS giảng giải
 - [ ] Bảng kiểm kê cập nhật
 
-## 9. Tiến độ tại 02/12/2026 (Mốc 1)
+## 9. Tiến độ tại 04/12/2026 (Mốc 1)
 
 Đã có mã chạy được: `index.html` (kèm chatbot Trợ lý Xanh), `pages/login.html`, `pages/register.html`, 4 trang chặng học `pages/visitor-track-*.html` và màn trò chơi `pages/visitor-recycle-game.html` (màn bổ trợ, xem mục 1A).
 
