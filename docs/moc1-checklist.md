@@ -11,7 +11,7 @@ Tài liệu này liệt kê từng deliverable của Mốc 1 kèm bằng chứng
 | 2 | Kho mã nguồn GitHub có nhánh `main` / `dev` | Xong | `https://github.com/caungoc0712/cse122-greenlesson-team30`, nhánh mặc định `main` (Pages build từ đây), `dev` là nhánh tích hợp |
 | 3 | Tài liệu phân công | Xong | `docs/team-assignment.md` (vai trò, màn phụ trách, trách nhiệm chéo, quy ước Git/commit, nhịp họp, định nghĩa hoàn thành mỗi màn) |
 | 4 | Bảng kiểm kê màn hình (bảng công việc) | Xong | `docs/screen-list.md` — 24 màn bắt buộc + màn bổ trợ 1a–1e, cột CRUD / tương tác JS / trạng thái phải phủ / người phụ trách; mục 6 đối chiếu phủ trạng thái, mục 7 ánh xạ tính năng trực quan hóa |
-| 5 | Thiết kế Figma | **Còn treo** | File: `design/figma-link.txt`. Đã nhập 30 frame / 5 page. **8 frame màn dùng chung 17–24 chưa nhập page `06 · Desktop dùng chung`** → nằm ở PR #8 |
+| 5 | Thiết kế Figma | **Còn treo** | File: `design/figma-link.txt`. Bộ nguồn SVG đã đủ **38 tệp** trên `dev` (PR #8 merge 04/12, commit `6766248`): sitemap (1) + 16 màn nghiệp vụ + 4 trang chặng + trò chơi + trợ lý + 7 mobile + 8 màn dùng chung 17–24. **8 frame 17–24 chưa nhập Figma page `06 · Desktop dùng chung`**, và 10 dòng chữ trong 5 frame đó tràn mép phải cần sửa |
 | 6 | Mã chạy được đầu kỳ | Xong | Trên `dev`: `index.html`, `pages/login.html`, `pages/register.html`, `pages/visitor-track-air-quality.html`, `visitor-track-water.html`, `visitor-track-climate.html`, `visitor-track-recycle.html`, `pages/visitor-recycle-game.html` + chatbot Trợ lý Xanh |
 | 7 | Quy trình Git: nhánh, PR, review | Xong | PR #3, #4, #5 merge vào `dev`; PR #7 merge 04/12; PR #8 (thiết kế) và #9 (8 màn SV1) đang chờ review |
 | 8 | Khai báo sử dụng AI | Xong phần đầu kỳ | `docs/ai-usage-report.md` — công cụ, prompt chính, phần AI sinh vs nhóm sửa, lỗi gặp phải; bản đầy đủ hoàn thiện ở Mốc 4 |
@@ -20,9 +20,9 @@ Tài liệu này liệt kê từng deliverable của Mốc 1 kèm bằng chứng
 
 | Việc | Người | Ghi chú |
 |---|---|---|
-| Sửa 10 dòng chữ tràn mép phải trong `17-login`, `18-register`, `19-forgot-password`, `23-403` (và 1 dòng sát ngưỡng ở `24-404`), rồi chạy lại `node design/generate-wireframes.mjs` | SV3 | Liệt kê cụ thể theo tọa độ `x/y` ở comment review PR #8 |
+| Sửa 10 dòng chữ tràn mép phải trong `17-login`, `18-register`, `19-forgot-password`, `23-403` (và 1 dòng sát ngưỡng ở `24-404`), chạy lại `node design/generate-wireframes.mjs`, nộp thành PR khác vào `dev` | SV3 | PR #8 đã merge 04/12 trước khi bản review kịp gửi, nên phần sửa chuyển thành việc nối tiếp trên `dev`. Tọa độ `x/y` từng dòng nằm ở comment review trong PR #8 |
 | Nhập 8 frame 17–24 vào Figma page `06 · Desktop dùng chung`; nhập lại frame `00-sitemap` (đã đổi 1 dòng) | SV3 | Kéo thả một lượt 8 tệp trong `design/wireframes/` |
-| Merge PR #8 vào `dev` sau khi sửa | SV1 hoặc SV2 | Cần ≥1 reviewer ngoài tác giả; SV1 đã review ngày 04/12 |
+| Sửa luôn 3 frame mobile tràn khung 375px (`mobile-01-index`, `mobile-05-assistant-widget`, `mobile-07-recycle-game`) | SV3 | Cùng lỗi cột ghi chú với 8 frame trên, không chặn Mốc 1 |
 | Cập nhật thẻ công việc trên LMS: Todo → Done, kèm link repo và link các PR đã merge | SV1 (bạn Việt) | Qoder không truy cập được LMS |
 | Chốt lại với nhóm: video OBS tính ở Mốc 1 hay Mốc 4 | Cả nhóm | `docs/project-proposal.md` mục 11 xếp video ở Mốc 4, còn `docs/team-assignment.md` mục 6 đưa video vào định nghĩa hoàn thành mỗi màn → hai tài liệu đang khác nhau |
 
@@ -35,13 +35,13 @@ Tài liệu này liệt kê từng deliverable của Mốc 1 kèm bằng chứng
 
 ```bash
 git fetch origin
-git ls-tree -r --name-only origin/dev -- design/wireframes | wc -l   # 38 (sau khi merge PR #8) hoặc 30
+git ls-tree -r --name-only origin/dev -- design/wireframes | wc -l   # 38 — PR #8 đã merge ngày 04/12
 git ls-tree -r --name-only origin/dev -- pages                        # 8 trang đã có mã
-git log --oneline -8 origin/dev                                       # các merge PR #3, #4, #5, #7
+git log --oneline -4 origin/dev                                       # merge PR #3, #4, #5, #7, #8
 ```
 
 Mở thử trên trình duyệt (Live Server hoặc GitHub Pages): trang chủ hiển thị 4 thẻ chặng, trang chặng làm được 15 câu, trò chơi phân loại rác chơi hết một vòng, đăng nhập/đăng ký chạy và điều hướng đúng.
 
 ## 5. Kết luận
 
-Mốc 1 **đã đủ điều kiện nộp về tài liệu và repo**. Phần duy trì còn treo thuộc thiết kế: 8 frame màn dùng chung (PR #8) chưa sửa lỗi tràn chữ và chưa nhập Figma — do SV3 xử lý, SV1/SV2 review. Sau khi chốt Mốc 1, công việc Mốc 2 (hạn 20/12, ≥70% số màn) tiếp tục ở PR #9 và các màn của SV2/SV3.
+Mốc 1 **đã đủ điều kiện nộp về tài liệu và repo**: 6/8 hạng mục xong hẳn, hạng mục thiết kế còn hai việc nhỏ của SV3 (sửa 10 dòng chữ tràn — PR #8 đã merge nên làm ở PR nối tiếp — và nhập 8 frame vào Figma page `06 · Desktop dùng chung`). Ba việc cần chốt trước hạn 06/12: cập nhật trạng thái thẻ trên LMS, thống nhất video OBS thuộc Mốc 1 hay Mốc 4, và hoàn tác `main` về `0794e60` do PR #10 merge nhầm. Sau khi nộp Mốc 1, công việc Mốc 2 (hạn 20/12, ≥70% số màn) tiếp tục ở PR #9 và các màn của SV2/SV3.
