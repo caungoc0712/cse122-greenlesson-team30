@@ -13,7 +13,7 @@ Tài liệu này liệt kê từng deliverable của Mốc 1 kèm bằng chứng
 | 4 | Bảng kiểm kê màn hình (bảng công việc) | Xong | `docs/screen-list.md` — 24 màn bắt buộc + màn bổ trợ 1a–1e, cột CRUD / tương tác JS / trạng thái phải phủ / người phụ trách; mục 6 đối chiếu phủ trạng thái, mục 7 ánh xạ tính năng trực quan hóa |
 | 5 | Thiết kế Figma | **Còn treo** | File: `design/figma-link.txt`. Bộ nguồn SVG đã đủ **38 tệp** trên `dev` (PR #8 merge 04/12, commit `6766248`): sitemap (1) + 16 màn nghiệp vụ + 4 trang chặng + trò chơi + trợ lý + 7 mobile + 8 màn dùng chung 17–24. **8 frame 17–24 chưa nhập Figma page `06 · Desktop dùng chung`**, và 10 dòng chữ trong 5 frame đó tràn mép phải cần sửa |
 | 6 | Mã chạy được đầu kỳ | Xong | Trên `dev`: `index.html`, `pages/login.html`, `pages/register.html`, `pages/visitor-track-air-quality.html`, `visitor-track-water.html`, `visitor-track-climate.html`, `visitor-track-recycle.html`, `pages/visitor-recycle-game.html` + chatbot Trợ lý Xanh |
-| 7 | Quy trình Git: nhánh, PR, review | Xong | PR #3, #4, #5 merge vào `dev`; PR #7 merge 04/12; PR #8 (thiết kế) và #9 (8 màn SV1) đang chờ review |
+| 7 | Quy trình Git: nhánh, PR, review | Xong | PR #3, #4, #5 merge vào `dev`; PR #7 merge 04/12; PR #8 (thiết kế) merge 04/12; PR #11 (bảng này) và PR #13 (hoàn tác `main`) đang chờ review |
 | 8 | Khai báo sử dụng AI | Xong phần đầu kỳ | `docs/ai-usage-report.md` — công cụ, prompt chính, phần AI sinh vs nhóm sửa, lỗi gặp phải; bản đầy đủ hoàn thiện ở Mốc 4 |
 
 ## 2. Việc còn lại của Mốc 1 và người xử lý
@@ -21,6 +21,7 @@ Tài liệu này liệt kê từng deliverable của Mốc 1 kèm bằng chứng
 | Việc | Người | Ghi chú |
 |---|---|---|
 | Sửa 10 dòng chữ tràn mép phải trong `17-login`, `18-register`, `19-forgot-password`, `23-403` (và 1 dòng sát ngưỡng ở `24-404`), chạy lại `node design/generate-wireframes.mjs`, nộp thành PR khác vào `dev` | SV3 | PR #8 đã merge 04/12 trước khi bản review kịp gửi, nên phần sửa chuyển thành việc nối tiếp trên `dev`. Tọa độ `x/y` từng dòng nằm ở comment review trong PR #8 |
+| Merge PR #13 (revert) vào `main`, rồi bấm **Close pull request** trên PR #9 | SV3 là chủ repo nên merge `main`; đóng PR #9 do bạn Việt quyết | Qoder không tự merge `main`, và thao tác đóng PR #9 bị chặn vì chưa được ủy quyền rõ ràng. Mã Mốc 2 vẫn còn ở nhánh `feature/sv1-student-screens`, tag `backup-sv1-8-man`, `sv1-work-706be3b.bundle`, `sv1-moc2.patch` |
 | Nhập 8 frame 17–24 vào Figma page `06 · Desktop dùng chung`; nhập lại frame `00-sitemap` (đã đổi 1 dòng) | SV3 | Kéo thả một lượt 8 tệp trong `design/wireframes/` |
 | Sửa luôn 3 frame mobile tràn khung 375px (`mobile-01-index`, `mobile-05-assistant-widget`, `mobile-07-recycle-game`) | SV3 | Cùng lỗi cột ghi chú với 8 frame trên, không chặn Mốc 1 |
 | Cập nhật thẻ công việc trên LMS: Todo → Done, kèm link repo và link các PR đã merge | SV1 (bạn Việt) | Qoder không truy cập được LMS |
@@ -28,7 +29,7 @@ Tài liệu này liệt kê từng deliverable của Mốc 1 kèm bằng chứng
 
 ## 3. Hai điểm cần thống nhất trong nhóm (phát hiện khi rà)
 
-1. **`main` đang đi trước `dev`.** Ngày 04/12, PR #10 (trùng nội dung PR #9, base `main`, thân trống) đã được merge vào `main` ở commit `a65a112`, nên bản GitHub Pages đã có 8 màn SV1 trong khi `dev` chưa có. Điều này trái quy ước đang ghi ở `docs/team-assignment.md` mục 4: "Không commit trực tiếp vào `main`; chỉ merge vào `main` ở Mốc 4". Hướng xử lý: hoàn tác `main` về `0794e60` (nút **Revert** trên PR #10), còn 8 màn vẫn nằm trên nhánh `feature/sv1-student-screens` và PR #9 để review vào `dev` đúng luồng.
+1. **`main` đã đi trước `dev`, nay đã có PR hoàn tác.** Ngày 04/12, PR #10 (trùng nội dung PR #9, base `main`, thân trống) merge vào `main` ở `a65a112`, đẩy 28 tệp mã Mốc 2 (+5957/−158) lên bản Pages trong khi `dev` chưa có và chưa qua review — trái quy ước ở `docs/team-assignment.md` mục 4: "Không commit trực tiếp vào `main`; chỉ merge vào `main` ở Mốc 4". Đã xử lý: commit `a740efa` trên nhánh `revert/sv1-moc2-from-main` dùng `git revert -m 1 a65a112` đưa toàn bộ `index.html`, `pages/`, `js/`, `css/`, `assets/data/db.json` về đúng `0794e60`, và **PR #13** mở vào `main` để merge. Tài liệu Mốc 1 không bị ảnh hưởng (PR #12 merge `docs/moc1-checklist.md` riêng). Chiều ngược lại cũng lệch: `dev` đang hơn `main` ở PR #7 và #8, sẽ theo luồng `dev` → `main` bình thường.
 2. **PR #1 và #2 đóng mà chưa merge.** Hai PR "khung màn hình" của SV1/SV2 closed với `merged = false`. Đây không phải thiếu sót (khung đã được làm lại bản hoàn chỉnh), nhưng nếu giảng viên hỏi về lịch sử PR thì nhóm cần giải thích được.
 
 ## 4. Cách tự kiểm tra trước khi bấm nộp Mốc 1
@@ -38,10 +39,13 @@ git fetch origin
 git ls-tree -r --name-only origin/dev -- design/wireframes | wc -l   # 38 — PR #8 đã merge ngày 04/12
 git ls-tree -r --name-only origin/dev -- pages                        # 8 trang đã có mã
 git log --oneline -4 origin/dev                                       # merge PR #3, #4, #5, #7, #8
+git diff --stat 0794e60 revert/sv1-moc2-from-main -- index.html pages js css assets/data/db.json   # rỗng = PR #13 đưa main về đúng Mốc 1
 ```
+
+Kiểm tra `main` sau khi merge PR #13: `git ls-tree -r --name-only origin/main -- pages | wc -l` vẫn ra 8, không còn `pages/student-*.html` hay `js/modules/chart.js`, và `docs/moc1-checklist.md` vẫn còn.
 
 Mở thử trên trình duyệt (Live Server hoặc GitHub Pages): trang chủ hiển thị 4 thẻ chặng, trang chặng làm được 15 câu, trò chơi phân loại rác chơi hết một vòng, đăng nhập/đăng ký chạy và điều hướng đúng.
 
 ## 5. Kết luận
 
-Mốc 1 **đã đủ điều kiện nộp về tài liệu và repo**: 6/8 hạng mục xong hẳn, hạng mục thiết kế còn hai việc nhỏ của SV3 (sửa 10 dòng chữ tràn — PR #8 đã merge nên làm ở PR nối tiếp — và nhập 8 frame vào Figma page `06 · Desktop dùng chung`). Ba việc cần chốt trước hạn 06/12: cập nhật trạng thái thẻ trên LMS, thống nhất video OBS thuộc Mốc 1 hay Mốc 4, và hoàn tác `main` về `0794e60` do PR #10 merge nhầm. Sau khi nộp Mốc 1, công việc Mốc 2 (hạn 20/12, ≥70% số màn) tiếp tục ở PR #9 và các màn của SV2/SV3.
+Mốc 1 **đã đủ điều kiện nộp về tài liệu và repo**: 6/8 hạng mục xong hẳn, hạng mục thiết kế còn hai việc nhỏ của SV3 (sửa 10 dòng chữ tràn — PR #8 đã merge nên làm ở PR nối tiếp — và nhập 8 frame vào Figma page `06 · Desktop dùng chung`). Bốn việc cần chốt trước hạn 06/12: merge PR #13 để `main` về đúng phạm vi Mốc 1, đóng PR #9 (mã Mốc 2 giữ trên nhánh, làm lại thành PR Mốc 2), cập nhật trạng thái thẻ trên LMS, và thống nhất video OBS thuộc Mốc 1 hay Mốc 4. Sau khi nộp Mốc 1, công việc Mốc 2 (hạn 20/12, ≥70% số màn) tiếp tục từ nhánh `feature/sv1-student-screens` @ `706be3b` cộng các màn của SV2/SV3.
