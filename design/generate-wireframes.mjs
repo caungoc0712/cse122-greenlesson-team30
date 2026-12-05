@@ -16,8 +16,8 @@ const soft2 = '#eef2f7';
 
 let ACTIVE_ID = 0;
 const ACTIVE = {
-  '04': 0, '05': 1, '06': 3, '07': 2, '08': 4,
-  '09': 0, '10': 1, '11': 2, '12': 3, '13': 4,
+  '04': 0, '05': 1, '06': 2, '07': 3, '08': 4,
+  '09': 0, '10': 1, '11': 4, '12': 2, '13': 3,
   '14': 0, '15': 1, '16': 2,
 };
 
@@ -84,18 +84,21 @@ function chart(x, y, w, h) {
   return s;
 }
 
+// Nhãn lấy đúng theo js/shell.js (MENUS) để frame không lệch với app đang chạy.
 const NAV = {
-  guest: ['Trang chủ', 'Bản tin', 'Cẩm nang tái chế', 'Đăng nhập'],
-  student: ['Hôm nay', 'Bài giảng', 'Bài tập', 'Cảm biến', 'Tái chế', 'Điểm'],
-  teacher: ['Dashboard', 'Bài giảng', 'Trạm', 'Bài tập', 'Chấm điểm'],
-  admin: ['Dashboard', 'Người dùng', 'Duyệt tái chế', 'Cài đặt'],
+  guest: ['Trang chủ', 'Bản tin AQI', 'Cẩm nang tái chế', 'Trò chơi'],
+  student: ['Trang chủ', 'Lộ trình', 'Bảng điều', 'Bài giảng', 'Cảm biến'],
+  teacher: ['Trang chủ', 'Lộ trình', 'Bảng điều', 'Bài giảng', 'Tạo bài tập'],
+  admin: ['Trang chủ', 'Lộ trình', 'Bảng điều', 'Tài khoản', 'Duyệt tái chế'],
 };
 
 const SIDEBAR = {
-  student: ['Hôm nay', 'Bài giảng', 'Bài tập', 'Dashboard cảm biến', 'Cẩm nang tái chế', 'Điểm của tôi'],
-  teacher: ['Dashboard', 'Quản lý bài giảng', 'Quản lý trạm', 'Tạo bài tập', 'Chấm điểm'],
-  admin: ['Dashboard', 'Quản lý người dùng', 'Duyệt tái chế', 'Cài đặt'],
+  student: ['Bảng điều', 'Bài giảng', 'Cảm biến', 'Bài tập', 'Mô phỏng tái chế'],
+  teacher: ['Bảng điều', 'Bài giảng', 'Tạo bài tập', 'Chấm bài', 'Trạm cảm biến'],
+  admin: ['Bảng điều', 'Tài khoản', 'Duyệt tái chế'],
 };
+const SIDEBAR_SHARED = ['Hồ sơ cá nhân', 'Cài đặt', 'Thông báo'];
+const ROLE_NAME = { guest: 'Khách', student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' };
 
 function chrome(role) {
   let s = '<rect x="0" y="0" width="' + W + '" height="72" fill="#ffffff"/>' + l(0, 72, W, 72);
@@ -106,19 +109,41 @@ function chrome(role) {
     s += t(nx, 42, item, { fs: 13, fill: muted });
     nx += item.length * 8 + 34;
   });
-  const roleLabel = { guest: 'Khách', student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị' }[role];
-  s += b(W - 230, 22, 112, 28, roleLabel, { fs: 12, fill: soft, rx: 14 });
-  s += '<circle cx="' + (W - 70) + '" cy="36" r="16" fill="' + soft2 + '" stroke="' + line + '"/>';
+  // Header thật dùng nút tài khoản (avatar + tên + caret), không phải chip vai trò.
+  if (role === 'guest') {
+    s += b(W - 168, 22, 120, 28, 'Đăng nhập', { fs: 12, fill: soft2, rx: 14, color: ink });
+  } else {
+    s += '<circle cx="' + (W - 236) + '" cy="36" r="15" fill="' + soft2 + '" stroke="' + line + '"/>';
+    s += t(W - 236, 40, 'NA', { fs: 10, weight: '700', anchor: 'middle', fill: ink });
+    s += b(W - 216, 22, 176, 28, 'Tên người dùng  ▾', { fs: 12, fill: '#ffffff', rx: 14 });
+  }
 
   let cx = 48;
   if (role !== 'guest') {
     s += '<rect x="0" y="72" width="240" height="' + (H - 72) + '" fill="#f8fafc"/>' + l(240, 72, 240, H);
+    let sy = 104;
+    s += t(28, sy, 'KHU CỦA ' + ROLE_NAME[role].toUpperCase(), { fs: 10, weight: '700', fill: muted });
+    sy += 16;
     SIDEBAR[role].forEach((it, i) => {
-      const sy = 110 + i * 48;
       const on = i === ACTIVE_ID;
       s += b(16, sy, 208, 38, '', { fill: on ? soft2 : '#ffffff', stroke: '#e5e7eb' });
       s += t(32, sy + 24, it, { fs: 13, fill: on ? ink : muted, weight: on ? '600' : '400' });
+      sy += 44;
     });
+    sy += 4;
+    s += l(16, sy, 224, sy, { stroke: '#e5e7eb' });
+    sy += 22;
+    s += t(28, sy, 'TÀI KHOẢN', { fs: 10, weight: '700', fill: muted });
+    sy += 16;
+    SIDEBAR_SHARED.forEach((it) => {
+      s += b(16, sy, 208, 34, '', { fill: '#ffffff', stroke: '#e5e7eb' });
+      s += t(32, sy + 22, it, { fs: 12, fill: muted });
+      sy += 38;
+    });
+    sy += 4;
+    s += l(16, sy, 224, sy, { stroke: '#e5e7eb' });
+    sy += 14;
+    s += t(32, sy + 20, 'Về trang chủ', { fs: 12, fill: muted });
     cx = 280;
   }
   return { svg: s, cx: cx, cw: W - cx - 48 };
@@ -210,7 +235,8 @@ screens.push({ file: '01-index.svg', build: () => page({ role: 'guest', title: '
     chipX += chipW + 8;
   });
   const cw3 = (w - 32) / 3;
-  ['Trạm Cầu Giấy · AQI 121 · Kém', 'Trạm Hà Đông · AQI 88 · Trung bình', 'Trạm Long Biên · AQI 75 · Trung bình'].forEach((lb, i) => { s += b(x + i * (cw3 + 16), y + 708, cw3, 100, lb); });
+  ['Trạm Cầu Giấy · AQI 121 · Kém', 'Trạm Hà Đông · AQI 88 · Trung bình', 'Trạm Long Biên · AQI 75 · Trung bình'].forEach((lb, i) => { s += b(x + i * (cw3 + 16), y + 708, cw3, 82, lb); });
+  s += t(x, y + 816, 'Khối 12 giờ AQI của SV2 nằm cạnh bản tin · mục "Trò chơi" trên menu và khối #tro-choi mở màn 1e (trò chơi phân loại rác 4 thùng)', { fs: 11, fill: muted });
   return s;
 } }) });
 
@@ -428,27 +454,54 @@ screens.push({ file: '05-student-lesson-view.svg', build: () => page({ role: 'st
   return s;
 } }) });
 
-// 06 – Sensor dashboard
-screens.push({ file: '06-student-sensor-dashboard.svg', build: () => page({ role: 'student', title: '06 · Dashboard cảm biến (điểm nhấn)', note: 'biểu đồ Canvas + cờ cảnh báo ngưỡng', body: (x, y, w) => {
+// 06 – Sensor dashboard, trạng thái sinh viên: chỉ xem
+screens.push({ file: '06-student-sensor-dashboard.svg', build: () => page({ role: 'student', title: '06 · Dashboard cảm biến (điểm nhấn) — sinh viên chỉ xem', note: 'biểu đồ Canvas + dải ngưỡng · không có quyền nhập số liệu', body: (x, y, w) => {
   let s = '';
   s += b(x, y, 170, 34, 'Trạm: Cầu Giấy ▾', { fs: 12 });
   s += b(x + 182, y, 120, 34, 'Từ: 27/11', { fs: 12 });
   s += b(x + 314, y, 120, 34, 'Đến: 27/11', { fs: 12 });
-  s += b(x + w - 160, y, 160, 34, '＋ Thêm số liệu', { fs: 12 });
-  s += kpis(x, y + 48, w, ['AQI\n128 · Kém', 'PM2.5\n35 µg/m³', 'COD\n28 mg/L', 'Cảnh báo ▲\n1 trạm'], 96);
-  const chartW = w - 336;
-  s += chart(x, y + 164, chartW, 300);
-  s += b(x + chartW + 16, y + 164, 320, 300, 'Form thêm số liệu\n\nAQI   [______]\nPM2.5 [______]\nCOD   [______]\n\nKiểm tra: 0–500, số ≥ 0\n\n[ Lưu số liệu ]', { fs: 13 });
-  s += table(x, y + 480, w, [
-    { label: 'Thời gian', w: 0.24 }, { label: 'AQI', w: 0.19 }, { label: 'PM2.5', w: 0.19 }, { label: 'COD', w: 0.19 }, { label: 'Phân hạng', w: 0.19 },
+  s += b(x + 446, y, 130, 34, '3 ngày', { fs: 12, fill: soft2, color: ink, rx: 17 });
+  s += t(x + 596, y + 22, 'Sinh viên không thấy nút "＋ Thêm số liệu".', { fs: 11, fill: muted });
+  s += kpis(x, y + 48, w, ['AQI\n128 · Kém', 'PM2.5\n35 µg/m³', 'COD\n28 mg/L', 'Điểm vượt 101\n1 điểm'], 96);
+  s += chart(x, y + 164, w, 300);
+  s += b(x, y + 482, w, 44, 'Chỉ xem. Số liệu cảm biến do giảng viên hoặc quản trị viên nhập và hiệu chỉnh. Thấy điểm bất thường thì báo giảng viên phụ trách trạm.', { align: 'left', fs: 12, fill: '#fffbeb', stroke: '#d97706' });
+  s += table(x, y + 544, w, [
+    { label: 'Thời gian', w: 0.24 }, { label: 'Trạm', w: 0.22 }, { label: 'AQI', w: 0.14 }, { label: 'PM2.5', w: 0.14 }, { label: 'COD', w: 0.13 }, { label: 'Phân hạng', w: 0.13 },
   ], [
-    ['08:00 27/11', '128', '35', '28', 'Kém'],
-    ['09:00 27/11', '140', '41', '30', 'Kém'],
-    ['10:00 27/11', '96', '22', '25', 'Trung bình'],
-    ['11:00 27/11', '72', '18', '21', 'Trung bình'],
+    ['08:00 27/11', 'Cầu Giấy', '128', '35', '28', 'Kém'],
+    ['09:00 27/11', 'Cầu Giấy', '140', '41', '30', 'Kém'],
+    ['10:00 27/11', 'Cầu Giấy', '96', '22', '25', 'Trung bình'],
+    ['11:00 27/11', 'Cầu Giấy', '72', '18', '21', 'Trung bình'],
   ]);
+  s += t(x, y + 730, 'Bảng không có cột "Thao tác" · gọi thẳng API vẫn bị chặn: chỉ giảng viên / quản trị viên được ghi số liệu', { fs: 11, fill: muted });
   return s;
 } }) });
+
+// 06b – Sensor dashboard, trạng thái giảng viên / quản trị viên: có form thêm–sửa
+screens.push({ file: '06b-student-sensor-dashboard-gv.svg', build: () => {
+  ACTIVE_ID = 4; // "Trạm cảm biến" nằm ở dòng thứ 5 của sidebar giảng viên
+  return page({ role: 'teacher', title: '06b · Dashboard cảm biến — giảng viên / quản trị viên', note: 'cùng màn 06, mở thêm form nhập và sửa số liệu', body: (x, y, w) => {
+  let s = '';
+  s += b(x, y, 170, 34, 'Trạm: Cầu Giấy ▾', { fs: 12 });
+  s += b(x + 182, y, 120, 34, 'Từ: 27/11', { fs: 12 });
+  s += b(x + 314, y, 120, 34, 'Đến: 27/11', { fs: 12 });
+  s += b(x + 446, y, 130, 34, '3 ngày', { fs: 12, fill: soft2, color: ink, rx: 17 });
+  s += kpis(x, y + 48, w, ['AQI\n128 · Kém', 'PM2.5\n35 µg/m³', 'COD\n28 mg/L', 'Điểm vượt 101\n1 điểm'], 96);
+  const chartW = w - 356;
+  s += chart(x, y + 164, chartW, 300);
+  s += b(x + chartW + 16, y + 164, 340, 300, 'Form thêm số liệu\n\nTrạm      [Cầu Giấy ▾]\nThời gian [__/__ __:__]\nAQI       [________]\nPM2.5     [________]\nCOD       [________]\n\nKiểm tra: AQI 0–500, số ≥ 0\n\n[ Thêm số liệu ]   [ Hủy sửa ]', { fs: 13, align: 'left' });
+  s += table(x, y + 482, w, [
+    { label: 'Thời gian', w: 0.2 }, { label: 'Trạm', w: 0.17 }, { label: 'AQI', w: 0.12 }, { label: 'PM2.5', w: 0.12 }, { label: 'COD', w: 0.11 }, { label: 'Phân hạng', w: 0.14 }, { label: 'Thao tác', w: 0.14 },
+  ], [
+    ['08:00 27/11', 'Cầu Giấy', '128', '35', '28', 'Kém', '[ Sửa ]'],
+    ['09:00 27/11', 'Cầu Giấy', '140', '41', '30', 'Kém', '[ Sửa ]'],
+    ['10:00 27/11', 'Cầu Giấy', '96', '22', '25', 'Trung bình', '[ Sửa ]'],
+    ['11:00 27/11', 'Cầu Giấy', '72', '18', '21', 'Trung bình', '[ Sửa ]'],
+  ]);
+  s += t(x, y + 706, 'Sửa: form đổi tiêu đề "Sửa số liệu…", nút thành "Lưu thay đổi", có "Hủy sửa" · lưu xong điểm mới vào bảng và biểu đồ ngay', { fs: 11, fill: muted });
+  return s;
+  } });
+} });
 
 // 07 – Exercise do
 screens.push({ file: '07-student-exercise-do.svg', build: () => page({ role: 'student', title: '07 · Làm bài tập (Exercise Do)', note: 'stepper 3 bước · lưu nháp · nộp bài', body: (x, y, w) => {
@@ -688,54 +741,117 @@ function authCard(o) {
   return svgWrap(W, H, s);
 }
 
-function accountMenu(active) {
-  const items = ['Hồ sơ cá nhân', 'Cài đặt', 'Thông báo', 'Đăng xuất'];
-  let s = b(W - 340, 84, 292, 162, '', { fill: '#ffffff', rx: 12 });
-  s += t(W - 322, 108, 'Menu tài khoản (bấm avatar ở header)', { fs: 11, fill: muted });
-  items.forEach((it, i) => {
-    const on = it === active;
-    s += b(W - 322, 118 + i * 30, 256, 26, '', { fill: on ? soft2 : '#ffffff', stroke: on ? line : '#ffffff', rx: 8 });
-    s += t(W - 310, 136 + i * 30, it, { fs: 12, fill: on ? ink : muted, weight: on ? '700' : '400' });
-  });
+// Menu tài khoản thật chia 2 nhóm: "Khu của <vai trò>" (5 màn của vai trò) rồi "Tài khoản".
+function accountMenu(active, role = 'student') {
+  const own = SIDEBAR[role] || SIDEBAR.student;
+  const x = W - 340;
+  const y = 84;
+  const w = 292;
+  const h = 108 + (own.length + SIDEBAR_SHARED.length) * 28 + 56;
+  let s = b(x, y, w, h, '', { fill: '#ffffff', rx: 12 });
+  s += t(x + 16, y + 26, 'Nguyễn Văn A', { fs: 13, weight: '700', fill: ink });
+  s += t(x + 16, y + 44, 'sv1@e.tlu.edu.vn · ' + ROLE_NAME[role], { fs: 11, fill: muted });
+  let cy = y + 60;
+  const row = (label, on) => {
+    s += b(x + 12, cy, w - 24, 26, '', { fill: on ? soft2 : '#ffffff', stroke: on ? line : '#ffffff', rx: 8 });
+    s += t(x + 24, cy + 18, label, { fs: 12, fill: on ? ink : muted, weight: on ? '700' : '400' });
+    cy += 28;
+  };
+  s += t(x + 16, cy + 8, 'KHU CỦA ' + ROLE_NAME[role].toUpperCase(), { fs: 10, weight: '700', fill: muted });
+  cy += 18;
+  own.forEach((it) => row(it, it === active));
+  s += l(x + 12, cy + 4, x + w - 12, cy + 4, { stroke: '#e5e7eb' });
+  cy += 16;
+  s += t(x + 16, cy + 8, 'TÀI KHOẢN', { fs: 10, weight: '700', fill: muted });
+  cy += 18;
+  SIDEBAR_SHARED.forEach((it) => row(it, it === active));
+  s += l(x + 12, cy + 4, x + w - 12, cy + 4, { stroke: '#e5e7eb' });
+  cy += 16;
+  row('Đăng xuất', false);
   return s;
 }
 
-// 17 – Đăng nhập
+// 17 – Đăng nhập, bước 1: chọn vai trò (khu quản trị ẩn khỏi màn này)
 screens.push({ file: '17-login.svg', build: () => authCard({
-  title: '17 · Đăng nhập (login.html)', sub: 'Dùng email nhà trường cấp để vào hệ thống GreenLesson.',
-  note: 'màn dùng chung · đã có mã chạy được trên trang demo',
-  states: 'Lỗi (sai thông tin) · Vô hiệu hóa (tài khoản bị khóa) · Đang tải (nút submit khi chờ kiểm tra)',
-  left: ['Quy tắc kiểm tra dữ liệu vào', [
-    'Email bắt buộc, đúng định dạng, có ký tự @',
-    'Mật khẩu bắt buộc, không để trống',
-    'Sai thông tin: báo một dòng lỗi chung, không chỉ rõ trường nào',
-    'Nút Đăng nhập disable khi form còn trống',
-    'Tài khoản bị khóa: chuyển màn 23 · Không đủ quyền',
-    'Lỗi hiển thị bằng aria-live để trình đọc màn hình đọc được',
+  title: '17 · Đăng nhập — bước 1 chọn vai trò', sub: 'Bạn đăng nhập với vai trò nào? Chọn xong mới hiện ô email và mật khẩu.',
+  note: 'màn dùng chung · đăng nhập 2 bước, đã chạy trên trang demo',
+  states: 'Mặc định (chưa chọn vai trò) · Đã chọn vai trò → màn 17b · Quản trị: chỉ hiện khi gõ đúng email admin',
+  left: ['Hai lựa chọn hiển thị công khai', [
+    'Thẻ Sinh viên → bước 2 với chip "Sinh viên"',
+    'Thẻ Giảng viên → bước 2 với chip "Giảng viên"',
+    'Không có thẻ Quản trị viên trên trang đăng nhập',
+    'Người có email quản trị gõ đúng email thì chip tự chuyển sang "Quản trị viên"',
+    'Thẻ chọn vai trò là button thật, bấm được bằng bàn phím',
   ]],
   right: ['Sau khi đăng nhập', [
-    'Lưu phiên vào LocalStorage, khoá greenlesson-session',
-    'Header đổi từ nút Đăng nhập sang Chào, <tên> + Đăng xuất',
-    'Về đích theo vai trò: sinh viên 04, giảng viên 09, quản trị 14',
-    'Điều hướng theo vai trò hoàn thiện ở Mốc 3 (hiện về trang chủ)',
-    'Bản Pages không có máy chủ nên chỉ là đăng nhập mô phỏng',
-    'Nhãn "mô phỏng" giữ nguyên trên màn hình để người xem hiểu',
+    'Vào thẳng bảng điều của vai trò: 04 sinh viên · 09 giảng viên · 14 quản trị',
+    'Tham số ?next= giữ nguyên trang người dùng đang muốn mở',
+    'Header đổi sang avatar + tên + menu tài khoản chia 2 nhóm',
+    'Menu tài khoản: "Khu của <vai trò>" rồi "Tài khoản"',
+    'Phiên lưu ở LocalStorage khoá greenlesson-session',
+    'Đăng nhập là mô phỏng, không có máy chủ xác thực',
   ]],
   bottom: ['Liên kết và luồng', [
     'Chưa có tài khoản? Đăng ký ngay → màn 18',
-    'Quên mật khẩu? → màn 19',
+    'Quên mật khẩu? → màn 19 (hiện thành liên kết ở bước 2)',
     'Logo và nút Về trang chủ → màn 01',
-    'Khối ghi chú tài khoản demo đặt dưới card, chỉ phục vụ buổi bảo vệ',
+    'Tài khoản mẫu ghi dưới card: sv1 (Sinh viên) · sv2 (Giảng viên), mật khẩu từ 6 ký tự',
   ]],
   body: (x, y, w) => {
-    let s = field(x, y, w, 'Email', { ph: 'example@e.tlu.edu.vn' });
-    s += field(x, y + 76, w, 'Mật khẩu', { ph: '••••••••', toggle: true });
-    s += '<rect x="' + x + '" y="' + (y + 160) + '" width="' + w + '" height="40" rx="8" fill="#fef2f2" stroke="#b91c1c"/>';
-    s += t(x + 14, y + 185, 'Email hoặc mật khẩu không đúng. Vui lòng thử lại.', { fs: 12, fill: '#b91c1c' });
-    s += b(x, y + 216, w, 44, 'Đăng nhập', { fs: 14, weight: '700', fill: soft2, color: ink });
-    s += b(x, y + 274, w, 34, 'Quên mật khẩu?', { fs: 12, fill: soft, rx: 14 });
-    s += t(x, y + 330, 'Chưa có tài khoản? Đăng ký ngay', { fs: 13, fill: muted });
-    s += t(x, y + 362, 'Nút Hiện/Ẩn đổi nhãn và aria-pressed theo trạng thái mật khẩu', { fs: 12, fill: muted });
+    let s = t(x, y, 'Chọn vai trò để tiếp tục', { fs: 14, weight: '700', fill: ink });
+    [['Sinh viên', 'Học lộ trình, xem số liệu cảm biến, làm và nộp bài tập.'],
+      ['Giảng viên', 'Soạn bài giảng, tạo bài tập, chấm điểm và quản lý trạm.']].forEach((opt, i) => {
+      const ry = y + 18 + i * 106;
+      s += b(x, ry, w, 92, '', { fill: '#ffffff', rx: 12 });
+      s += b(x + 14, ry + 26, 40, 40, '', { fill: soft2, rx: 10 });
+      s += t(x + 66, ry + 36, opt[0], { fs: 14, weight: '700', fill: ink });
+      s += t(x + 66, ry + 58, opt[1], { fs: 11, fill: muted });
+      s += t(x + w - 22, ry + 52, '›', { fs: 18, anchor: 'end', fill: muted });
+    });
+    s += t(x, y + 246, 'Khu quản trị ẩn: không có thẻ chọn, email admin gõ đúng thì chip tự hiện.', { fs: 11, fill: muted });
+    s += t(x, y + 266, 'Đã chọn vai trò → màn 17b: ô email + mật khẩu + chip "Đổi vai trò".', { fs: 11, fill: muted });
+    s += t(x, y + 306, 'Chưa có tài khoản? Đăng ký ngay', { fs: 13, fill: muted });
+    s += t(x, y + 342, 'Tài khoản mẫu: sv1@e.tlu.edu.vn (Sinh viên) · sv2@e.tlu.edu.vn (Giảng viên)', { fs: 11, fill: muted });
+    s += t(x, y + 360, 'Mật khẩu từ 6 ký tự — dữ liệu đăng nhập là giả lập phục vụ đồ án.', { fs: 11, fill: muted });
+    return s;
+  },
+}) });
+
+// 17b – Đăng nhập, bước 2: nhập tài khoản sau khi đã chọn vai trò
+screens.push({ file: '17b-login-dang-nhap.svg', build: () => authCard({
+  title: '17b · Đăng nhập — bước 2 nhập tài khoản', sub: 'Đã chọn vai trò; nhập email và mật khẩu để vào hệ thống.',
+  note: 'màn dùng chung · trạng thái thứ hai của login.html',
+  states: 'Lỗi sai thông tin · Lỗi định dạng email · Vai trò không khớp tài khoản · Đang kiểm tra · Thành công (chuyển trang)',
+  left: ['Kiểm tra dữ liệu vào', [
+    'Email bắt buộc, đúng định dạng ten@e.tlu.edu.vn',
+    'Mật khẩu tối thiểu 6 ký tự, có nút Hiện/Ẩn giữ aria-pressed',
+    'Vai trò đã chọn khác vai trò tài khoản: báo "Email này là tài khoản …, bấm Đổi vai trò"',
+    'Nút Đổi vai trò quay lại màn 17 và xoá thông báo cũ',
+    'Lỗi từng ô hiện ngay dưới ô, aria-live đọc được',
+  ]],
+  right: ['Ghi chú vai trò', [
+    'Chip trên form cho biết đang đăng nhập với vai trò nào',
+    'Gõ email thuộc nhóm admin: chip tự chuyển "Quản trị viên" + thông báo',
+    'Bấm Đăng nhập lần nữa mới vào khu quản trị',
+    'Đang kiểm tra: nút đổi chữ "Đang kiểm tra…" và khoá bấm',
+    'Thành công: chuyển sau khoảng 1 giây kèm lời chào tên người dùng',
+  ]],
+  bottom: ['Liên kết và luồng', [
+    'Quên mật khẩu? → màn 19',
+    'Đổi vai trò → quay lại màn 17',
+    'Đăng nhập xong → 04 / 09 / 14 theo vai trò (hoặc ?next=)',
+    'Tài khoản bị khóa: chặn ở bước kiểm tra, gợi ý liên hệ quản trị',
+  ]],
+  body: (x, y, w) => {
+    let s = b(x, y, w, 34, '', { fill: soft2, rx: 17 });
+    s += t(x + 16, y + 22, 'Giảng viên', { fs: 13, weight: '700', fill: ink });
+    s += t(x + w - 16, y + 22, 'Đổi vai trò', { fs: 12, anchor: 'end', fill: muted });
+    s += field(x, y + 52, w, 'Email', { ph: 'sv2@e.tlu.edu.vn' });
+    s += field(x, y + 128, w, 'Mật khẩu', { ph: '••••••••', toggle: true });
+    s += '<rect x="' + x + '" y="' + (y + 212) + '" width="' + w + '" height="40" rx="8" fill="#fef2f2" stroke="#b91c1c"/>';
+    s += t(x + 14, y + 237, 'Email này là tài khoản Sinh viên. Bấm "Đổi vai trò" để chọn đúng.', { fs: 12, fill: '#b91c1c' });
+    s += b(x, y + 268, w, 44, 'Đăng nhập', { fs: 14, weight: '700', fill: soft2, color: ink });
+    s += t(x, y + 334, 'Quên mật khẩu?  ·  Chưa có tài khoản? Đăng ký ngay', { fs: 12, fill: muted });
     return s;
   },
 }) });
@@ -1007,6 +1123,7 @@ screens.push({ file: '22-notifications.svg', build: () => page({ dy: 92, role: '
 } }) });
 
 // 00 – Sitemap
+
 function sitemap() {
   let s = t(48, 60, 'Sitemap hệ thống GreenLesson (24 màn · 4 vai trò)', { fs: 24, weight: '700', fill: ink });
   s += t(48, 86, 'BTL-30 · CSE122 · Nhóm 30', { fs: 13, fill: muted });
@@ -1027,6 +1144,7 @@ function sitemap() {
   s += t(48, 900, 'Khối dùng chung (8 màn, có frame riêng 17–24): login · register · forgot-password · profile · settings · notifications · 403 · 404', { fs: 13, fill: muted });
   s += t(48, 924, 'Trực quan hóa: 06 biểu đồ Canvas · 08 mô phỏng tái chế · 02 tooltip ngưỡng · 01e kéo–thả 4 thùng + bảng xếp hạng', { fs: 13, fill: muted });
   s += t(48, 948, 'Trang chủ 01: 4 thẻ chặng → mỗi chặng một trang riêng, Bước 1 lý thuyết tương tác, Bước 2 kiểm tra 15 câu (lý thuyết ẩn)', { fs: 13, fill: muted });
+  s += t(48, 974, 'Khung trạng thái bổ sung: 06b (cảm biến — giảng viên/quản trị có form nhập) · 17b (đăng nhập bước 2 nhập tài khoản)', { fs: 13, fill: muted });
   return svgWrap(W, H, s);
 }
 
@@ -1050,7 +1168,7 @@ function mobile(title, note, items) {
 const mobiles = [
   ['mobile-01-index.svg', mobile('01 · Trang chủ', 'mobile 375px · 4 thẻ chặng, mỗi chặng mở ra một trang riêng', [['100', 'Hero: giới thiệu môn\n[Nút Đăng nhập]'], ['94', 'Lộ trình: 4 thẻ chặng xếp dọc\n[1 Ô nhiễm] [2 Nước] [3 Khí hậu] [4 Tái chế]'], ['56', 'Mỗi thẻ: chip tiến độ + [Vào chặng →]'], ['140', 'Mô hình 3D tương tác\n[kịch bản] · thanh trượt · AQI ước tính'], ['56', 'Bản tin ô nhiễm (lọc theo mức)'], ['40', 'Cẩm nang tái chế']])],
   ['mobile-06-track-page.svg', mobile('01a · Trang chặng 1', 'mobile 375px · pages/visitor-track-air-quality.html', [['56', '← Lộ trình 4 chặng · Chào, Đăng [Đăng xuất]'], ['76', 'Chặng 1/4 · Ô nhiễm không khí và chỉ số AQI\nchip: Đạt 12/15 · tiến độ'], ['56', 'Bước 1 · Lý thuyết (đang hiện)'], ['40', 'Bước 2 · Kiểm tra 15 câu'], ['150', 'Lý thuyết + dải AQI 5 mức bấm được\n(panel khuyến cáo ngay dưới)'], ['114', 'Kiểm tra cuối chặng · Câu 1/15 (lý thuyết bị ẩn)\n4 đáp án xáo trộn · [Giải thích] [Tiếp →]'], ['56', 'Điều hướng: ← chặng trước | chặng sau →']])],
-  ['mobile-02-sensor-dashboard.svg', mobile('06 · Dashboard cảm biến', 'mobile 375px · bản mẫu', [['60', 'Trạm: Cầu Giấy ▾'], ['60', 'AQI 128 · Kém'], ['60', 'PM2.5 35 · COD 28'], ['210', 'Biểu đồ Canvas (thu nhỏ, vuốt ngang)'], ['60', '＋ Thêm số liệu'], ['80', 'Bảng readings (cuộn ngang)']])],
+  ['mobile-02-sensor-dashboard.svg', mobile('06 · Dashboard cảm biến', 'mobile 375px · bản mẫu', [['60', 'Trạm: Cầu Giấy ▾'], ['60', 'AQI 128 · Kém'], ['60', 'PM2.5 35 · COD 28'], ['210', 'Biểu đồ Canvas (thu nhỏ, vuốt ngang)'], ['60', 'Thông báo "Chỉ xem" (sinh viên)'], ['80', 'Bảng readings (cuộn ngang)']])],
   ['mobile-03-grading.svg', mobile('13 · Chấm bài', 'mobile 375px · bản mẫu', [['90', 'Danh sách bài nộp (3)'], ['190', 'Bài làm chi tiết (stepper)'], ['70', 'Điểm (0–10) [____]'], ['70', 'Nhận xét [________]'], ['60', '[Trả điểm]']])],
   ['mobile-04-user-management.svg', mobile('15 · Quản lý người dùng', 'mobile 375px · bản mẫu', [['60', 'Tìm kiếm + lọc vai trò'], ['50', 'Nguyễn Văn A · SV · Hoạt động'], ['50', 'Trần Thị B · SV · Hoạt động'], ['50', 'Lê Văn C · GV · Hoạt động'], ['50', 'Phạm D · SV · Vô hiệu hóa'], ['60', '＋ Tạo tài khoản']])],
   ['mobile-07-recycle-game.svg', mobile('01e · Trò chơi phân loại rác', 'mobile 375px · pages/visitor-recycle-game.html · 4 thùng xếp 2×2', [['56', '← Về trang chủ · Chào, Đăng [Đăng xuất]'], ['72', 'H1: Trò chơi phân loại rác\nchip kỷ lục · 4 thùng'], ['48', 'HUD 2×2: Điểm · Thời gian · Chuỗi · Đúng/Sai\n+ thanh thời gian'], ['84', 'Khay rác 4 thẻ xếp dọc (kéo lên/xuống thùng)'], ['84', '4 thùng 2×2 · chạm thùng để thả'], ['52', 'Phản hồi: "Đúng! +14 điểm" / "Thùng đúng: …"'], ['60', '[Bắt đầu] [Tạm dừng] [Chơi lại]'], ['96', 'Khung kết quả + bảng xếp hạng (cuộn ngang)']])],
@@ -1236,7 +1354,8 @@ function gameFrame() {
 
 let count = 0;
 fs.writeFileSync(path.join(OUT, '00-sitemap.svg'), sitemap(), 'utf8');
-count++;for (const sc of screens) {
+count++;
+for (const sc of screens) {
   ACTIVE_ID = ACTIVE[sc.file.slice(0, 2)] == null ? 0 : ACTIVE[sc.file.slice(0, 2)];
   fs.writeFileSync(path.join(OUT, sc.file), sc.build(), 'utf8');
   count++;
