@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quản lý trạm cảm biến · GreenLesson</title>
+<meta name="description" content="Giảng viên cấu hình trạm cảm biến GreenLesson: khu vực, model, ngưỡng AQI, bật tắt trạm, số liệu đọc được gần nhất và kiểm tra kết nối." />
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+<link rel="stylesheet" href="../css/teacher.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng giảng viên"></aside>
+
+    <div class="app-main">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Màn 13 · Vai trò: Giảng viên · dữ liệu demo</p>
+          <h1>Quản lý trạm cảm biến</h1>
+          <p id="station-summary">Đang tải cấu hình trạm…</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary btn-sm" type="button" id="add-station">＋ Thêm trạm</button>
+        </div>
+      </div>
+
+      <section class="panel" aria-labelledby="h-table">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-table">Danh sách trạm</h2>
+          <span class="meta-note" id="table-count">—</span>
+        </div>
+        <div class="toolbar">
+          <div class="field field-search">
+            <label for="st-search">Tìm theo tên trạm hoặc khu vực</label>
+            <input id="st-search" type="search" placeholder="Ví dụ: Đà Nẵng, cảng…" />
+          </div>
+          <div class="field">
+            <label for="st-active">Trạng thái</label>
+            <select id="st-active">
+              <option value="all">Tất cả</option>
+              <option value="on">Đang bật</option>
+              <option value="off">Đang tắt</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="state state-loading" id="st-state"><p class="state-title">Đang tải…</p></div>
+
+        <div class="table-wrap" id="st-wrap" hidden>
+          <table class="data-table">
+            <caption>Bấm vào một dòng để xem số liệu gần nhất và kiểm tra kết nối.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tên trạm</th>
+                <th scope="col">Khu vực</th>
+                <th scope="col">Model</th>
+                <th scope="col" class="num">Ngưỡng AQI</th>
+                <th scope="col" class="num">Đọc được gần nhất</th>
+                <th scope="col">Hoạt động</th>
+              </tr>
+            </thead>
+            <tbody id="st-body"></tbody>
+          </table>
+        </div>
+        <p class="panel-foot" id="st-foot">—</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-detail">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-detail">Cấu hình trạm</h2>
+          <span class="meta-note" id="detail-name">Chưa chọn trạm</span>
+        </div>
+        <div class="panel-body" id="detail-body"></div>
+        <div class="panel-foot" id="confirm-bar" hidden>
+          <div class="row-actions">
+            <span id="confirm-text">Xác nhận đổi ngưỡng?</span>
+            <button class="btn btn-primary btn-sm" type="button" id="confirm-yes">Đồng ý</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="confirm-no">Huỷ</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/teacher-station-manage.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quản lý bài giảng · GreenLesson</title>
+<meta name="description" content="Giảng viên tạo, sửa, xuất bản và lưu trữ bài giảng GreenLesson: bảng bài giảng, lọc theo trạng thái, tìm kiếm và form kiểm dữ liệu hợp lệ." />
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+<link rel="stylesheet" href="../css/teacher.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng giảng viên"></aside>
+
+    <div class="app-main">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Màn 10 · Vai trò: Giảng viên · dữ liệu demo</p>
+          <h1>Quản lý bài giảng</h1>
+          <p id="list-summary">Đang tải danh sách bài giảng…</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary btn-sm" type="button" id="new-lesson">＋ Tạo bài giảng</button>
+        </div>
+      </div>
+
+      <section class="panel" aria-labelledby="h-list">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-list">Danh sách bài giảng</h2>
+          <div class="tabbar" role="group" aria-label="Lọc theo trạng thái">
+            <button class="tab-btn is-active" type="button" data-filter="all">Tất cả</button>
+            <button class="tab-btn" type="button" data-filter="Đã xuất bản">Đã xuất bản</button>
+            <button class="tab-btn" type="button" data-filter="Nháp">Nháp</button>
+            <button class="tab-btn" type="button" data-filter="Lưu trữ">Lưu trữ</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="field field-search">
+            <label for="ls-search">Tìm theo tiêu đề</label>
+            <input id="ls-search" type="search" placeholder="Ví dụ: AQI, tái chế…" />
+          </div>
+          <div class="field">
+            <label for="ls-topic">Chủ đề</label>
+            <select id="ls-topic">
+              <option value="all">Mọi chủ đề</option>
+            </select>
+          </div>
+          <button class="btn-icon" type="button" id="ls-clear">Xoá bộ lọc</button>
+        </div>
+
+        <div id="list-state" class="state state-loading"><p class="state-title">Đang tải…</p></div>
+
+        <div class="table-wrap" id="table-wrap" hidden>
+          <table class="data-table">
+            <caption>Bấm "Sửa" để mở form, "Lưu trữ" là xoá mềm và vẫn khôi phục được.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tiêu đề</th>
+                <th scope="col">Chủ đề</th>
+                <th scope="col" class="num">Thời lượng</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Cập nhật</th>
+                <th scope="col">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="ls-body"></tbody>
+          </table>
+        </div>
+        <p class="panel-foot" id="ls-foot">—</p>
+      </section>
+
+      <section class="panel" id="form-panel" aria-labelledby="h-form" hidden>
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-form">Tạo bài giảng</h2>
+          <span class="meta-note" id="form-hint">Bài mới ở dạng Nháp cho tới khi bạn xuất bản.</span>
+        </div>
+        <div class="panel-body">
+          <div class="split-2">
+            <div class="field">
+              <label for="f-title">Tiêu đề bài giảng</label>
+              <input id="f-title" type="text" autocomplete="off" placeholder="Chỉ số AQI và phân hạng" />
+              <p class="field-error" id="e-title" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="f-topic">Chủ đề</label>
+              <select id="f-topic">
+                <option value="Ô nhiễm không khí">Ô nhiễm không khí</option>
+                <option value="Nước và sinh thái">Nước và sinh thái</option>
+                <option value="Biến đổi khí hậu">Biến đổi khí hậu</option>
+                <option value="Tái chế">Tái chế</option>
+              </select>
+              <p class="field-error" id="e-topic" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="field">
+              <label for="f-minutes">Thời lượng (phút)</label>
+              <input id="f-minutes" type="number" min="1" max="120" step="1" placeholder="12" />
+              <p class="field-error" id="e-minutes" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="f-status">Trạng thái</label>
+              <select id="f-status">
+                <option value="Nháp">Nháp</option>
+                <option value="Đã xuất bản">Đã xuất bản</option>
+              </select>
+              <p class="hint meta-note">Xuất bản thì sinh viên thấy ở màn Bài giảng.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-summary">Tóm tắt ngắn</label>
+            <textarea id="f-summary" rows="2" placeholder="Một câu cho biết học xong làm được gì."></textarea>
+            <p class="field-error" id="e-summary" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="f-outline">Dàn ý (mỗi dòng một mục)</label>
+            <textarea id="f-outline" rows="4" placeholder="AQI tính từ gì&#10;Ngưỡng 6 mức"></textarea>
+            <p class="hint meta-note">Dàn ý hiển thị ở cột mục lục của màn đọc bài.</p>
+          </div>
+        </div>
+        <div class="panel-foot">
+          <div class="row-actions">
+            <button class="btn btn-primary btn-sm" type="button" id="save-form">Lưu bài giảng</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="cancel-form">Huỷ</button>
+            <span class="meta-note" id="form-status" role="status"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/teacher-lesson-manage.js"></script>
+</body>
+</html>
