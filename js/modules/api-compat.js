@@ -153,7 +153,17 @@ const GreenLessonApiCompat = (() => {
     return { ok: Object.keys(errors).length === 0, errors: errors };
   }
 
+  // Siết quyền ngay ở tầng dữ liệu: dựng lại form bằng DevTools hay gọi thẳng API vẫn không ghi được.
+  function assertReadingWriter() {
+    const session = window.GLShell && window.GLShell.user ? window.GLShell.user() : null;
+    if (!session) throw new Error('Chưa đăng nhập nên không lưu được số liệu.');
+    if (session.role !== 'teacher' && session.role !== 'admin') {
+      throw new Error('Chỉ giảng viên hoặc quản trị viên được nhập số liệu cảm biến.');
+    }
+  }
+
   async function createReading(payload) {
+    assertReadingWriter();
     const check = validateReading(payload);
     if (!check.ok) throw new Error('Dữ liệu chưa hợp lệ.');
     const s = await db();
@@ -171,6 +181,7 @@ const GreenLessonApiCompat = (() => {
   }
 
   async function updateReading(id, patch) {
+    assertReadingWriter();
     const s = await db();
     const next = {
       aqi: Math.round(num(patch.aqi)),

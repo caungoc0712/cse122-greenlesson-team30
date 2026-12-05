@@ -5,10 +5,19 @@ const GreenLessonSensorDashboard = (() => {
   const aqi = window.GreenLessonAqi;
   const ui = window.GreenLessonUI;
   const access = window.GreenLessonAccess;
-  // Khung ứng dụng + guard vai trò do js/shell.js lo (key menu: student-sensor-dashboard).
-  if (window.GLShell) window.GLShell.init({ role: 'student', active: 'student-sensor-dashboard' });
-  const user = access ? access.require({ roles: ['student'], returnTo: 'student-sensor-dashboard.html' }) : { id: 'u3' };
+  // Màn này cả ba vai trò đã đăng nhập đều xem được, nên init bằng vai trò thật của người xem
+  // để sidebar và menu tài khoản hiện đúng khu của họ. require: false vì trang tự lo bước dưới.
+  const HERE = 'student-sensor-dashboard.html';
+  const session = window.GLShell ? window.GLShell.user() : null;
+  if (!session) {
+    location.href = (window.GLShell ? window.GLShell.root : '../') + 'pages/login.html?next=' + encodeURIComponent(HERE);
+    return null;
+  }
+  if (window.GLShell) window.GLShell.init({ require: false, role: session.role, active: HERE });
+  const user = access ? access.require({ roles: ['student', 'teacher', 'admin'], returnTo: HERE }) : session;
   if (!user) return null;
+  // Nhập và sửa số liệu cảm biến là việc của người quản lý trạm, không phải việc của người học.
+  const canEdit = user.role === 'teacher' || user.role === 'admin';
 
   const params = new URLSearchParams(location.search);
   const stationSelect = document.getElementById('station-filter');
@@ -105,7 +114,7 @@ const GreenLessonSensorDashboard = (() => {
     ui.clear(kpiBox);
     ui.busy(kpiBox, false);
     if (!rows.length) {
-      kpiBox.appendChild(kpiCard('—', 'Chưa có số liệu', 'Chọn trạm khác hoặc thêm số liệu mới.'));
+      kpiBox.appendChild(kpiCard('—', 'Chưa có số liệu', canEdit ? 'Chọn trạm khác hoặc thêm số liệu mới.' : 'Chọn trạm khác, hoặc nhờ giảng viên nhập điểm đo.'));
       return;
     }
     const latest = rows[rows.length - 1];
@@ -140,7 +149,9 @@ const GreenLessonSensorDashboard = (() => {
     ui.clear(tableBox);
     ui.busy(tableBox, false);
     if (!rows.length) {
-      ui.empty(tableBox, 'Trạm chưa có số liệu trong khoảng này', 'Chọn khoảng thời gian khác hoặc bấm "Thêm số liệu" để nhập dữ liệu cho trạm.', {
+      ui.empty(tableBox, 'Trạm chưa có số liệu trong khoảng này', canEdit
+        ? 'Chọn khoảng thời gian khác hoặc bấm "Thêm số liệu" để nhập dữ liệu cho trạm.'
+        : 'Chọn khoảng thời gian khác. Khi trạm thiếu số liệu, hãy báo giảng viên phụ trách nhập điểm đo.', {
         actionLabel: 'Xem toàn bộ thời gian',
         onAction: () => applyQuick('all'),
       });
@@ -149,7 +160,9 @@ const GreenLessonSensorDashboard = (() => {
     const wrap = ui.el('div', 'table-scroll');
     const table = ui.el('table', 'data-table readings-table');
     const head = ui.el('tr');
-    ['Thời gian', 'Trạm', 'AQI', 'PM2.5', 'COD', 'Phân hạng', 'Thao tác'].forEach((label) => head.appendChild(ui.el('th', null, label)));
+    const cols = ['Thời gian', 'Trạm', 'AQI', 'PM2.5', 'COD', 'Phân hạng'];
+    if (canEdit) cols.push('Thao tác');
+    cols.forEach((label) => head.appendChild(ui.el('th', null, label)));
     const thead = ui.el('thead');
     thead.appendChild(head);
     const body = ui.el('tbody');
@@ -172,12 +185,14 @@ const GreenLessonSensorDashboard = (() => {
         badge.dataset.tip = aqi.tipFor(row.level.key);
         cell.appendChild(badge);
         tr.appendChild(cell);
-        const action = ui.el('td');
-        const edit = ui.el('button', 'btn btn-ghost btn-sm', 'Sửa');
-        edit.type = 'button';
-        edit.addEventListener('click', () => startEdit(row));
-        action.appendChild(edit);
-        tr.appendChild(action);
+        if (canEdit) {
+          const action = ui.el('td');
+          const edit = ui.el('button', 'btn btn-ghost btn-sm', 'Sửa');
+          edit.type = 'button';
+          edit.addEventListener('click', () => startEdit(row));
+          action.appendChild(edit);
+          tr.appendChild(action);
+        }
         body.appendChild(tr);
       });
     table.append(thead, body);
@@ -379,6 +394,12 @@ const GreenLessonSensorDashboard = (() => {
     endEdit();
     ui.message(formMessage, '', '');
   });
+
+  // Khối nhập liệu để hidden trong HTML, chỉ mở cho vai trò có quyền ghi để người xem không thấy form rồi mất.
+  const writeCard = document.getElementById('them-so-lieu');
+  const lockNote = document.getElementById('reading-locked');
+  if (writeCard) writeCard.hidden = !canEdit;
+  if (lockNote) lockNote.hidden = canEdit;
 
   load();
   return { reload: load };

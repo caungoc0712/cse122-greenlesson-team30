@@ -34,7 +34,7 @@ Màn 1e là điểm nhấn tương tác mở từ mục "Trò chơi" trên menu 
 |---|---|---|---|---|---|---|---|
 | 4 | `pages/student-dashboard.html` | Dashboard | R | Tiến độ học, điểm mới, cảnh báo ô nhiễm, bài sắp hạn | Render KPI, banner cảnh báo theo ngưỡng AQI, menu bài tập | Đang tải, Rỗng, Lỗi | SV1 |
 | 5 | `pages/student-lesson-view.html` | Lesson View | R | Học bài giảng ô nhiễm, sinh thái, biến đổi khí hậu | Mục lục cuộn theo nội dung, đánh dấu hoàn thành, quiz nhanh | Đang tải, Lỗi, Thành công | SV1 |
-| 6 | `pages/student-sensor-dashboard.html` | Sensor Dashboard (điểm nhấn) | C/R/U | Thẻ KPI AQI/PM2.5/COD theo trạm, biểu đồ Canvas, bảng số liệu, thêm số liệu đo | Vẽ biểu đồ Canvas + tooltip, lọc trạm/thời gian, form thêm reading + validation | Đang tải, Rỗng (trạm chưa có số liệu), Lỗi, Thành công | SV1 |
+| 6 | `pages/student-sensor-dashboard.html` | Sensor Dashboard (điểm nhấn) | R (SV) · C/U (GV, QTV) | Thẻ KPI AQI/PM2.5/COD theo trạm, biểu đồ Canvas, bảng số liệu, thêm số liệu đo | Vẽ biểu đồ Canvas + tooltip, lọc trạm/thời gian, form thêm reading + validation | Đang tải, Rỗng (trạm chưa có số liệu), Lỗi, Thành công | SV1 |
 | 7 | `pages/student-exercise-do.html` | Exercise Do | C/R/U | Làm bài tập nghiên cứu tình huống theo bước, nộp bài, xem điểm và lời giải | Stepper tiến/lùi, lưu nháp LocalStorage, nộp bài, hiển thị kết quả | Nháp, Đang chờ, Đã chấm, Bị trả lại | SV1 |
 | 8 | `pages/student-recycle-sim.html` | Recycle Sim (điểm nhấn) | C/R/U | Mô phỏng phân loại chất thải vào 3 thùng | Kéo thả + bấm chọn, phản hồi đúng/sai kèm giải thích, tính điểm, tổng kết | Thành công (hoàn thành), Đã hủy/làm lại | SV1 |
 
