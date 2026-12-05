@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Bản bấm thử toàn bộ 24 màn GreenLesson cho từng vai trò: đăng nhập nhanh bằng tài khoản demo và danh mục tất cả màn hình." />
+<title>Trung tâm demo 24 màn · GreenLesson</title>
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+<link rel="stylesheet" href="hub.css" />
+</head>
+<body class="hub-page">
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng của tôi"></aside>
+
+    <div class="app-main">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Bản demo nội bộ · Nhóm 30 · CSE122</p>
+          <h1>Trung tâm demo 24 màn</h1>
+          <p>Bấm thử hết mọi màn của đồ án mà không cần gõ lại mật khẩu. Trang này không nằm trong danh
+            sách 24 màn bắt buộc — nó chỉ để dẫn đường.</p>
+        </div>
+        <p class="page-actions">
+          <a class="btn btn-ghost btn-sm" href="../index.html">← Trang chủ</a>
+          <button class="btn btn-ghost btn-sm" type="button" id="reload-status">Kiểm tra lại tệp màn</button>
+        </p>
+      </div>
+
+      <section class="panel" aria-labelledby="h-login">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-login">Đăng nhập nhanh (tài khoản demo)</h2>
+          <span class="meta-note" id="session-now">Chưa đăng nhập</span>
+        </div>
+        <div class="panel-body">
+          <p class="notice">
+            Đây là <b>tài khoản demo</b> dựng sẵn cho buổi kiểm thử. Mật khẩu mô phỏng chỉ cần đủ 6 ký tự,
+            không có máy chủ thật. Bấm một nút để ghi phiên vào LocalStorage máy này — header đổi theo ngay,
+            rồi mở màn bạn muốn ở danh mục dưới.
+          </p>
+          <div class="quick-grid" id="quick-logins"></div>
+          <p class="field-error" id="login-error" role="alert"></p>
+          <p class="meta-note">
+            Muốn xem đúng luồng nhập liệu: mở <a href="login.html">màn Đăng nhập</a> hoặc
+            <a href="register.html">Đăng ký</a>. Nút "Đang xuất / khách" xoá phiên để test trạng thái chưa đăng nhập.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-screens">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-screens">Danh mục 24 màn</h2>
+          <span class="meta-note" id="screen-count">Đang kiểm tra tệp…</span>
+        </div>
+        <div class="panel-body">
+          <div class="tabbar" id="role-tabs" role="group" aria-label="Lọc màn theo vai trò"></div>
+          <div id="screen-groups"></div>
+        </div>
+        <div class="panel-foot">
+          Ngoài danh mục 24 màn còn có 5 màn bổ trợ (4 trang chặng học + trò chơi phân loại rác) và trang này.
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-notes">
+        <div class="panel-head"><h2 class="panel-title" id="h-notes">Ghi chú khi xem demo</h2></div>
+        <div class="panel-body notes-grid">
+          <article class="note-card">
+            <h3>Dữ liệu nằm ở LocalStorage</h3>
+            <p>
+              Toàn bộ dữ liệu đọc từ <code>assets/data/db.json</code> rồi ghi vào khoá
+              <code>greenlesson-store-v1</code> (js/store.js). Số liệu thêm/sửa, bài nộp, điểm hoàn thành, tiến độ chặng đều lưu
+              trên máy đang dùng, không gửi đi đâu. Muốn về mốc ban đầu: Settings → "Xoá toàn bộ dữ liệu demo",
+              hoặc bảng điều khiển sinh viên → "Khôi phục dữ liệu mẫu".
+            </p>
+          </article>
+          <article class="note-card">
+            <h3>AQI là số mô phỏng</h3>
+            <p>
+              Các màn nghiệp vụ (dashboard, sensor, bản tin demo) dùng chuỗi số liệu mẫu nhiều ngày để vẽ biểu đồ
+              và test bộ lọc — đó là số mô phỏng, không phải quan trắc thật. Riêng trang chủ và bản tin công khai
+              gọi nguồn Open-Meteo; mất mạng thì trang tự chuyển về dữ liệu mẫu và ghi rõ cảnh báo.
+            </p>
+          </article>
+          <article class="note-card">
+            <h3>Phân công theo vai trò</h3>
+            <p>
+              SV1 phụ trách 7 màn khách + sinh viên; SV2 phụ trách 5 màn giảng viên; SV3 phụ trách 3 màn quản trị
+              và 8 màn dùng chung. Mỗi màn đã ghép khung ứng dụng chung <code>js/shell.js</code> (header, sidebar
+              theo vai trò, menu tài khoản). Đăng nhập sai vai trò sẽ bị đưa về trang 403.
+            </p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/demo-hub.js"></script>
+</body>
+</html>
