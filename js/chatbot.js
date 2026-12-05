@@ -317,8 +317,13 @@ const GreenLessonChatbot = (() => {
       noteNode.textContent = 'Được hỗ trợ bởi Gemini. Hãy kiểm tra lại thông tin quan trọng.';
       return;
     }
+    if (mode === 'live') {
+      statusNode.textContent = 'CAMS · Open-Meteo';
+      noteNode.textContent = 'Dữ liệu mô hình khu vực, không phải phép đo tại trạm mặt đất.';
+      return;
+    }
     statusNode.textContent = 'Chế độ dữ liệu GreenLesson';
-    noteNode.textContent = 'Gemini chưa sẵn sàng; chatbot đang dùng nội dung demo trên website.';
+    noteNode.textContent = 'Chatbot đang dùng nội dung hoặc dữ liệu dự phòng trên website.';
   }
 
   async function checkGeminiStatus() {
@@ -425,30 +430,75 @@ const GreenLessonChatbot = (() => {
 
   async function latestSensorResponse(metric) {
     try {
-      const items = await window.GreenLessonAPI.getNews();
+      const payload = await window.GreenLessonAPI.getAirQuality();
+      const items = payload.items;
       if (!items.length) throw new Error('Không có số liệu');
       const metricConfig = {
-        aqi: { label: 'AQI', unit: '', value: (item) => item.aqi + ' (' + item.level.label + ')' },
-        pm25: { label: 'PM2.5', unit: ' µg/m³', value: (item) => item.pm25 },
-        cod: { label: 'COD', unit: ' mg/L', value: (item) => item.cod },
+        aqi: {
+          label: 'AQI',
+          unit: '',
+          available: (item) => Number.isFinite(Number(item.aqi)),
+          value: (item) => item.aqi + ' (' + item.level.label + ')',
+        },
+        pm25: {
+          label: 'PM2.5',
+          unit: ' µg/m³',
+          available: (item) => item.pm25 != null && Number.isFinite(Number(item.pm25)),
+          value: (item) => item.pm25,
+        },
+        pm10: {
+          label: 'PM10',
+          unit: ' µg/m³',
+          available: (item) => item.pm10 != null && Number.isFinite(Number(item.pm10)),
+          value: (item) => item.pm10,
+        },
+        no2: {
+          label: 'NO₂',
+          unit: ' µg/m³',
+          available: (item) => item.no2 != null && Number.isFinite(Number(item.no2)),
+          value: (item) => item.no2,
+        },
       }[metric];
-      const times = items.map((item) => formatDataTime(item.recordedAt));
+      if (!metricConfig) throw new Error('Chỉ số không có trong bản tin không khí');
+      const availableItems = items.filter(metricConfig.available);
+      if (!availableItems.length) {
+        return {
+          text: 'Dữ liệu dự phòng hiện không có ' + metricConfig.label + '. Hãy thử kiểm tra lại khi kết nối mạng ổn định.',
+          action: { label: 'Mở khu vực bản tin', href: '#ban-tin' },
+          assistantMode: 'local',
+        };
+      }
+      const times = availableItems.map((item) => formatDataTime(item.recordedAt));
       const sharedTime = times.every((time) => time === times[0]);
-      const summary = items.map((item) => {
+      const summary = availableItems.map((item, index) => {
         const time = sharedTime ? '' : ' lúc ' + formatDataTime(item.recordedAt);
-        return item.sensor + ': ' + metricConfig.value(item) + metricConfig.unit + time;
+        return '#' + (item.rank || index + 1) + ' ' + item.sensor + ': '
+          + metricConfig.value(item) + metricConfig.unit + time;
       }).join(' · ');
       const timeNote = sharedTime
         ? ' cập nhật ' + times[0] + ' (giờ Việt Nam)'
-        : ' theo bản ghi mới nhất của từng trạm';
+        : ' theo thời điểm mới nhất của từng điểm';
+      const sourceNote = payload.meta.isFallback
+        ? 'Dữ liệu mẫu'
+        : payload.meta.isStale
+          ? 'Dữ liệu mô hình CAMS lưu gần nhất'
+          : 'Dữ liệu mô hình CAMS qua Open-Meteo';
+      const coverageCount = Number(payload.meta.coverageCount) || items.length;
+      const rankingNote = metric === 'aqi'
+        ? '5 thành phố có US AQI cao nhất trong ' + coverageCount + ' đô thị tham chiếu'
+        : metricConfig.label + ' tại 5 thành phố đang dẫn đầu theo US AQI trong '
+          + coverageCount + ' đô thị tham chiếu';
       return {
-        text: 'Dữ liệu demo ' + metricConfig.label + timeNote + ': ' + summary + '. Đây không phải số liệu thời gian thực.',
+        text: sourceNote + ' · ' + rankingNote + timeNote + ': ' + summary
+          + '. Đây là ước tính mô hình khu vực, không phải phép đo tại trạm mặt đất.',
         action: { label: 'Xem bản tin chi tiết', href: '#ban-tin' },
+        assistantMode: payload.meta.isFallback ? 'local' : 'live',
       };
     } catch (error) {
       return {
-        text: 'Mình chưa đọc được dữ liệu trạm. Hãy mở trang qua Live Server và thử lại; bản tin trên trang sẽ hiển thị trạng thái kết nối.',
+        text: 'Mình chưa đọc được dữ liệu chất lượng không khí. Hãy mở trang qua máy chủ GreenLesson và thử lại; bản tin sẽ hiển thị trạng thái kết nối.',
         action: { label: 'Mở khu vực bản tin', href: '#ban-tin' },
+        assistantMode: 'local',
       };
     }
   }
@@ -506,7 +556,12 @@ const GreenLessonChatbot = (() => {
 
   async function getResponse(rawQuestion) {
     const question = normalize(rawQuestion);
-    const asksCurrentAqi = includesAny(question, ['moi nhat', 'hien tai', 'hom nay', 'so lieu', 'tram', 'bao nhieu', 'xem aqi']);
+    const asksRanking = includesAny(question, ['cao nhat', 'lon nhat', 'top 5', 'xep hang', 'dan dau']);
+    const asksCurrentAqi = asksRanking || includesAny(question, ['moi nhat', 'hien tai', 'bay gio', 'luc nay', 'hom nay', 'so lieu', 'tram', 'bao nhieu', 'xem aqi']);
+
+    if (asksRanking && includesAny(question, ['aqi', 'o nhiem', 'khong khi', 'thanh pho'])) {
+      return latestSensorResponse('aqi');
+    }
 
     if (question.includes('aqi') && asksCurrentAqi) return latestSensorResponse('aqi');
 
@@ -514,25 +569,31 @@ const GreenLessonChatbot = (() => {
       return latestSensorResponse('pm25');
     }
 
-    if (question.includes('cod') && asksCurrentAqi) return latestSensorResponse('cod');
+    if (includesAny(question, ['pm10', 'pm 10']) && asksCurrentAqi) {
+      return latestSensorResponse('pm10');
+    }
+
+    if (includesAny(question, ['no2', 'no 2', 'nitrogen dioxide', 'nito dioxit']) && asksCurrentAqi) {
+      return latestSensorResponse('no2');
+    }
 
     if (question.includes('aqi')) {
       return {
-        text: 'AQI là chỉ số chất lượng không khí. GreenLesson phân hạng: 0–50 Tốt, 51–100 Trung bình, 101–150 Kém, 151–200 Xấu và từ 201 là Nguy hại. Chỉ số càng cao, rủi ro sức khỏe càng lớn.',
+        text: 'AQI là chỉ số chất lượng không khí. GreenLesson hiển thị US AQI: 0–50 Tốt, 51–100 Trung bình, 101–150 Không tốt cho nhóm nhạy cảm, 151–200 Không tốt, 201–300 Rất không tốt và từ 301 là Nguy hại. Chỉ số càng cao, rủi ro sức khỏe càng lớn.',
         action: { label: 'Xem bản tin AQI', href: '#ban-tin' },
       };
     }
 
     if (includesAny(question, ['pm2 5', 'pm 2 5', 'pm25', 'bui min'])) {
       return {
-        text: 'PM2.5 là các hạt bụi có đường kính không quá 2,5 µm, có thể đi sâu vào đường hô hấp. Khi AQI ở mức Kém trở lên, nên giảm hoạt động ngoài trời kéo dài; nhóm nhạy cảm cần thận trọng hơn.',
+        text: 'PM2.5 là các hạt bụi có đường kính không quá 2,5 µm, có thể đi sâu vào đường hô hấp. Khi US AQI từ mức Không tốt cho nhóm nhạy cảm trở lên, nên giảm hoạt động ngoài trời kéo dài; nhóm nhạy cảm cần thận trọng hơn.',
         action: { label: 'Xem số liệu PM2.5', href: '#ban-tin' },
       };
     }
 
     if (includesAny(question, ['cod', 'nhu cau oxy hoa hoc', 'nuoc thai'])) {
       return {
-        text: 'COD là nhu cầu oxy hóa học, biểu thị lượng oxy tương đương cần để oxy hóa các chất trong nước. COD cao thường gợi ý nước có nhiều chất ô nhiễm hữu cơ hơn. Số liệu trên GreenLesson chỉ dùng cho mô phỏng học tập.',
+        text: 'COD là nhu cầu oxy hóa học của nước, không phải chỉ số chất lượng không khí. COD cao thường gợi ý nước có nhiều chất ô nhiễm hữu cơ hơn. Bản tin trực tuyến hiện chỉ hiển thị AQI, PM2.5, PM10 và NO₂; COD vẫn thuộc mô hình học tập riêng.',
         action: { label: 'Thử mô hình môi trường', href: '#mo-hinh' },
       };
     }
@@ -589,7 +650,7 @@ const GreenLessonChatbot = (() => {
 
     if (includesAny(question, ['ban la ai', 'giup duoc gi', 'huong dan', 'tro ly xanh'])) {
       return {
-        text: 'Mình là Trợ lý Xanh của GreenLesson. Khi máy chủ đã cấu hình, mình được Gemini hỗ trợ; nếu Gemini chưa sẵn sàng, mình dùng bộ trả lời cục bộ để đọc dữ liệu demo AQI, tra cẩm nang tái chế và hướng dẫn bạn trên trang.',
+        text: 'Mình là Trợ lý Xanh của GreenLesson. Khi máy chủ đã cấu hình, mình được Gemini hỗ trợ; các câu hỏi về AQI hiện tại được đọc từ bản tin mô hình CAMS qua Open-Meteo, còn nội dung dự phòng và cẩm nang nằm ngay trên website.',
       };
     }
 
@@ -649,15 +710,33 @@ const GreenLessonChatbot = (() => {
     input.value = '';
     setBusy(true);
     showTyping();
+    const normalizedQuestion = normalize(question);
+    const asksRanking = includesAny(normalizedQuestion, ['cao nhat', 'lon nhat', 'top 5', 'xep hang', 'dan dau']);
+    const asksCurrentData = asksRanking || includesAny(normalizedQuestion, ['moi nhat', 'hien tai', 'bay gio', 'luc nay', 'hom nay', 'so lieu', 'tram', 'bao nhieu', 'xem aqi']);
+    const airDataQuestion = (asksCurrentData && includesAny(
+      normalizedQuestion,
+      ['aqi', 'pm2 5', 'pm 2 5', 'pm25', 'bui min', 'pm10', 'pm 10', 'no2', 'no 2', 'nitrogen dioxide', 'nito dioxit'],
+    )) || (asksRanking && includesAny(normalizedQuestion, ['o nhiem', 'khong khi', 'thanh pho']));
+    const codDataQuestion = asksCurrentData && normalizedQuestion.includes('cod');
     const requestId = ++activeRequest;
     const controller = new AbortController();
     activeController = controller;
-    const timer = window.setTimeout(() => controller.abort(), AI_TIMEOUT);
+    const timer = airDataQuestion || codDataQuestion
+      ? null
+      : window.setTimeout(() => controller.abort(), AI_TIMEOUT);
 
     try {
-      const responsePromise = requestGemini(question, history, controller.signal)
-        .then((response) => {
+      const primaryResponse = airDataQuestion || codDataQuestion
+        ? getResponse(question).then((response) => {
+          setAssistantMode(response.assistantMode || (airDataQuestion ? 'live' : 'local'));
+          return response;
+        })
+        : requestGemini(question, history, controller.signal).then((response) => {
           setAssistantMode('gemini');
+          return response;
+        });
+      const responsePromise = primaryResponse
+        .then((response) => {
           return response;
         })
         .catch((error) => {
@@ -665,7 +744,9 @@ const GreenLessonChatbot = (() => {
           setAssistantMode('local');
           return getResponse(question);
         })
-        .finally(() => window.clearTimeout(timer));
+        .finally(() => {
+          if (timer) window.clearTimeout(timer);
+        });
       const typingDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 360;
       const results = await Promise.all([responsePromise, delay(typingDelay)]);
       if (requestId !== activeRequest) return;

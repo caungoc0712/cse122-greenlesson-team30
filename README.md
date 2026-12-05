@@ -3,8 +3,8 @@
 - **Môn học:** CSE122 – Phát triển ứng dụng web cơ bản
 - **Mã đề tài:** BTL-30
 - **Nhóm:** 30 – 3 sinh viên
-- **Loại sản phẩm:** Web frontend nhiều vai trò (nguyên mẫu), dữ liệu qua mock API (JSON Server / LocalStorage)
-- **Trạng thái hiện tại:** Mốc 1 – Chốt đề tài, phân tích nghiệp vụ, thiết kế Figma, chuẩn bị kho mã nguồn. Đã chạy được: trang chủ (4 thẻ chặng học, mỗi chặng là một trang riêng gồm lý thuyết tương tác + kiểm tra 15 câu, kèm chatbot Trợ lý Xanh), đăng nhập, đăng ký, trò chơi phân loại rác (kéo–thả 4 thùng, tính điểm, đồng hồ 60 giây, bảng xếp hạng trên máy).
+- **Loại sản phẩm:** Web frontend nhiều vai trò (nguyên mẫu), bản tin không khí qua Open-Meteo/CAMS và dữ liệu nghiệp vụ qua JSON Server / LocalStorage
+- **Trạng thái hiện tại:** Mốc 1 – Chốt đề tài, phân tích nghiệp vụ, thiết kế Figma, chuẩn bị kho mã nguồn. Đã chạy được: trang chủ (4 thẻ chặng học, mỗi chặng là một trang riêng gồm lý thuyết tương tác + kiểm tra 15 câu, kèm chatbot Trợ lý Xanh và bản tin chất lượng không khí), đăng nhập, đăng ký, trò chơi phân loại rác (kéo–thả 4 thùng, tính điểm, đồng hồ 60 giây, bảng xếp hạng trên máy).
 
 ## Thành viên
 
@@ -63,6 +63,8 @@ project-root/
 3. Chạy `python3 server.py` rồi mở `http://127.0.0.1:4173/`.
 
 Máy chủ dùng Gemini Interactions API với model mặc định `gemini-3.5-flash-lite`. Khi chưa có key, hết quota hoặc mất kết nối, chatbot tự chuyển sang bộ trả lời cục bộ và dữ liệu demo GreenLesson.
+
+Bản tin chất lượng không khí dùng endpoint `/api/air-quality`, lấy US AQI, PM2.5, PM10 và NO₂ từ mô hình CAMS Global qua Open-Meteo. Hệ thống truy vấn 30 đô thị tham chiếu phân bố trên khắp Việt Nam, xếp US AQI giảm dần và hiển thị 5 thành phố cao nhất trong các đô thị có dữ liệu hợp lệ; các giá trị bằng nhau được xếp theo tên thành phố. Mỗi thành phố trong top 5 có biểu đồ và bảng US AQI gồm 12 giờ trước, giờ hiện tại và 12 giờ dự báo. Đây là phạm vi tham chiếu cố định, không phải bảng xếp hạng tuyệt đối của toàn bộ mọi thành phố Việt Nam. Máy chủ lưu kết quả 15 phút, dùng lại lần tải tốt gần nhất khi upstream gián đoạn; giao diện kiểm tra nguồn mỗi 15 phút. CAMS Global phát hành dự báo mới khoảng 12 giờ/lần; dữ liệu gốc 3 giờ được Open-Meteo nội suy về chu kỳ 1 giờ. Đây là dữ liệu mô hình khu vực có độ phân giải khoảng 45 km, không phải phép đo của trạm mặt đất. Khi chạy bản tĩnh trên GitHub Pages, trình duyệt gọi trực tiếp Open-Meteo và tự chuyển sang dữ liệu lưu/mẫu nếu mất kết nối.
 
 `server.py` phù hợp cho chạy local và demo lớp học. Trước khi đưa endpoint Gemini lên Internet công khai, cần đặt nó sau lớp xác thực và giới hạn lưu lượng của nền tảng triển khai để bảo vệ quota.
 
