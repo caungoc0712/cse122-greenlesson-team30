@@ -217,11 +217,16 @@ const GLDemoHub = (() => {
   const statusCache = {};
 
   function probe(file) {
-    if (statusCache[file]) return statusCache[file];
-    statusCache[file] = fetch(file, { method: 'HEAD', cache: 'no-store' })
+    if (statusCache[file]) return Promise.resolve(statusCache[file]);
+    const pending = fetch(file, { method: 'HEAD', cache: 'no-store' })
       .then(function (res) { return res.ok ? 'ready' : 'missing'; })
       .catch(function () { return 'unknown'; });
-    return statusCache[file];
+    statusCache[file] = pending;
+    // screenCard/syncCounts so sánh trực tiếp với chuỗi 'ready'/'missing' nên phải ghi ket qua thay cho Promise.
+    pending.then(function (state) {
+      if (statusCache[file] === pending) statusCache[file] = state;
+    });
+    return pending;
   }
 
   function allGroups() {
@@ -242,8 +247,8 @@ const GLDemoHub = (() => {
 
   function screenCard(screen) {
     const cached = statusCache[screen.file];
-    // 'unknown' = fetch HEAD bị server tĩnh chặn (không hỗ trợ HEAD) -> không được suy là chưa dựng.
-    const state = cached === 'ready' || cached === 'missing' ? cached : null;
+    // 'unknown' = fetch HEAD bi server tinh chan (khong ho tro HEAD) -> khong duoc suy la chua dung.
+    const state = cached === 'ready' || cached === 'missing' || cached === 'unknown' ? cached : null;
     const wrap = state === 'missing' ? el('article', 'screen-card is-missing') : el('a', 'screen-card');
     wrap.href = screen.file;
 
@@ -251,9 +256,11 @@ const GLDemoHub = (() => {
     top.append(el('span', 'screen-no', 'Màn ' + screen.no));
     const tag = state === 'missing'
       ? el('span', 'tag tag-bad', 'chưa dựng')
-      : state === null
-        ? el('span', 'tag tag-off', 'đang kiểm tra…')
-        : el('span', 'tag', 'sẵn sàng');
+      : state === 'unknown'
+        ? el('span', 'tag tag-off', 'không kiểm tra được')
+        : state === null
+          ? el('span', 'tag tag-off', 'đang kiểm tra…')
+          : el('span', 'tag', 'sẵn sàng');
     top.appendChild(tag);
     wrap.append(top, el('h4', 'screen-title', screen.name));
     wrap.append(el('p', 'screen-file', screen.file.replace('../', '')));
