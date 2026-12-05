@@ -23,32 +23,38 @@ https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wirefr
 - Ghi chú trên frame: trạng thái Rỗng / Đang tải / Lỗi cho các màn đọc dữ liệu
 - Frame 01 (trang chủ) cập nhật 02/12: lộ trình 4 chặng thể hiện bằng 4 thẻ, mỗi thẻ mở sang một trang chặng riêng (pages/visitor-track-*.html). Trang chặng gồm Bước 1 lý thuyết tương tác (dải AQI 5 mức, thanh trượt COD→DO, sơ đồ khí nhà kính, thùng phân loại) và Bước 2 kiểm tra 15 câu — khi làm bài, khối lý thuyết ẩn đi và bài kiểm tra chiếm toàn bề rộng
 - Chatbot Trợ lý Xanh gọi Gemini qua `server.py` khi chạy local; trên bản deploy tĩnh tự chuyển sang bộ trả lời dự phòng, không có khóa bí mật trong mã trình duyệt
+- Cập nhật 05/12 — bộ khung bám đúng bản demo đang chạy:
+  - Thanh menu ngang và sidebar dùng đúng nhãn trong `js/shell.js` (Bảng điều · Bài giảng · Cảm biến · Bài tập · Mô phỏng tái chế / Tạo bài tập · Chấm bài · Trạm cảm biến / Tài khoản · Duyệt tái chế), sidebar chia nhóm "KHU CỦA <VAI TRÒ>" và "TÀI KHOẢN"; header là avatar + tên + menu tài khoản 2 nhóm thay cho chip vai trò cũ
+  - `06-student-sensor-dashboard.svg` vẽ lại ở trạng thái **sinh viên chỉ xem** (không nút "＋ Thêm số liệu", có dải nhắc "Chỉ xem", bảng không có cột Thao tác); thêm `06b-student-sensor-dashboard-gv.svg` cho giảng viên/quản trị viên (form thêm–sửa bên phải biểu đồ, cột Thao tác)
+  - `17-login.svg` vẽ lại thành **bước 1 chọn vai trò** (hai thẻ Sinh viên / Giảng viên, không có thẻ Quản trị viên, ghi chú khu quản trị ẩn); thêm `17b-login-dang-nhap.svg` là **bước 2** (chip vai trò + "Đổi vai trò", email, mật khẩu có Hiện/Ẩn, ô lỗi, nút Đăng nhập)
+  - Khung 01 thêm dòng chú thích khối 12 giờ AQI và mục "Trò chơi"/khối `#tro-choi`; sitemap thêm dòng giới thiệu hai khung trạng thái 06b và 17b
 
 ## Trạng thái nhập vào Figma
 
 - **30 frame** đầu tiên đã nhập ngày 02/12, chia **5 page**: sitemap (1), desktop nghiệp vụ (16), desktop bổ trợ (5), di động (6), Trợ lý Xanh (2).
-- **8 frame** màn dùng chung thêm ngày 04/12: **chưa nhập vào Figma**. Tạo page mới `06 · Desktop dùng chung` rồi kéo 8 tệp `17-login.svg` … `24-404.svg` vào là đủ.
-- Frame sitemap đổi một dòng chú thích ngày 04/12 (ghi 8 màn dùng chung đã có frame riêng 17–24). Muốn sát bản mới thì xóa frame cũ, nhập lại `00-sitemap.svg`.
+- **8 frame** màn dùng chung thêm ngày 04/12 vào page `06 · Desktop dùng chung`.
+- **05/12**: 3 tệp đã nhập cần thay bằng bản mới — `06-student-sensor-dashboard.svg`, `17-login.svg` và sitemap `00-sitemap.svg` (xóa frame cũ, nhập lại). Hai tệp mới cần thêm: `06b-student-sensor-dashboard-gv.svg` (đặt cạnh 06 trong page desktop nghiệp vụ) và `17b-login-dang-nhap.svg` (đặt cạnh 17 trong page desktop dùng chung).
 
-Tổng sau khi nhập đủ: **38 frame / 6 page** (đối chiếu 1–1 với `design/wireframes/`):
+Tổng sau khi nhập đủ: **40 frame / 6 page** (đối chiếu 1–1 với `design/wireframes/`):
 
 | Page | Số frame | Gồm |
 |---|---|---|
 | `01 · Sitemap` | 1 | 00-sitemap |
-| `02 · Desktop nghiệp vụ` | 16 | 01-index … 16-admin-recycle-management |
+| `02 · Desktop nghiệp vụ` | 17 | 01-index … 16-admin-recycle-management + 06b-student-sensor-dashboard-gv |
 | `03 · Desktop bổ trợ` | 5 | track-01-khong-khi, track-02-nuoc, track-03-khi-hau, track-04-tai-che, game-01-phan-loai-rac — màn bổ trợ, không tính vào 24 màn bắt buộc |
 | `04 · Di động` | 6 | mobile-01-index, mobile-02-sensor-dashboard, mobile-03-grading, mobile-04-user-management, mobile-06-track-page, mobile-07-recycle-game |
 | `05 · Trợ lý Xanh` | 2 | shared-01-assistant-widget (1440px), mobile-05-assistant-widget (375px) |
-| `06 · Desktop dùng chung` | 8 | 17-login, 18-register, 19-forgot-password, 20-profile, 21-settings, 22-notifications, 23-403, 24-404 — màn 17–24 trong bảng kiểm kê |
+| `06 · Desktop dùng chung` | 9 | 17-login, 17b-login-dang-nhap, 18-register, 19-forgot-password, 20-profile, 21-settings, 22-notifications, 23-403, 24-404 — màn 17–24 trong bảng kiểm kê (17 tách thành 2 bước nên thành 9 frame) |
 
 Lưu ý khi làm Mốc 2–3: Figma giữ bản copy sau khi nhập, nên sửa SVG trong `design/wireframes/` sẽ không tự cập nhật frame đã nhập — phải xóa frame cũ và nhập lại tệp mới.
 
 ## Nguồn wireframe
 
-- Bộ khung SVG (kéo thả vào Figma): design/wireframes/ (00-sitemap + 01–16 desktop + 17–24 desktop dùng chung + track-01…track-04 + game-01 + 7 mobile + shared-01 trợ lý = 38 tệp)
+- Bộ khung SVG (kéo thả vào Figma): design/wireframes/ (00-sitemap + 01–16 desktop + 06b + 17–24 desktop dùng chung + 17b + track-01…track-04 + game-01 + 7 mobile + shared-01 trợ lý = 40 tệp)
 - Sinh lại bằng: node design/generate-wireframes.mjs
 
 ## Cập nhật lần cuối
 
-04/12/2026 — thêm 8 frame desktop cho màn dùng chung 17–24, tổng bộ wireframe là 38 tệp; 8 frame này còn chờ nhập vào Figma page `06 · Desktop dùng chung`.
+05/12/2026 — vẽ lại theo bản demo: sidebar/menu đúng nhãn app, màn 06 tách sinh viên (chỉ xem) và 06b (giảng viên/quản trị có form nhập), đăng nhập tách 17 (chọn vai trò) và 17b (nhập tài khoản); tổng bộ wireframe là 40 tệp. Cần thay trong Figma: 00-sitemap, 06-student-sensor-dashboard, 17-login; thêm mới: 06b-student-sensor-dashboard-gv, 17b-login-dang-nhap.
+04/12/2026 — thêm 8 frame desktop cho màn dùng chung 17–24, tổng bộ wireframe là 38 tệp.
 02/12/2026 — nhập đủ 30 frame vào Figma, chia 5 page như bảng trên.
