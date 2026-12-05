@@ -1079,7 +1079,7 @@ function assistantPanel(x, y, w, h) {
 
   const by2 = uy + 58;
   s += b(bx, by2, Math.round(inner * 0.8), 96, '', { fill: '#f3f7f4', stroke: '#dbe7de', rx: 14 });
-  s += t(bx + 14, by2 + 24, 'Số liệu demo mới nhất (không thời gian thực):', { fs: 11 });
+  s += t(bx + 14, by2 + 24, 'Số liệu demo, không thời gian thực:', { fs: 11 });
   s += t(bx + 14, by2 + 46, '• Cầu Giấy: AQI 121 – Kém', { fs: 11.5 });
   s += t(bx + 14, by2 + 66, '• Hà Đông: AQI 88 – Trung bình', { fs: 11.5 });
   s += t(bx + 14, by2 + 86, '• Long Biên: AQI 75 – Trung bình', { fs: 11.5 });
