@@ -1026,9 +1026,107 @@
   font-size: 14px;
 }
 
+/* ---------- màn đăng nhập 2 bước: chọn vai trò rồi mới nhập tài khoản ---------- */
+.role-lead {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.role-pick {
+  display: grid;
+  gap: 12px;
+}
+
+.role-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.role-opt:hover {
+  border-color: var(--green-600);
+  background: var(--green-50);
+  transform: translateY(-1px);
+}
+
+.role-opt:focus-visible {
+  outline: 2px solid var(--green-700);
+  outline-offset: 2px;
+}
+
+.role-opt-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--green-100);
+  color: var(--green-800);
+}
+
+.role-opt-text {
+  display: grid;
+  gap: 2px;
+}
+
+.role-opt-text b {
+  font-size: 15px;
+}
+
+.role-opt-text small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.role-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 7px 8px 7px 14px;
+  border-radius: 999px;
+  background: var(--green-100);
+  color: var(--green-900);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.role-chip[data-role="teacher"] {
+  background: var(--green-200);
+}
+
+.role-chip[data-role="admin"] {
+  background: var(--green-900);
+  color: var(--white);
+}
+
+.role-chip[data-role="admin"] .link-btn {
+  color: var(--green-100);
+}
+
+.role-chip .link-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toast,
   .meter-fill,
+  .role-opt,
   .switch-track,
   .switch-track::after {
     animation: none;

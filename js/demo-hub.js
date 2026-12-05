@@ -22,7 +22,7 @@ const GLDemoHub = (() => {
     {
       id: 'u1', name: 'Phạm Hải Đăng', email: '2551261000@e.tlu.edu.vn', role: 'admin',
       owner: 'SV3 · màn quản trị + 8 màn dùng chung',
-      note: 'Quản trị xem được mọi khu vực.',
+      note: 'Quản trị xem được mọi khu vực. Trang login.html không hiện nút admin — gõ đúng email này vào form thì chip "Quản trị viên" tự xuất hiện.',
     },
   ];
 

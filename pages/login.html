@@ -8,6 +8,7 @@
   <title>Đăng nhập – GreenLesson</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/app.css" />
 </head>
 <body class="auth-page">
   <header class="auth-top">
@@ -31,48 +32,88 @@
       <h1 class="auth-title" id="login-title">Đăng nhập</h1>
       <p class="auth-sub">Dùng email nhà trường cấp để vào hệ thống GreenLesson.</p>
 
-      <form id="login-form" novalidate>
-        <div class="field" id="field-email">
-          <label for="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            inputmode="email"
-            autocomplete="email"
-            placeholder="msv@e.tlu.edu.vn"
-            aria-describedby="email-error"
-            required
-          />
-          <p class="field-error" id="email-error" aria-live="polite"></p>
+      <div id="role-step">
+        <p class="role-lead">Bạn đăng nhập với vai trò nào?</p>
+        <div class="role-pick">
+          <button class="role-opt" type="button" data-role="student">
+            <span class="role-opt-ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M12 4 2.5 8.5 12 13l9.5-4.5L12 4Z" />
+                <path d="M6 10.6v4.1c0 .5.3 1 .8 1.2 1.4.7 3 1.1 5.2 1.1s3.8-.4 5.2-1.1c.5-.2.8-.7.8-1.2v-4.1" />
+                <path d="M21.5 8.6v5.2" />
+              </svg>
+            </span>
+            <span class="role-opt-text">
+              <b>Sinh viên</b>
+              <small>Học lộ trình, xem số liệu cảm biến, làm và nộp bài tập.</small>
+            </span>
+          </button>
+          <button class="role-opt" type="button" data-role="teacher">
+            <span class="role-opt-ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <rect x="3" y="4" width="18" height="12" rx="2" />
+                <path d="M12 16v4" />
+                <path d="M8.5 20h7" />
+                <path d="M6.8 11.6 9.4 9l2.1 2.1L16 7" />
+              </svg>
+            </span>
+            <span class="role-opt-text">
+              <b>Giảng viên</b>
+              <small>Soạn bài giảng, tạo bài tập, chấm điểm và quản lý trạm.</small>
+            </span>
+          </button>
         </div>
+      </div>
 
-        <div class="field" id="field-password">
-          <label for="password">Mật khẩu</label>
-          <div class="password-wrap">
+      <div id="cred-step" hidden>
+        <p class="role-chip" id="role-chip" data-role="student">
+          <span id="role-chip-label">Sinh viên</span>
+          <button class="link-btn" type="button" id="change-role">Đổi vai trò</button>
+        </p>
+
+        <form id="login-form" novalidate>
+          <div class="field" id="field-email">
+            <label for="email">Email</label>
             <input
-              id="password"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              placeholder="Tối thiểu 6 ký tự"
-              aria-describedby="password-error"
+              id="email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              placeholder="msv@e.tlu.edu.vn"
+              aria-describedby="email-error"
               required
             />
-            <button class="toggle-pass" id="toggle-password" type="button" aria-pressed="false" aria-controls="password">Hiện</button>
+            <p class="field-error" id="email-error" aria-live="polite"></p>
           </div>
-          <p class="field-error" id="password-error" aria-live="polite"></p>
-        </div>
 
-        <p class="form-message" id="form-message" role="alert" hidden></p>
+          <div class="field" id="field-password">
+            <label for="password">Mật khẩu</label>
+            <div class="password-wrap">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Tối thiểu 6 ký tự"
+                aria-describedby="password-error"
+                required
+              />
+              <button class="toggle-pass" id="toggle-password" type="button" aria-pressed="false" aria-controls="password">Hiện</button>
+            </div>
+            <p class="field-error" id="password-error" aria-live="polite"></p>
+          </div>
 
-        <button class="btn btn-primary auth-submit" id="login-submit" type="submit">Đăng nhập</button>
-      </form>
+          <p class="form-message" id="form-message" role="alert" hidden></p>
+
+          <button class="btn btn-primary auth-submit" id="login-submit" type="submit">Đăng nhập</button>
+        </form>
+      </div>
 
       <p class="auth-switch">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
 
       <p class="auth-note">
-        <strong>Tài khoản mẫu:</strong> 2551261000@e.tlu.edu.vn · mật khẩu từ 6 ký tự. Dữ liệu đăng nhập là giả lập phục vụ đồ án.
+        <strong>Tài khoản mẫu:</strong> sv1@e.tlu.edu.vn (Sinh viên) · sv2@e.tlu.edu.vn (Giảng viên) — mật khẩu từ 6 ký tự. Dữ liệu đăng nhập là giả lập phục vụ đồ án.
       </p>
     </section>
   </main>
