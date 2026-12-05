@@ -54,6 +54,18 @@ const GreenLessonAccess = (() => {
     const opts = options || {};
     const roles = opts.roles || ['student'];
     const user = current();
+    // Nhánh demo: khung ứng dụng + guard vai trò do js/shell.js lo (GLShell.init gọi ở đầu script trang).
+    // Module giữ nguyên hành vi cho các trang chưa chuyển sang shell.
+    if (window.GLShell && typeof window.GLShell.init === 'function') {
+      const mount = document.getElementById(opts.mount || 'access-gate');
+      if (mount) mount.hidden = true;
+      const content = document.getElementById(opts.content || 'page-content');
+      if (content) content.hidden = false;
+      // GLShell.user() đọc trực tiếp khoá phiên nên luôn có sau khi shell kiểm tra vai trò.
+      const session = (window.GLShell.user && window.GLShell.user()) || user;
+      badge(session);
+      return session;
+    }
     if (!user) {
       gate(Object.assign({}, opts, { title: 'Bạn chưa đăng nhập', message: 'Đăng nhập bằng tài khoản sinh viên để mở khu vực học tập.' }));
       return null;

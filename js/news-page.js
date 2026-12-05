@@ -12,6 +12,8 @@ const GreenLessonNewsPage = (() => {
   const levelBar = document.getElementById('level-filter');
   const resetBtn = document.getElementById('news-reset');
   const moreBox = document.getElementById('news-more');
+  // Màn khách: khung ứng dụng do js/shell.js render, không guard đăng nhập.
+  if (window.GLShell) window.GLShell.init({ role: 'guest' });
   if (!list || !api || !aqi || !ui) return null;
 
   const TIME_RANGES = { '24h': 24, '72h': 72, all: null };

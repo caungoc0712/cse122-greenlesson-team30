@@ -6,6 +6,8 @@ const GreenLessonGuidePage = (() => {
   const search = document.getElementById('guide-search');
   const chips = document.getElementById('guide-chips');
   const count = document.getElementById('guide-count');
+  // Màn khách: khung ứng dụng do js/shell.js render, không guard đăng nhập.
+  if (window.GLShell) window.GLShell.init({ role: 'guest' });
   if (!list || !api || !ui) return null;
 
   let tips = [];

@@ -4,6 +4,8 @@ const GreenLessonExercisePage = (() => {
   const aqi = window.GreenLessonAqi;
   const ui = window.GreenLessonUI;
   const access = window.GreenLessonAccess;
+  // Khung ứng dụng + guard vai trò do js/shell.js lo (key menu: student-exercise-do).
+  if (window.GLShell) window.GLShell.init({ role: 'student', active: 'student-exercise-do' });
   const user = access ? access.require({ roles: ['student'], returnTo: 'student-exercise-do.html' }) : { id: 'u3' };
   if (!user) return null;
 

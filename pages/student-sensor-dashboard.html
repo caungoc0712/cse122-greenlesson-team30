@@ -8,49 +8,27 @@
   <title>Dashboard cảm biến – GreenLesson</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/sv1.css" />
 </head>
 <body class="student-page sensor-page">
-  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
-            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </span>
-        <span class="brand-text">GreenLesson</span>
-      </a>
-      <div class="header-actions">
-        <span class="role-badge" id="role-badge" hidden></span>
-        <a class="btn btn-ghost btn-sm" href="student-dashboard.html">← Bảng điều khiển</a>
-        <span class="header-auth" id="header-auth"><a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a></span>
-      </div>
-    </div>
-  </header>
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+  <header id="app-header" class="site-header"></header>
 
   <main id="main">
-    <div class="container student-shell">
-      <aside class="student-sidebar" aria-label="Điều hướng khu vực sinh viên">
-        <p class="sidebar-title">Khu vực sinh viên</p>
-        <nav>
-          <ul class="sidebar-nav">
-            <li><a href="student-dashboard.html">Hôm nay</a></li>
-            <li><a href="student-lesson-view.html">Bài giảng</a></li>
-            <li><a href="student-exercise-do.html">Bài tập</a></li>
-            <li><a class="is-active" href="student-sensor-dashboard.html" aria-current="page">Dashboard cảm biến</a></li>
-            <li><a href="visitor-recycle-guide.html">Cẩm nang tái chế</a></li>
-            <li><a href="student-recycle-sim.html">Mô phỏng tái chế</a></li>
-          </ul>
-        </nav>
-        <p class="sidebar-note" id="station-note">Đang đọc danh sách trạm…</p>
-      </aside>
+    <div class="container app-shell">
+      <aside id="app-side" aria-label="Chức năng sinh viên"></aside>
 
-      <div class="student-main">
+      <div class="app-main student-main">
         <div class="state access-gate" id="access-gate" hidden></div>
 
         <div id="page-content">
+          <p class="hero-actions">
+            <a class="btn btn-ghost btn-sm" href="student-dashboard.html">← Bảng điều khiển</a>
+            <a class="btn btn-ghost btn-sm" href="visitor-recycle-guide.html">Cẩm nang tái chế</a>
+            <span class="meta-note" id="station-note">Đang đọc danh sách trạm…</span>
+          </p>
+
           <section class="section student-hero">
             <div>
               <p class="eyebrow">Màn 6 · Vai trò: Sinh viên · Điểm nhấn Canvas</p>
@@ -165,13 +143,12 @@
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-bottom">
-      <p>© 2026 GreenLesson · Nhóm 30 · CSE122 · <a href="../index.html">Trang chủ</a></p>
-    </div>
-  </footer>
+  <footer id="app-footer" class="site-footer"></footer>
 
+  <script src="../js/shell.js"></script>
+  <script src="../js/store.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/modules/api-compat.js"></script>
   <script src="../js/session.js"></script>
   <script src="../js/modules/aqi.js"></script>
   <script src="../js/modules/ui.js"></script>

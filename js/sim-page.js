@@ -3,6 +3,8 @@ const GreenLessonSimPage = (() => {
   const api = window.GreenLessonAPI;
   const ui = window.GreenLessonUI;
   const access = window.GreenLessonAccess;
+  // Khung ứng dụng + guard vai trò do js/shell.js lo (key menu: student-recycle-sim).
+  if (window.GLShell) window.GLShell.init({ role: 'student', active: 'student-recycle-sim' });
   const user = access ? access.require({ roles: ['student'], returnTo: 'student-recycle-sim.html' }) : { id: 'u3' };
   if (!user) return null;
 

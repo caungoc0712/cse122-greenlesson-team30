@@ -8,105 +8,99 @@
   <title>Bản tin ô nhiễm không khí – GreenLesson</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/sv1.css" />
 </head>
 <body class="visitor-page news-page">
-  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
-            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </span>
-        <span class="brand-text">GreenLesson</span>
-      </a>
-      <div class="header-actions">
-        <a class="btn btn-ghost btn-sm" href="../index.html">← Trang chủ</a>
-        <a class="btn btn-ghost btn-sm" href="visitor-recycle-guide.html">Cẩm nang tái chế</a>
-        <span class="header-auth" id="header-auth"><a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a></span>
-      </div>
-    </div>
-  </header>
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+  <header id="app-header" class="site-header"></header>
 
   <main id="main">
-    <section class="section track-hero">
-      <div class="container">
-        <p class="eyebrow">Màn 2 · Khán giả: Khách</p>
-        <h1 class="page-title">Bản tin ô nhiễm không khí</h1>
-        <p class="section-sub">
-          Tổng hợp số liệu mới nhất từ các trạm cảm biến, phân hạng theo ngưỡng AQI.
-          Rê chuột hoặc dùng bàn phím (Tab tới nhãn mức) để đọc giải thích từng ngưỡng.
-        </p>
-        <p class="track-hero-meta">
-          <span class="track-chip" id="news-count">Đang tải bản tin…</span>
-          <span class="model-note">Mặc định hiển thị toàn bộ dữ liệu mẫu 3 ngày để dễ so sánh xu hướng.</span>
-        </p>
-      </div>
-    </section>
+    <div class="container app-shell">
+      <aside id="app-side" aria-label="Chức năng khách tham quan"></aside>
 
-    <section class="section" id="nguong">
-      <div class="container">
-        <div class="section-head">
+      <div class="app-main">
+        <section class="section track-hero">
           <div>
-            <h2 class="section-title">Bảng ngưỡng AQI</h2>
-            <p class="section-sub">Năm mức theo thang 0–500, dùng chung cho toàn hệ thống.</p>
+            <p class="eyebrow">Màn 2 · Khán giả: Khách</p>
+            <h1 class="page-title">Bản tin ô nhiễm không khí</h1>
+            <p class="section-sub">
+              Tổng hợp số liệu mới nhất từ các trạm cảm biến, phân hạng theo ngưỡng AQI.
+              Rê chuột hoặc dùng bàn phím (Tab tới nhãn mức) để đọc giải thích từng ngưỡng.
+            </p>
+            <p class="track-hero-meta">
+              <span class="track-chip" id="news-count">Đang tải bản tin…</span>
+              <span class="model-note">Mặc định hiển thị toàn bộ dữ liệu mẫu 3 ngày để dễ so sánh xu hướng.</span>
+            </p>
+            <p class="hero-actions">
+              <a class="btn btn-ghost btn-sm" href="../index.html">← Trang chủ</a>
+              <a class="btn btn-ghost btn-sm" href="visitor-recycle-guide.html">Cẩm nang tái chế</a>
+            </p>
           </div>
-        </div>
-        <div class="threshold-grid" id="aqi-table" aria-live="polite" aria-busy="true"></div>
-      </div>
-    </section>
+        </section>
 
-    <section class="section section-tint" id="ban-tin">
-      <div class="container">
-        <div class="section-head">
+        <section class="section" id="nguong">
           <div>
-            <h2 class="section-title">Danh sách bản tin</h2>
-            <p class="section-sub">Lọc theo khu vực, khoảng thời gian và mức AQI.</p>
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Bảng ngưỡng AQI</h2>
+                <p class="section-sub">Năm mức theo thang 0–500, dùng chung cho toàn hệ thống.</p>
+              </div>
+            </div>
+            <div class="threshold-grid" id="aqi-table" aria-live="polite" aria-busy="true"></div>
           </div>
-        </div>
+        </section>
 
-        <form class="filter-form" id="news-filters">
-          <div class="filter-field">
-            <label for="area-filter">Khu vực</label>
-            <select id="area-filter">
-              <option value="all">Khu vực: Tất cả</option>
-            </select>
+        <section class="section section-tint" id="ban-tin">
+          <div>
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Danh sách bản tin</h2>
+                <p class="section-sub">Lọc theo khu vực, khoảng thời gian và mức AQI.</p>
+              </div>
+            </div>
+
+            <form class="filter-form" id="news-filters">
+              <div class="filter-field">
+                <label for="area-filter">Khu vực</label>
+                <select id="area-filter">
+                  <option value="all">Khu vực: Tất cả</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="time-filter">Thời gian</label>
+                <select id="time-filter">
+                  <option value="24h" selected>24 giờ gần nhất</option>
+                  <option value="72h">3 ngày gần nhất</option>
+                  <option value="all">Toàn bộ dữ liệu</option>
+                </select>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" id="news-reset">Xóa bộ lọc</button>
+            </form>
+
+            <div class="filter-bar" id="level-filter" role="group" aria-label="Lọc bản tin theo mức AQI">
+              <button class="chip" type="button" data-level="all" aria-pressed="true">Tất cả mức</button>
+              <button class="chip" type="button" data-level="tot" aria-pressed="false">Tốt</button>
+              <button class="chip" type="button" data-level="tb" aria-pressed="false">Trung bình</button>
+              <button class="chip" type="button" data-level="kem" aria-pressed="false">Kém</button>
+              <button class="chip" type="button" data-level="xau" aria-pressed="false">Xấu</button>
+              <button class="chip" type="button" data-level="nguyhai" aria-pressed="false">Nguy hại</button>
+            </div>
+
+            <div id="news-list" class="news-grid" aria-live="polite" aria-busy="true"></div>
+            <div class="list-more" id="news-more"></div>
           </div>
-          <div class="filter-field">
-            <label for="time-filter">Thời gian</label>
-            <select id="time-filter">
-              <option value="24h" selected>24 giờ gần nhất</option>
-              <option value="72h">3 ngày gần nhất</option>
-              <option value="all">Toàn bộ dữ liệu</option>
-            </select>
-          </div>
-          <button class="btn btn-ghost btn-sm" type="button" id="news-reset">Xóa bộ lọc</button>
-        </form>
-
-        <div class="filter-bar" id="level-filter" role="group" aria-label="Lọc bản tin theo mức AQI">
-          <button class="chip" type="button" data-level="all" aria-pressed="true">Tất cả mức</button>
-          <button class="chip" type="button" data-level="tot" aria-pressed="false">Tốt</button>
-          <button class="chip" type="button" data-level="tb" aria-pressed="false">Trung bình</button>
-          <button class="chip" type="button" data-level="kem" aria-pressed="false">Kém</button>
-          <button class="chip" type="button" data-level="xau" aria-pressed="false">Xấu</button>
-          <button class="chip" type="button" data-level="nguyhai" aria-pressed="false">Nguy hại</button>
-        </div>
-
-        <div id="news-list" class="news-grid" aria-live="polite" aria-busy="true"></div>
-        <div class="list-more" id="news-more"></div>
+        </section>
       </div>
-    </section>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-bottom">
-      <p>© 2026 GreenLesson · Nhóm 30 · CSE122 · <a href="../index.html">Trang chủ</a> · <a href="visitor-recycle-guide.html">Cẩm nang tái chế</a></p>
-    </div>
-  </footer>
+  <footer id="app-footer" class="site-footer"></footer>
 
+  <script src="../js/shell.js"></script>
+  <script src="../js/store.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/modules/api-compat.js"></script>
   <script src="../js/session.js"></script>
   <script src="../js/modules/aqi.js"></script>
   <script src="../js/modules/ui.js"></script>

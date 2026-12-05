@@ -5,6 +5,8 @@ const GreenLessonSensorDashboard = (() => {
   const aqi = window.GreenLessonAqi;
   const ui = window.GreenLessonUI;
   const access = window.GreenLessonAccess;
+  // Khung ứng dụng + guard vai trò do js/shell.js lo (key menu: student-sensor-dashboard).
+  if (window.GLShell) window.GLShell.init({ role: 'student', active: 'student-sensor-dashboard' });
   const user = access ? access.require({ roles: ['student'], returnTo: 'student-sensor-dashboard.html' }) : { id: 'u3' };
   if (!user) return null;
 
