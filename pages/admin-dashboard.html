@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bảng điều quản trị · GreenLesson</title>
+<meta name="description" content="Bảng điều dành cho quản trị viên GreenLesson: số liệu toàn hệ thống về tài khoản, bài giảng, bài nộp, hướng dẫn tái chế chờ duyệt và tình trạng trạm cảm biến." />
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+<link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng quản trị"></aside>
+
+    <div class="app-main stack">
+      <div class="page-head">
+        <div>
+          <h1>Bảng điều quản trị</h1>
+          <p id="adm-line">Đang tải số liệu toàn hệ thống…</p>
+        </div>
+        <div class="page-actions">
+          <form class="jump" id="jump-form">
+            <label class="sr-only" for="jump-mail">Nhập tên hoặc email để mở trang quản lý tài khoản</label>
+            <input id="jump-mail" type="search" placeholder="Tìm tài khoản theo email…" autocomplete="off" />
+            <span class="field-error jump-hint" id="jump-hint" role="alert"></span>
+          </form>
+          <button class="btn btn-ghost btn-sm" type="button" id="refresh">Tính lại số liệu</button>
+          <a class="btn btn-primary btn-sm" href="admin-user-management.html">Quản lý tài khoản</a>
+        </div>
+      </div>
+
+      <section class="panel" aria-labelledby="h-kpi">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-kpi">Số liệu toàn hệ thống</h2>
+          <p class="meta-note" id="kpi-updated">Tính trực tiếp từ dữ liệu demo trên máy.</p>
+        </div>
+        <div class="panel-body">
+          <div class="stat-grid" id="kpi"><div class="state state-loading"><p class="state-title">Đang tải…</p></div></div>
+          <ul class="dist" id="role-dist" aria-label="Phân bố tài khoản theo vai trò"></ul>
+        </div>
+        <p class="panel-foot">Mọi con số đều đếm từ <code>GLStore</code>, không phải số cố định. Đổi dữ liệu ở màn Tài khoản hay Duyệt tái chế rồi quay lại đây sẽ thấy kết quả thay đổi.</p>
+      </section>
+
+      <div class="split-2">
+        <section class="panel" aria-labelledby="h-chart">
+          <div class="panel-head">
+            <h2 class="panel-title" id="h-chart">Tài khoản mới theo tháng</h2>
+            <p class="meta-note">6 tháng gần nhất</p>
+          </div>
+          <div class="panel-body">
+            <ul class="bars" id="chart-month" aria-label="Biểu đồ cột số tài khoản mới theo tháng"></ul>
+            <p class="bar-note" id="chart-note"></p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="h-review">
+          <div class="panel-head">
+            <h2 class="panel-title" id="h-review">Hướng dẫn tái chế theo trạng thái</h2>
+            <p class="meta-note">Nguồn: cẩm nang công khai</p>
+          </div>
+          <div class="panel-body">
+            <ul class="dist" id="tip-dist" aria-label="Phân bố hướng dẫn tái chế theo trạng thái"></ul>
+            <div class="meter-row">
+              <span id="tip-meter-label">Tỉ lệ đã xử lý</span>
+              <b id="tip-rate">—</b>
+            </div>
+            <div class="meter" role="progressbar" aria-labelledby="tip-meter-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tip-meter-wrap">
+              <div class="meter-fill" id="tip-meter"></div>
+            </div>
+            <p class="pick-hint">Phần còn lại nằm trong hàng đợi chờ duyệt.</p>
+          </div>
+          <div class="panel-foot">
+            <a class="btn-icon" href="admin-recycle-management.html">Mở hàng đợi duyệt</a>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel alert-card" id="station-panel" hidden aria-labelledby="h-station">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-station">Trạm cảm biến cần chú ý</h2>
+          <p class="meta-note" id="station-count"></p>
+        </div>
+        <div class="panel-body">
+          <ul class="alert-list" id="station-list"></ul>
+        </div>
+      </section>
+
+      <div class="split-2">
+        <section class="panel" aria-labelledby="h-todo">
+          <div class="panel-head">
+            <h2 class="panel-title" id="h-todo">Việc cần xử lý</h2>
+            <p class="meta-note">Kèm lối vào màn tương ứng</p>
+          </div>
+          <div class="panel-body">
+            <ul class="todo" id="todo"></ul>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="h-log">
+          <div class="panel-head">
+            <h2 class="panel-title" id="h-log">5 hoạt động gần nhất</h2>
+            <p class="meta-note">Từ hộp thông báo hệ thống</p>
+          </div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="data-table" aria-label="Năm hoạt động gần nhất của hệ thống">
+                <thead>
+                  <tr>
+                    <th scope="col">Hoạt động</th>
+                    <th scope="col">Người thực hiện</th>
+                    <th scope="col">Thời gian</th>
+                    <th scope="col" class="num">Cách đây</th>
+                  </tr>
+                </thead>
+                <tbody id="log-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/admin-dashboard.js"></script>
+</body>
+</html>

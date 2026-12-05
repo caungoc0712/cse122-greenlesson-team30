@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Duyệt hướng dẫn tái chế · GreenLesson</title>
+<meta name="description" content="Hàng đợi kiểm duyệt hướng dẫn tái chế của quản trị viên GreenLesson: xem trước nội dung, duyệt, từ chối kèm lý do, sửa và lưu trữ bản đã duyệt." />
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+<link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng quản trị"></aside>
+
+    <div class="app-main stack">
+      <div class="page-head">
+        <div>
+          <h1>Duyệt hướng dẫn tái chế</h1>
+          <p id="rc-line">Đang tải hàng đợi kiểm duyệt…</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost btn-sm" type="button" id="rc-reload">Tải lại dữ liệu</button>
+          <a class="btn btn-primary btn-sm" href="visitor-recycle-guide.html">Xem cẩm nang công khai</a>
+        </div>
+      </div>
+
+      <div class="tabbar" role="tablist" aria-label="Lọc theo trạng thái kiểm duyệt">
+        <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="pending">Chờ duyệt</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="approved">Đã duyệt</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="rejected">Đã từ chối</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="archived">Lưu trữ</button>
+      </div>
+
+      <section class="panel" aria-labelledby="h-queue">
+        <div class="toolbar">
+          <div class="field field-search">
+            <label for="rc-q">Tìm trong hàng đợi</label>
+            <input id="rc-q" type="search" placeholder="Theo tiêu đề hoặc loại chất thải…" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="rc-waste">Loại chất thải</label>
+            <select id="rc-waste"><option value="">Mọi loại</option></select>
+          </div>
+          <button class="btn-icon" type="button" id="rc-clear">Xoá bộ lọc</button>
+        </div>
+
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-queue">Danh sách chờ</h2>
+          <p class="meta-note" id="rc-count"></p>
+        </div>
+
+        <div class="panel-body tight">
+          <div class="table-wrap">
+            <table class="data-table" aria-label="Danh sách hướng dẫn tái chế theo trạng thái kiểm duyệt">
+              <caption>Bấm vào một hàng để mở hộp xem trước nội dung ở cột bên cạnh.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Hướng dẫn</th>
+                  <th scope="col">Loại chất thải</th>
+                  <th scope="col">Khả thi</th>
+                  <th scope="col">Người gửi</th>
+                  <th scope="col">Nộp lúc</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="rc-rows"><tr><td colspan="7">Đang tải…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="panel-foot" id="rc-foot">Chỉ hướng dẫn ở trạng thái “Đã duyệt” mới xuất hiện trên cẩm nang công khai.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-preview">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-preview">Xem trước nội dung</h2>
+          <p class="meta-note" id="pv-state">Chưa chọn mục nào</p>
+        </div>
+        <div class="panel-body" id="pv-body">
+          <div class="state state-empty">
+            <p class="state-title">Chọn một hướng dẫn để xem trước</p>
+            <p class="state-text">Bấm vào dòng trong bảng phía trên. Toàn văn quy trình, tóm tắt và lịch sử duyệt sẽ hiện ở đây.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/admin-recycle-management.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quản lý tài khoản · GreenLesson</title>
+<meta name="description" content="Trang quản lý tài khoản của quản trị viên GreenLesson: tìm kiếm, lọc theo vai trò và trạng thái, tạo tài khoản, đổi vai trò, khoá hoặc mở, lưu trữ và đặt lại mật khẩu." />
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+<link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng quản trị"></aside>
+
+    <div class="app-main stack">
+      <div class="page-head">
+        <div>
+          <h1>Quản lý tài khoản</h1>
+          <p id="usr-line">Đang tải danh sách tài khoản…</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary btn-sm" type="button" id="open-create">＋ Tạo tài khoản</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="reload">Tải lại dữ liệu</button>
+        </div>
+      </div>
+
+      <section class="panel" id="create-panel" hidden aria-labelledby="h-create">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-create">Thêm tài khoản mới</h2>
+          <p class="meta-note">Buổi demo · lưu vào LocalStorage của máy này</p>
+        </div>
+        <form class="panel-body" id="create-form" novalidate>
+          <div class="form-grid">
+            <div class="field" id="f-name">
+              <label for="c-name">Họ và tên</label>
+              <input id="c-name" name="name" type="text" autocomplete="name" placeholder="Nguyễn Thị Mai" />
+              <span class="field-error" id="e-name" role="alert"></span>
+            </div>
+            <div class="field" id="f-mail">
+              <label for="c-mail">Email</label>
+              <input id="c-mail" name="email" type="email" autocomplete="off" placeholder="2551261031@e.tlu.edu.vn" />
+              <span class="hint" id="mail-hint">Dùng email trường <b>@e.tlu.edu.vn</b> hoặc một địa chỉ Gmail.</span>
+              <span class="field-error" id="e-mail" role="alert"></span>
+            </div>
+            <div class="field" id="f-role">
+              <label for="c-role">Vai trò</label>
+              <select id="c-role" name="role">
+                <option value="">— Chọn vai trò —</option>
+                <option value="student">Sinh viên</option>
+                <option value="teacher">Giảng viên</option>
+                <option value="admin">Quản trị viên</option>
+              </select>
+              <span class="field-error" id="e-role" role="alert"></span>
+            </div>
+            <div class="field" id="f-status">
+              <label for="c-status">Trạng thái ban đầu</label>
+              <select id="c-status" name="status">
+                <option value="Hoạt động">Hoạt động</option>
+                <option value="Vô hiệu hóa">Vô hiệu hóa (chưa kích hoạt)</option>
+              </select>
+              <span class="field-error" id="e-status" role="alert"></span>
+            </div>
+            <div class="field wide" id="f-major">
+              <label for="c-major">Ngành học <span class="meta-note">(tuỳ chọn, hiển thị ở hồ sơ)</span></label>
+              <input id="c-major" name="major" type="text" placeholder="Khoa học môi trường" />
+              <span class="field-error" id="e-major" role="alert"></span>
+            </div>
+          </div>
+          <div class="role-pick" role="group" aria-label="Gán nhanh quyền hạn theo vai trò">
+            <button class="chip" type="button" data-perm="Xem bảng điều và bài tập của mình">Sinh viên: học &amp; nộp bài</button>
+            <button class="chip" type="button" data-perm="Soạn bài giảng, chấm bài, cấu hình trạm">Giảng viên: soạn &amp; chấm</button>
+            <button class="chip" type="button" data-perm="Toàn quyền quản trị hệ thống">Quản trị: toàn quyền</button>
+          </div>
+          <p class="hint" id="perm-line">Chưa chọn quyền hạn nào — hệ thống sẽ dùng mặc định theo vai trò.</p>
+          <div class="row-actions">
+            <button class="btn btn-primary btn-sm" type="submit">Lưu tài khoản</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="cancel-create">Huỷ</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="h-list">
+        <div class="toolbar">
+          <div class="field field-search">
+            <label for="q">Tìm theo tên hoặc email</label>
+            <input id="q" type="search" placeholder="Ví dụ: đăng, sv1@e.tlu.edu.vn" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="f-role-filter">Vai trò</label>
+            <select id="f-role-filter">
+              <option value="">Tất cả vai trò</option>
+              <option value="student">Sinh viên</option>
+              <option value="teacher">Giảng viên</option>
+              <option value="admin">Quản trị viên</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-status-filter">Trạng thái</label>
+            <select id="f-status-filter">
+              <option value="">Mọi trạng thái</option>
+              <option value="Hoạt động">Hoạt động</option>
+              <option value="Vô hiệu hóa">Vô hiệu hóa</option>
+              <option value="Lưu trữ">Lưu trữ</option>
+            </select>
+          </div>
+          <label class="field-check" for="show-archived">
+            <input id="show-archived" type="checkbox" />
+            Hiện tài khoản đã lưu trữ
+          </label>
+          <button class="btn-icon" type="button" id="clear-filter">Xoá bộ lọc</button>
+        </div>
+
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-list">Danh sách tài khoản</h2>
+          <p class="meta-note" id="count-line"></p>
+        </div>
+
+        <div class="panel-body tight">
+          <div class="table-wrap">
+            <table class="data-table" id="tbl" aria-label="Danh sách tài khoản người dùng">
+              <caption>Tài khoản trong hệ thống demo — bấm vào một hàng để xem lịch sử thao tác.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Người dùng</th>
+                  <th scope="col">Vai trò</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Hoạt động lần cuối</th>
+                  <th scope="col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="rows"><tr><td colspan="5">Đang tải…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="panel-foot">Khoá tài khoản khiến người đó không đăng nhập được nhưng vẫn giữ bài nộp; lưu trữ là xoá mềm và có thể khôi phục.</p>
+      </section>
+
+      <section class="panel" id="detail-panel" hidden aria-labelledby="h-detail">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-detail">Lịch sử tài khoản</h2>
+          <button class="btn-icon" type="button" id="close-detail">Đóng</button>
+        </div>
+        <div class="panel-body">
+          <p class="preview-title" id="d-name"></p>
+          <p class="identity-mail" id="d-mail"></p>
+          <ul class="log" id="d-log" aria-label="Các thao tác quản trị đã thực hiện với tài khoản này"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/admin-user-management.js"></script>
+</body>
+</html>
