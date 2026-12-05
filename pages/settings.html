@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cài đặt · GreenLesson</title>
+<meta name="description" content="Chỉnh giao diện, cỡ chữ, nhận thông báo và quyền riêng tư tài khoản GreenLesson." />
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng của tôi"></aside>
+
+    <div class="app-main">
+      <div class="page-head">
+        <div>
+          <h1>Cài đặt</h1>
+          <p>Thay đổi có tác dụng ngay trên máy bạn và giữ nguyên khi quay lại.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" id="restore">Về mặc định</button>
+      </div>
+
+      <section class="panel" aria-labelledby="h-show">
+        <div class="panel-head"><h2 class="panel-title" id="h-show">Giao diện</h2><span class="meta-note" id="applied-at"></span></div>
+        <div class="panel-body">
+          <div class="switch-row">
+            <span class="switch-text"><b>Chế độ tối</b><span>Dùng nền sẫm cho các màn sau khi đăng nhập.</span></span>
+            <span class="switch"><input id="st-dark" type="checkbox" aria-label="Bật chế độ tối" /><span class="switch-track" aria-hidden="true"></span></span>
+          </div>
+          <div class="field">
+            <label for="st-font">Cỡ chữ</label>
+            <select id="st-font">
+              <option value="co-ban">Cơ bản (mặc định)</option>
+              <option value="lon">Lớn hơn</option>
+              <option value="rong">Rất lớn</option>
+            </select>
+            <p class="meta-note">Áp dụng cho toàn trang, tiện khi giảng viên chiếu bài.</p>
+          </div>
+          <div class="switch-row">
+            <span class="switch-text"><b>Giảm hiệu ứng chuyển động</b><span>Tắt animation nếu bạn Say sóng hoặc dùng máy cấu hình thấp.</span></span>
+            <span class="switch"><input id="st-motion" type="checkbox" aria-label="Giảm hiệu ứng chuyển động" /><span class="switch-track" aria-hidden="true"></span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-notify">
+        <div class="panel-head"><h2 class="panel-title" id="h-notify">Thông báo</h2></div>
+        <div class="panel-body">
+          <div class="switch-row">
+            <span class="switch-text"><b>Điểm và nhận xét mới</b><span>Khi giảng viên chấm bài của bạn.</span></span>
+            <span class="switch"><input id="st-grade" type="checkbox" aria-label="Nhận thông báo điểm" /><span class="switch-track" aria-hidden="true"></span></span>
+          </div>
+          <div class="switch-row">
+            <span class="switch-text"><b>Cảnh báo chất lượng không khí</b><span>Khi trạm gần bạn vượt ngưỡng đã chọn.</span></span>
+            <span class="switch"><input id="st-aqi" type="checkbox" aria-label="Nhận cảnh báo AQI" /><span class="switch-track" aria-hidden="true"></span></span>
+          </div>
+          <div class="field">
+            <label for="st-threshold">Ngưỡng AQI nhắc tôi</label>
+            <select id="st-threshold">
+              <option value="50">51 – Trung bình</option>
+              <option value="100">101 – Kém</option>
+              <option value="150">151 – Xấu</option>
+            </select>
+          </div>
+          <div class="switch-row">
+            <span class="switch-text"><b>Bản tin hằng tuần</b><span>Tóm tắt bài mới và kết quả của bạn.</span></span>
+            <span class="switch"><input id="st-weekly" type="checkbox" aria-label="Nhận bản tin hằng tuần" /><span class="switch-track" aria-hidden="true"></span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-privacy">
+        <div class="panel-head"><h2 class="panel-title" id="h-privacy">Quyền riêng tư</h2></div>
+        <div class="panel-body">
+          <div class="switch-row">
+            <span class="switch-text"><b>Cho giảng viên xem tiến độ chi tiết</b><span>Tắt thì thầy/cô chỉ thấy trạng thái Hoàn thành.</span></span>
+            <span class="switch"><input id="st-share" type="checkbox" aria-label="Cho giảng viên xem tiến độ chi tiết" /><span class="switch-track" aria-hidden="true"></span></span>
+          </div>
+          <div class="switch-row">
+            <span class="switch-text"><b>Hiện tôi trong bảng xếp hạng trò chơi</b><span>Điểm tái chế chỉ lưu trên máy này.</span></span>
+            <span class="switch"><input id="st-board" type="checkbox" aria-label="Hiện tên ở bảng xếp hạng" /><span class="switch-track" aria-hidden="true"></span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-data">
+        <div class="panel-head"><h2 class="panel-title" id="h-data">Dữ liệu trên máy</h2></div>
+        <div class="panel-body">
+          <p class="meta-note" id="data-summary">Đang đếm…</p>
+          <div class="row-actions">
+            <button class="btn btn-ghost btn-sm" type="button" id="export">Xuất hồ sơ (JSON)</button>
+            <button class="btn-icon btn-danger" type="button" id="wipe">Xoá toàn bộ dữ liệu demo</button>
+          </div>
+          <p class="field-error" id="wipe-error" role="alert"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Trang báo bạn không có quyền truy cập mục này trên GreenLesson." />
+  <title>Không có quyền (403) – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+</head>
+<body class="auth-page">
+  <header class="auth-top">
+    <div class="container auth-top-inner">
+      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
+            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">GreenLesson</span>
+      </a>
+      <a class="btn btn-ghost btn-sm" href="../index.html">← Về trang chủ</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="e403-title">
+      <p class="eyebrow">Lỗi 403 · Màn 23</p>
+      <h1 class="auth-title" id="e403-title">Bạn không có quyền mở mục này</h1>
+      <p class="auth-sub">Tài khoản đang đăng nhập không đủ vai trò. Đây là bảng vai trò của hệ thống:</p>
+
+      <ul class="role-list" id="role-list">
+        <li><b>Sinh viên</b> — học lộ trình, xem cảm biến, nộp bài.</li>
+        <li><b>Giảng viên</b> — soạn bài, chấm điểm, quản lý trạm.</li>
+        <li><b>Quản trị viên</b> — tài khoản, duyệt nội dung, số liệu toàn hệ thống.</li>
+      </ul>
+
+      <div class="state state-error" id="who-box">
+        <p class="state-title" id="who-title">Chưa xác định được tài khoản</p>
+        <p class="state-text" id="who-text">Đăng nhập bằng tài khoản phù hợp để mở mục này.</p>
+      </div>
+
+      <div class="row-actions err-actions">
+        <a class="btn btn-primary btn-sm" href="login.html">Đăng nhập bằng tài khoản khác</a>
+        <a class="btn btn-ghost btn-sm" id="home-btn" href="../index.html">Về trang chủ</a>
+        <a class="btn btn-ghost btn-sm" id="dash-btn" href="student-dashboard.html">Tới bảng điều của tôi</a>
+        <a class="btn btn-ghost btn-sm" href="mailto:2551261000@e.tlu.edu.vn">Báo quản trị viên</a>
+      </div>
+
+      <p class="auth-note">
+        <strong>Khi nào gặp trang này</strong> — khi URL trỏ tới màn của vai trò khác (ví dụ sinh viên mở
+        <code>pages/admin-user-management.html</code>) hoặc khi phiên đã hết hạn. Mã yêu cầu: <span id="req-id">—</span>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="auth-foot">© 2026 GreenLesson · Nhóm 30 · CSE122</footer>
+
+  <script src="../js/shell.js"></script>
+  <script src="../js/error-403.js"></script>
+</body>
+</html>

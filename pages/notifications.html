@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thông báo · GreenLesson</title>
+<meta name="description" content="Hộp thông báo của GreenLesson: điểm, cảnh báo chất lượng không khí, bài tập mới." />
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng của tôi"></aside>
+
+    <div class="app-main">
+      <div class="page-head">
+        <div>
+          <h1>Thông báo</h1>
+          <p id="unread-line">Đang tải…</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost btn-sm" type="button" id="read-all">Đánh dấu tất cả đã đọc</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="clear-read">Dọn mục đã đọc</button>
+        </div>
+      </div>
+
+      <div class="tabbar" role="tablist" aria-label="Lọc thông báo">
+        <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-filter="all">Tất cả</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-filter="unread">Chưa đọc</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-filter="diem">Điểm</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-filter="canhbao">Cảnh báo AQI</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-filter="baotap">Bài tập</button>
+      </div>
+
+      <section class="panel" aria-labelledby="h-list">
+        <div class="panel-head">
+          <h2 class="panel-title" id="h-list">Hộp thư</h2>
+          <div class="field field-search">
+            <label class="sr-only" for="nf-search">Tìm trong thông báo</label>
+            <input id="nf-search" type="search" placeholder="Tìm theo tiêu đề…" />
+          </div>
+        </div>
+        <div class="panel-body" id="nf-list"><div class="state state-loading"><p class="state-title">Đang tải…</p></div></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/notifications.js"></script>
+</body>
+</html>

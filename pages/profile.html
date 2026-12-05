@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hồ sơ cá nhân · GreenLesson</title>
+<meta name="description" content="Cập nhật họ tên, ảnh đại diện, số điện thoại và đổi mật khẩu tài khoản GreenLesson." />
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng của tôi"></aside>
+
+    <div class="app-main">
+      <div class="page-head">
+        <div>
+          <h1>Hồ sơ cá nhân</h1>
+          <p>Quản lý thông tin tài khoản, ảnh đại diện và mật khẩu đăng nhập.</p>
+        </div>
+        <span class="chip" id="role-chip">Đang tải…</span>
+      </div>
+
+      <div class="split-2">
+        <section class="panel" aria-labelledby="h-info">
+          <div class="panel-head">
+            <h2 class="panel-title" id="h-info">Thông tin cá nhân</h2>
+            <span class="meta-note" id="saved-at"></span>
+          </div>
+          <div class="identity">
+            <div class="avatar avatar-lg" id="avatar" aria-hidden="true">P</div>
+            <div class="picker">
+              <label for="avatar-file" class="btn btn-ghost btn-sm">Chọn ảnh đại diện</label>
+              <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/gif" class="sr-only" />
+              <p class="meta-note">JPG, PNG hoặc GIF, tối đa 2 MB. Ảnh chỉ hiển thị trên máy bạn.</p>
+              <p class="field-error" id="avatar-error" role="alert"></p>
+            </div>
+          </div>
+          <form class="panel-body" id="form-info" novalidate>
+            <div class="field">
+              <label for="pi-name">Họ và tên <span aria-hidden="true">*</span></label>
+              <input id="pi-name" name="name" autocomplete="name" required />
+              <p class="field-error" id="err-name" role="alert"></p>
+            </div>
+            <div class="two-col">
+              <div class="field ro-field">
+                <label for="pi-mail">Email trường</label>
+                <input id="pi-mail" type="email" readonly aria-describedby="mail-note" />
+                <p class="meta-note" id="mail-note">Không tự đổi được — liên hệ quản trị viên (màn 15).</p>
+              </div>
+              <div class="field ro-field">
+                <label for="pi-mssv">Mã số sinh viên</label>
+                <input id="pi-mssv" readonly />
+              </div>
+            </div>
+            <div class="two-col">
+              <div class="field">
+                <label for="pi-phone">Số điện thoại</label>
+                <input id="pi-phone" inputmode="numeric" placeholder="VD: 0912345678" />
+                <p class="field-error" id="err-phone" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="pi-class">Lớp / nhóm</label>
+                <input id="pi-class" placeholder="VD: CSE122 – Nhóm 30" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="pi-bio">Giới thiệu ngắn</label>
+              <textarea id="pi-bio" rows="3" maxlength="160" placeholder="VD: Sinh viên K66 Môi trường, thích dữ liệu không khí."></textarea>
+              <p class="meta-note"><span id="bio-count">0</span>/160 ký tự</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="reset-demo">Nạp lại dữ liệu mẫu</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="stack">
+          <section class="panel" aria-labelledby="h-pass">
+            <div class="panel-head"><h2 class="panel-title" id="h-pass">Đổi mật khẩu</h2></div>
+            <form class="panel-body" id="form-pass" novalidate>
+              <div class="field">
+                <label for="pw-old">Mật khẩu hiện tại</label>
+                <div class="password-wrap">
+                  <input id="pw-old" type="password" autocomplete="current-password" placeholder="••••••••" />
+                  <button class="toggle-pass" type="button" data-for="pw-old" aria-label="Hiện mật khẩu">Hiện</button>
+                </div>
+                <p class="field-error" id="err-old" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="pw-new">Mật khẩu mới</label>
+                <div class="password-wrap">
+                  <input id="pw-new" type="password" autocomplete="new-password" placeholder="••••••••" />
+                  <button class="toggle-pass" type="button" data-for="pw-new" aria-label="Hiện mật khẩu">Hiện</button>
+                </div>
+                <div class="strength"><span class="strength-bar" id="bar"></span></div>
+                <p class="strength-text" id="pw-note">Tối thiểu 6 ký tự, nên có chữ hoa và số.</p>
+              </div>
+              <div class="field">
+                <label for="pw-re">Xác nhận mật khẩu mới</label>
+                <input id="pw-re" type="password" autocomplete="new-password" placeholder="••••••••" />
+                <p class="field-error" id="err-re" role="alert"></p>
+              </div>
+              <button class="btn btn-primary" type="submit">Đổi mật khẩu</button>
+            </form>
+          </section>
+
+          <section class="panel" aria-labelledby="h-act">
+            <div class="panel-head"><h2 class="panel-title" id="h-act">Hoạt động gần đây</h2></div>
+            <div class="panel-body" id="activity"><div class="state state-loading"><p class="state-title">Đang tải…</p></div></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/profile.js"></script>
+</body>
+</html>

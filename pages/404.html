@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Trang bạn tìm không tồn tại trên GreenLesson." />
+  <title>Không tìm thấy trang (404) – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+</head>
+<body class="auth-page">
+  <header class="auth-top">
+    <div class="container auth-top-inner">
+      <a class="brand" href="../index.html" aria-label="GreenLesson – về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9" />
+            <path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">GreenLesson</span>
+      </a>
+      <a class="btn btn-ghost btn-sm" href="../index.html">← Về trang chủ</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card wide-card" aria-labelledby="e404-title">
+      <p class="eyebrow">Lỗi 404 · Màn 24</p>
+      <h1 class="auth-title" id="e404-title">Không tìm thấy trang</h1>
+      <p class="auth-sub">Đường dẫn sau không tồn tại hoặc đã đổi tên:</p>
+      <p class="path-line"><code id="bad-path">/</code></p>
+
+      <div class="field">
+        <label for="find">Tìm trong hệ thống</label>
+        <input id="find" type="search" placeholder="VD: chấm bài, cảm biến, tái chế…" aria-describedby="find-hint" />
+        <p class="meta-note" id="find-hint">Gõ ít nhất 2 ký tự.</p>
+      </div>
+
+      <div class="state" id="search-state">
+        <p class="state-title">Gợi ý nhanh</p>
+        <p class="state-text">Những trang hay được mở gần đây.</p>
+      </div>
+
+      <ul class="link-list" id="results"></ul>
+
+      <div class="row-actions err-actions">
+        <a class="btn btn-primary btn-sm" href="../index.html">Về trang chủ</a>
+        <a class="btn btn-ghost btn-sm" href="demo-hub.html">Danh mục toàn bộ màn</a>
+        <button class="btn btn-ghost btn-sm" type="button" id="back">Quay lại trang trước</button>
+      </div>
+
+      <p class="auth-note">
+        <strong>Nên thử</strong> — kiểm tra lại chính tả trong URL, hoặc mở <a href="demo-hub.html">danh mục màn demo</a>
+        để bấm tới đúng nơi bạn cần. Nếu bạn vào đây từ một liên kết trong hệ thống, hãy báo nhóm để sửa liên kết hỏng.
+      </p>
+    </section>
+  </main>
+
+  <footer class="auth-foot">© 2026 GreenLesson · Nhóm 30 · CSE122</footer>
+
+  <script src="../js/shell.js"></script>
+  <script src="../js/error-404.js"></script>
+</body>
+</html>
