@@ -45,7 +45,7 @@ Tổng sau khi nhập đủ: **41 frame / 7 page** (đối chiếu 1–1 với `
 | `03 · Desktop bổ trợ` | 5 | track-01-khong-khi, track-02-nuoc, track-03-khi-hau, track-04-tai-che, game-01-phan-loai-rac — màn bổ trợ, không tính vào 24 màn bắt buộc |
 | `04 · Di động` | 6 | mobile-01-index, mobile-02-sensor-dashboard, mobile-03-grading, mobile-04-user-management, mobile-06-track-page, mobile-07-recycle-game |
 | `05 · Trợ lý Xanh` | 2 | shared-01-assistant-widget (1440px), mobile-05-assistant-widget (375px) |
-| `06 · Desktop dùng chung` | 10 | 17-login, 17b-login-dang-nhap, 18-register, 19-forgot-password, 20-profile, 21-settings, 22-notifications, 23-403, 24-404 — màn 17–24 trong bảng kiểm kê (17 tách 2 bước) |
+| `06 · Desktop dùng chung` | 9 | 17-login, 17b-login-dang-nhap, 18-register, 19-forgot-password, 20-profile, 21-settings, 22-notifications, 23-403, 24-404 — màn 17–24 trong bảng kiểm kê (17 tách thành 2 bước nên thành 9 frame) |
 | `07 · Luồng prototype` | 1 | 00-prototype-flow — sơ đồ 5 luồng bấm được, dùng khi nối interaction trong tab Prototype (xem `design/figma-prototype.md`) |
 
 Lưu ý khi làm Mốc 2–3: Figma giữ bản copy sau khi nhập, nên sửa SVG trong `design/wireframes/` sẽ không tự cập nhật frame đã nhập — phải xóa frame cũ và nhập lại tệp mới.
