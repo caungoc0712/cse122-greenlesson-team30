@@ -24,10 +24,13 @@ const GreenLessonLayout = (() => {
     if (!header) return;
     const links = NAV_ITEMS.map((item) => '<li><a href="' + item[1] + '">' + item[0] + '</a></li>').join('');
     const session = readSession();
-    const actions = session
-      ? '<span class="header-user">Chào, ' + session.name + '</span>' +
-        '<button class="btn btn-ghost btn-sm" id="logout-btn" type="button">Đăng xuất</button>'
-      : '<a class="btn btn-primary btn-sm" href="pages/login.html">Đăng nhập</a>';
+    const hasShell = typeof window.GLShell !== 'undefined';
+    const actions = hasShell
+      ? window.GLShell.accountMenu(null)
+      : session
+        ? '<span class="header-user">Chào, ' + session.name + '</span>' +
+          '<button class="btn btn-ghost btn-sm" id="logout-btn" type="button">Đăng xuất</button>'
+        : '<a class="btn btn-primary btn-sm" href="pages/login.html">Đăng nhập</a>';
     header.innerHTML =
       '<div class="container header-inner">' +
         '<a class="brand" href="index.html" aria-label="GreenLesson – về trang chủ">' +
@@ -50,6 +53,10 @@ const GreenLessonLayout = (() => {
     const toggle = header.querySelector('.nav-toggle');
     const nav = header.querySelector('.main-nav');
     const logout = header.querySelector('#logout-btn');
+    if (hasShell) {
+      window.GLShell.applySettings();
+      window.GLShell.bindMenu(header);
+    }
     if (logout) {
       logout.addEventListener('click', () => {
         localStorage.removeItem(SESSION_KEY);
