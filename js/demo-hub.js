@@ -154,6 +154,12 @@ const GLDemoHub = (() => {
       : 'Chưa đăng nhập (khách)';
   }
 
+  // Trang trung tam khong guard vai tro, van truyen role de sidebar doi theo vai tro vua chon.
+  function initShell() {
+    const session = currentSession();
+    window.GLShell.init({ require: false, role: session ? session.role : 'guest', active: 'demo-hub' });
+  }
+
   function renderQuickLogins() {
     if (!quickBox) return;
     quickBox.textContent = '';
@@ -170,7 +176,7 @@ const GLDemoHub = (() => {
         if (loginError) loginError.textContent = '';
         signIn(account);
         // Ở lại trang để header/sidebar đổi theo vai trò rồi mới mở màn khác.
-        window.GLShell.init({ require: false });
+        initShell();
         renderQuickLogins();
         renderSessionNote();
         renderGroups();
@@ -195,7 +201,7 @@ const GLDemoHub = (() => {
     out.type = 'button';
     out.addEventListener('click', function () {
       signOut();
-      window.GLShell.init({ require: false });
+      initShell();
       renderQuickLogins();
       renderSessionNote();
       renderGroups();
@@ -335,7 +341,7 @@ const GLDemoHub = (() => {
   }
 
   // Trang trung tâm: không guard vai trò để xem được cả khi chưa đăng nhập.
-  window.GLShell.init({ require: false });
+  initShell();
   renderQuickLogins();
   renderSessionNote();
   renderGroups();
