@@ -27,15 +27,80 @@
     { "id": "r8", "sensorId": "s3", "aqi": 68, "pm25": 17, "cod": 19, "recordedAt": "2026-11-27T09:00:00+07:00" },
     { "id": "r9", "sensorId": "s3", "aqi": 75, "pm25": 19, "cod": 20, "recordedAt": "2026-11-27T10:00:00+07:00" },
     { "id": "r10", "sensorId": "s4", "aqi": 110, "pm25": 30, "cod": 24, "recordedAt": "2026-11-27T10:00:00+07:00" },
-    { "id": "r11", "sensorId": "s5", "aqi": 64, "pm25": 15, "cod": 18, "recordedAt": "2026-11-27T10:00:00+07:00" }
+    { "id": "r11", "sensorId": "s5", "aqi": 64, "pm25": 15, "cod": 18, "recordedAt": "2026-11-27T10:00:00+07:00" },
+    { "id": "r12", "sensorId": "s1", "aqi": 135, "pm25": 38, "cod": 29, "recordedAt": "2026-12-03T08:00:00+07:00" },
+    { "id": "r13", "sensorId": "s1", "aqi": 158, "pm25": 47, "cod": 31, "recordedAt": "2026-12-04T07:00:00+07:00" },
+    { "id": "r14", "sensorId": "s1", "aqi": 112, "pm25": 32, "cod": 27, "recordedAt": "2026-12-04T13:00:00+07:00" },
+    { "id": "r15", "sensorId": "s1", "aqi": 149, "pm25": 44, "cod": 30, "recordedAt": "2026-12-05T07:00:00+07:00" },
+    { "id": "r16", "sensorId": "s1", "aqi": 96, "pm25": 26, "cod": 25, "recordedAt": "2026-12-05T12:00:00+07:00" },
+    { "id": "r17", "sensorId": "s2", "aqi": 104, "pm25": 25, "cod": 26, "recordedAt": "2026-12-03T09:00:00+07:00" },
+    { "id": "r18", "sensorId": "s2", "aqi": 92, "pm25": 21, "cod": 24, "recordedAt": "2026-12-04T08:00:00+07:00" },
+    { "id": "r19", "sensorId": "s2", "aqi": 78, "pm25": 18, "cod": 23, "recordedAt": "2026-12-04T14:00:00+07:00" },
+    { "id": "r20", "sensorId": "s2", "aqi": 101, "pm25": 24, "cod": 25, "recordedAt": "2026-12-05T08:00:00+07:00" },
+    { "id": "r21", "sensorId": "s3", "aqi": 66, "pm25": 16, "cod": 20, "recordedAt": "2026-12-03T10:00:00+07:00" },
+    { "id": "r22", "sensorId": "s3", "aqi": 58, "pm25": 14, "cod": 19, "recordedAt": "2026-12-04T08:00:00+07:00" },
+    { "id": "r23", "sensorId": "s3", "aqi": 71, "pm25": 17, "cod": 21, "recordedAt": "2026-12-04T16:00:00+07:00" },
+    { "id": "r24", "sensorId": "s3", "aqi": 63, "pm25": 15, "cod": 19, "recordedAt": "2026-12-05T09:00:00+07:00" },
+    { "id": "r25", "sensorId": "s4", "aqi": 118, "pm25": 31, "cod": 25, "recordedAt": "2026-12-03T11:00:00+07:00" },
+    { "id": "r26", "sensorId": "s4", "aqi": 126, "pm25": 34, "cod": 26, "recordedAt": "2026-12-04T09:00:00+07:00" },
+    { "id": "r27", "sensorId": "s4", "aqi": 134, "pm25": 36, "cod": 27, "recordedAt": "2026-12-05T08:00:00+07:00" },
+    { "id": "r28", "sensorId": "s5", "aqi": 52, "pm25": 12, "cod": 17, "recordedAt": "2026-12-04T07:00:00+07:00" },
+    { "id": "r29", "sensorId": "s5", "aqi": 47, "pm25": 11, "cod": 16, "recordedAt": "2026-12-05T07:00:00+07:00" }
   ],
   "recycleTips": [
-    { "id": "t1", "wasteType": "Nhựa", "process": "Làm sạch → Phân loại → Tái chế hạt", "feasibility": "Cao", "summary": "Súc rửa chai lọ trước khi bỏ vào thùng tái chế.", "status": "Đã duyệt" },
-    { "id": "t2", "wasteType": "Giấy", "process": "Thu gom → Loại tạp chất → Nghiền bột", "feasibility": "Cao", "summary": "Giữ giấy khô, gấp phẳng để tiết kiệm diện tích.", "status": "Đã duyệt" },
-    { "id": "t3", "wasteType": "Pin & ắc quy", "process": "Thu gom riêng → Xử lý chuyên dụng", "feasibility": "Thấp", "summary": "Tuyệt đối không bỏ pin vào thùng rác sinh hoạt.", "status": "Đã duyệt" },
-    { "id": "t4", "wasteType": "Thủy tinh", "process": "Rửa → Nghiền → Nấu chảy", "feasibility": "Cao", "summary": "Bọc kỹ mảnh vỡ trước khi đem thu gom.", "status": "Đã duyệt" },
-    { "id": "t5", "wasteType": "Hữu cơ", "process": "Ủ compost → Phân bón", "feasibility": "Cao", "summary": "Tách riêng rau củ thừa để ủ phân tại nhà.", "status": "Đã duyệt" },
-    { "id": "t6", "wasteType": "Kim loại", "process": "Phân loại → Nấu chảy → Đúc", "feasibility": "Trung bình", "summary": "Đang chờ quản trị viên duyệt nội dung.", "status": "Đang chờ" }
+    {
+      "id": "t1", "wasteType": "Nhựa", "process": "Làm sạch → Phân loại → Nghiền → Tái chế hạt", "feasibility": "Cao", "summary": "Súc rửa chai lọ trước khi bỏ vào thùng tái chế.", "status": "Đã duyệt",
+      "steps": [
+        { "label": "Làm sạch", "detail": "Đổ hết nước uống, súc nhanh, bóc nhãn và nắp nếu có thể." },
+        { "label": "Ép gọn", "detail": "Dẹp chai để giảm thể tích khi thu gom." },
+        { "label": "Phân loại theo mã", "detail": "PET (số 1) và HDPE (số 2) nên tách riêng." },
+        { "label": "Chuyển tới điểm thu gom", "detail": "Túi nilon mỏng và hộp xốp thường không nhận ở thùng chung cư." }
+      ]
+    },
+    {
+      "id": "t2", "wasteType": "Giấy", "process": "Thu gom → Loại tạp chất → Nghiền bột → Xeo thành giấy mới", "feasibility": "Cao", "summary": "Giữ giấy khô, gấp phẳng để tiết kiệm diện tích.", "status": "Đã duyệt",
+      "steps": [
+        { "label": "Giữ khô sạch", "detail": "Giấy dính dầu mỡ (hộp pizza) không tái chế được." },
+        { "label": "Gỡ tạp chất", "detail": "Tháo ghim, băng dính, lớp cán nilon." },
+        { "label": "Nghiền bột", "detail": "Giấy được pha nước tạo bột giấy." },
+        { "label": "Xeo và cán khô", "detail": "Bột giấy được ép thành cuộn giấy tái sinh." }
+      ]
+    },
+    {
+      "id": "t3", "wasteType": "Pin & ắc quy", "process": "Thu gom riêng → Lưu kho chuyên dụng → Xử lý kim loại nặng", "feasibility": "Thấp", "summary": "Tuyệt đối không bỏ pin vào thùng rác sinh hoạt.", "status": "Đã duyệt",
+      "steps": [
+        { "label": "Thu gom riêng", "detail": "Bỏ vào điểm thu hồi pin của siêu thị hoặc trường học." },
+        { "label": "Bảo quản an toàn", "detail": "Dán đầu cực, tránh ẩm, không để chung với kim loại." },
+        { "label": "Vận chuyển chuyên dụng", "detail": "Đơn vị có phép xử lý mới được thu gom số lượng lớn." },
+        { "label": "Xử lý kim loại nặng", "detail": "Chì, cadimi, thủy ngân được tách và trung hoà." }
+      ]
+    },
+    {
+      "id": "t4", "wasteType": "Thủy tinh", "process": "Rửa → Phân loại màu → Nghiền → Nấu chảy → Đúc lại", "feasibility": "Cao", "summary": "Bọc kỹ mảnh vỡ trước khi đem thu gom.", "status": "Đã duyệt",
+      "steps": [
+        { "label": "Rửa và lột nhãn", "detail": "Không cần rửa bằng chất tẩy mạnh." },
+        { "label": "Tách theo màu", "detail": "Thủy tinh trong, xanh, nâu tái chế thành lô khác nhau." },
+        { "label": "Nghiền thành calcin", "detail": "Mảnh vỡ được xử lý an toàn bằng găng tay dày." },
+        { "label": "Nấu chảy ở ~1500°C", "detail": "Thủy tinh nóng chảy được đúc thành chai mới." }
+      ]
+    },
+    {
+      "id": "t5", "wasteType": "Hữu cơ", "process": "Phân loại → Ủ compost → Phối trộn → Phân bón", "feasibility": "Cao", "summary": "Tách riêng rau củ thừa để ủ phân tại nhà.", "status": "Đã duyệt",
+      "steps": [
+        { "label": "Tách tại nguồn", "detail": "Thức ăn thừa, vỏ rau củ, bã cà phê vào thùng hữu cơ." },
+        { "label": "Ủ yếm khí hoặc compost", "detail": "Cân bằng chất xanh (đạm) và chất nâu (carbon)." },
+        { "label": "Đảo và kiểm soát ẩm", "detail": "Ủ chín sau 6–10 tuần với đống ủ thông thoáng." },
+        { "label": "Sử dụng cho cây", "detail": "Phân compost cải tạo đất, giảm phân hoá học." }
+      ]
+    },
+    {
+      "id": "t6", "wasteType": "Kim loại", "process": "Làm dẹp → Phân loại bằng nam châm → Nấu chảy → Đúc phôi", "feasibility": "Trung bình", "summary": "Lon nhôm tái chế vòng lặp gần như vô hạn.", "status": "Đang chờ",
+      "steps": [
+        { "label": "Làm dẹp lon", "detail": "Giảm thể tích khi thu gom." },
+        { "label": "Phân loại bằng nam châm", "detail": "Tách sắt khỏi nhôm, đồng." },
+        { "label": "Nấu chảy", "detail": "Nhôm nóng chảy ở ~660°C, tốn ít năng lượng hơn sản xuất mới." }
+      ]
+    }
   ],
   "exercises": [
     { "id": "e1", "title": "Phân tích AQI 3 ngày", "summary": "Đọc chuỗi số liệu và đề xuất giải pháp.", "status": "Đang mở" },
