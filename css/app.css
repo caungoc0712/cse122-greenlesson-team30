@@ -6,17 +6,28 @@
 
 .app-shell {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
-  gap: 28px;
+  /* Rộng hơn khung 1160px của trang công khai để dải trắng mép trái hẹp lại. */
+  width: min(100% - 40px, 1392px);
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
   padding: 26px 0 56px;
 }
 
+/* Header đi đúng cột với sidebar để hai mép trái không lệch nhau. */
+.app-header .header-inner {
+  width: min(100% - 40px, 1392px);
+}
+
 .app-side {
   position: sticky;
-  top: 96px;
-  display: grid;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
   gap: 18px;
+  /* max-height chứ không height: đặt chiều cao cứng làm position:sticky mất tác dụng khi cuộn trang. */
+  max-height: calc(100vh - 116px);
+  overflow: auto;
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -917,6 +928,8 @@
 
   .app-side {
     position: static;
+    display: grid;
+    height: auto;
     grid-auto-flow: column;
     grid-auto-columns: max-content;
     overflow-x: auto;
