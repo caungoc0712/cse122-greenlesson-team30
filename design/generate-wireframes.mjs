@@ -1123,6 +1123,86 @@ screens.push({ file: '22-notifications.svg', build: () => page({ dy: 92, role: '
 } }) });
 
 // 00 – Sitemap
+// Bản đồ luồng prototype: mỗi mũi tên là một interaction "On click → Navigate to".
+function flowmap() {
+  let s = t(48, 60, 'Luồng prototype GreenLesson (Figma · tab Prototype)', { fs: 24, weight: '700', fill: ink });
+  s += t(48, 86, 'BTL-30 · CSE122 · Nhóm 30 — khung xám đậm là Flow starting point', { fs: 13, fill: muted });
+  s += b(W - 336, 40, 288, 40, 'Mỗi mũi tên = 1 interaction On click → Navigate to', { fs: 11, rx: 10, fill: '#fbfdff', stroke: line, color: muted, align: 'left' });
+
+  const cols = [
+    ['Khách · bắt đầu tại 01', [
+      ['01 · Trang chủ', '01-index', true],
+      ['02 · Bản tin AQI', '02-visitor-air-quality-news', false],
+      ['03 · Cẩm nang tái chế', '03-visitor-recycle-guide', false],
+      ['01a · Chặng 1', 'track-01-khong-khi', false],
+      ['01b · Chặng 2', 'track-02-nuoc', false],
+      ['01c · Chặng 3', 'track-03-khi-hau', false],
+      ['01d · Chặng 4', 'track-04-tai-che', false],
+      ['01e · Trò chơi', 'game-01-phan-loai-rac', false],
+    ], '01 → 02 · 03 · 01a · 1e · 17 (Đăng nhập) · overlay Trợ lý Xanh; 01a→01b→01c→01d; 1e → 01'],
+    ['Tài khoản · bắt đầu tại 17', [
+      ['17 · Chọn vai trò', '17-login', true],
+      ['17b · Nhập tài khoản', '17b-login-dang-nhap', false],
+      ['18 · Đăng ký', '18-register', false],
+      ['19 · Quên mật khẩu', '19-forgot-password', false],
+      ['20 · Hồ sơ cá nhân', '20-profile', false],
+      ['21 · Cài đặt', '21-settings', false],
+      ['22 · Thông báo', '22-notifications', false],
+      ['23 · 403 / 24 · 404', '23-403 · 24-404', false],
+    ], '17 → 17b · 18; 17b → 04 (hoặc 09/14) · 19; 18/19 → 17; 20–24 về đúng khu vai trò'],
+    ['Sinh viên · bắt đầu tại 04', [
+      ['04 · Bảng điều khiển', '04-student-dashboard', true],
+      ['05 · Học bài giảng', '05-student-lesson-view', false],
+      ['06 · Cảm biến (chỉ xem)', '06-student-sensor-dashboard', false],
+      ['07 · Làm bài tập', '07-student-exercise-do', false],
+      ['08 · Mô phỏng tái chế', '08-student-recycle-sim', false],
+    ], 'Sidebar 04 ↔ 05 · 06 · 07 · 08; 06 → 05 (Ôn lại ngưỡng AQI); 20–22 từ menu tài khoản'],
+    ['Giảng viên · bắt đầu tại 09', [
+      ['09 · Bảng điều khiển', '09-teacher-dashboard', true],
+      ['10 · Quản lý bài giảng', '10-teacher-lesson-manage', false],
+      ['12 · Tạo bài tập', '12-teacher-exercise-build', false],
+      ['13 · Chấm bài', '13-teacher-grading', false],
+      ['11 · Trạm cảm biến', '11-teacher-station-manage', false],
+      ['06b · Nhập số liệu', '06b-student-sensor-dashboard-gv', false],
+    ], 'Sidebar 09 ↔ 10 · 12 · 13 · 11; 11 → 06b (nút "Xem số liệu" — cần thêm vào frame nếu muốn nối)'],
+    ['Quản trị · bắt đầu tại 14', [
+      ['14 · Bảng điều khiển', '14-admin-dashboard', true],
+      ['15 · Quản lý tài khoản', '15-admin-user-management', false],
+      ['16 · Duyệt tái chế', '16-admin-recycle-management', false],
+    ], 'Sidebar 14 ↔ 15 · 16; màn dùng chung 17–24 dùng chung cho cả ba vai trò'],
+  ];
+
+  const g = 20;
+  const cw = (W - 96 - 4 * g) / 5;
+  cols.forEach((col, i) => {
+    const x = 48 + i * (cw + g);
+    s += t(x, 140, col[0], { fs: 14, weight: '700', fill: ink });
+    let cy = 158;
+    col[1].forEach((row, j) => {
+      s += b(x, cy, cw, 62, '', { fill: row[2] ? soft2 : '#ffffff', stroke: row[2] ? line : '#e5e7eb', rx: 10 });
+      s += t(x + 12, cy + 26, row[0], { fs: 12, weight: row[2] ? '700' : '400', fill: ink });
+      s += t(x + 12, cy + 46, row[1], { fs: 9, fill: muted });
+      if (j < col[1].length - 1) s += t(x + cw / 2, cy + 74, '▾', { fs: 11, anchor: 'middle', fill: muted });
+      cy += 78;
+    });
+    const max = Math.floor((cw - 24) / 6.2);
+    let cur = '';
+    const linesTxt = [];
+    col[2].split(' ').forEach((w0) => {
+      if ((cur + ' ' + w0).trim().length > max) { linesTxt.push(cur.trim()); cur = w0; }
+      else cur = (cur + ' ' + w0).trim();
+    });
+    if (cur) linesTxt.push(cur);
+    linesTxt.forEach((ln, k) => { s += t(x, cy + 16 + k * 18, ln, { fs: 10, fill: muted }); });
+  });
+
+  s += t(48, 892, 'Trong Figma: mỗi tệp SVG nhập vào cần được bọc thành Frame 1440×1024 (Ctrl+Alt+G), đặt tên đúng như tên tệp để bảng nối bên dưới khớp.', { fs: 12, fill: muted });
+  s += t(48, 916, 'Chọn frame bắt đầu → tab Prototype → "Flow starting point"; kéo mũi tên từ nút/menu sang frame đích; kiểm tra ở nút Play với scaling = Fit.', { fs: 12, fill: muted });
+  s += t(48, 940, 'Bảng nối chi tiết từng nút, cách làm overlay menu tài khoản và giới hạn của prototype: design/figma-prototype.md', { fs: 12, fill: muted });
+  s += t(48, 964, 'Bản đồ mobile: mobile-01 → mobile-06 (trang chặng) → mobile-07 (trò chơi); mobile-02/03/04/05 là khung mẫu, chưa nối.', { fs: 12, fill: muted });
+  return svgWrap(W, H, s);
+}
+
 function sitemap() {
   let s = t(48, 60, 'Sitemap hệ thống GreenLesson (24 màn · 4 vai trò)', { fs: 24, weight: '700', fill: ink });
   s += t(48, 86, 'BTL-30 · CSE122 · Nhóm 30', { fs: 13, fill: muted });
@@ -1353,6 +1433,8 @@ function gameFrame() {
 
 let count = 0;
 fs.writeFileSync(path.join(OUT, '00-sitemap.svg'), sitemap(), 'utf8');
+count++;
+fs.writeFileSync(path.join(OUT, '00-prototype-flow.svg'), flowmap(), 'utf8');
 count++;for (const sc of screens) {
   ACTIVE_ID = ACTIVE[sc.file.slice(0, 2)] == null ? 0 : ACTIVE[sc.file.slice(0, 2)];
   fs.writeFileSync(path.join(OUT, sc.file), sc.build(), 'utf8');
