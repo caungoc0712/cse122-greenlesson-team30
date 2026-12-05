@@ -2,6 +2,8 @@ const GreenLessonLogin = (() => {
   const SESSION_KEY = 'greenlesson-session';
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const ROLE_LABEL = { student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' };
+  // Vào thẳng bảng điều của vai trò vừa đăng nhập thay vì trang chủ công khai.
+  const DASH = { student: 'student-dashboard.html', teacher: 'teacher-dashboard.html', admin: 'admin-dashboard.html' };
 
   const form = document.getElementById('login-form');
   if (!form) return;
@@ -156,7 +158,7 @@ const GreenLessonLogin = (() => {
       submit.textContent = 'Đăng nhập thành công';
       showMessage('Xin chào ' + user.name + ', đang chuyển về trang dành cho bạn…', 'success');
       const next = new URLSearchParams(window.location.search).get('next') || '';
-      const target = /^[\w-]+\.html$/.test(next) ? next : '../index.html';
+      const target = /^[\w-]+\.html$/.test(next) ? next : (DASH[user.role] || '../index.html');
       window.setTimeout(() => {
         window.location.href = target;
       }, 900);

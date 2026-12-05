@@ -58,13 +58,22 @@ const GLShell = (() => {
   const LEAF = '<span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" focusable="false"><path d="M5 19c0-8 5.5-13 14-14-1 8.5-5.5 14-14 14Z" fill="currentColor" opacity=".9"/><path d="M5 19c3-6 7-9.5 12-11" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round"/></svg></span>';
   const CARET = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
-  function accountMenu(active) {
-    const u = user();
-    if (!u) return '<a class="btn btn-primary btn-sm" href="' + ROOT + 'pages/login.html">Đăng nhập</a>';
-    const items = MENUS.shared.map(function (row) {
+  function menuGroup(label, rows, active) {
+    const links = rows.map(function (row) {
       const on = row[0] === active ? ' is-active" aria-current="page' : '';
       return '<a class="menu-item' + on + '" href="' + ROOT + 'pages/' + row[2] + '">' + row[1] + '</a>';
     }).join('');
+    return '<p class="menu-group">' + label + '</p>' + links;
+  }
+
+  function accountMenu(active) {
+    const u = user();
+    if (!u) return '<a class="btn btn-primary btn-sm" href="' + ROOT + 'pages/login.html">Đăng nhập</a>';
+    const own = MENUS[u.role] || [];
+    const items = own.length
+      ? menuGroup('Khu của ' + (ROLE_LABEL[u.role] || 'thành viên').toLowerCase(), own, active) +
+        '<div class="menu-sep"></div>' + menuGroup('Tài khoản', MENUS.shared, active)
+      : menuGroup('Tài khoản', MENUS.shared, active);
     return (
       '<div class="menu" data-menu>' +
         '<button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="account-menu" aria-label="Mở menu tài khoản">' +

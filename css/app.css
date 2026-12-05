@@ -160,6 +160,8 @@
   z-index: 40;
   display: none;
   width: 262px;
+  max-height: min(70vh, 460px);
+  overflow: auto;
   padding: 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -249,6 +251,15 @@
   height: 1px;
   margin: 6px 0;
   background: var(--border);
+}
+
+.menu-group {
+  margin: 8px 12px 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 /* ---------- đầu trang + khay thông báo ---------- */
