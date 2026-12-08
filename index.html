@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="GreenLesson – Hệ thống hỗ trợ giảng dạy và học tập môn Khoa học môi trường: bài giảng, dữ liệu cảm biến AQI, cẩm nang tái chế." />
+  <meta name="description" content="GreenLesson – Hệ thống hỗ trợ giảng dạy và học tập môn Khoa học môi trường: bài giảng, dữ liệu chất lượng không khí, cẩm nang tái chế." />
   <meta name="theme-color" content="#15803d" />
   <title>GreenLesson – Học Khoa học môi trường</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/chatbot.css" />
 </head>
 <body>
@@ -19,9 +20,9 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">CSE122 · Nhóm 30</p>
-          <h1>Học Khoa học môi trường qua dữ liệu thật</h1>
+          <h1>Học Khoa học môi trường qua dữ liệu mô hình mở</h1>
           <p class="lead">
-            GreenLesson kết hợp bài giảng, số liệu cảm biến AQI – PM2.5 – COD và mô phỏng tái chế
+            GreenLesson kết hợp bài giảng, dữ liệu AQI – PM2.5 – PM10 được cập nhật định kỳ và mô phỏng tái chế
             để sinh viên hiểu bài nhanh hơn, giảng viên theo dõi tiến độ rõ hơn.
           </p>
           <div class="hero-actions">
@@ -29,7 +30,7 @@
             <a class="btn btn-ghost" href="#cam-nang">Khám phá cẩm nang tái chế</a>
           </div>
           <ul class="hero-meta">
-            <li>3 trạm cảm biến</li>
+            <li>30 đô thị tham chiếu</li>
             <li>4 chặng học</li>
             <li>Cảnh báo theo ngưỡng AQI</li>
           </ul>
@@ -55,8 +56,8 @@
               <rect x="22" y="42" width="70" height="8" rx="4" fill="#bbf7d0" />
               <text x="22" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="800" fill="#14532d">128</text>
               <text x="92" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#55685d">AQI</text>
-              <rect x="22" y="104" width="78" height="22" rx="11" fill="#ffedd5" />
-              <text x="38" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#9a3412">Kém</text>
+              <rect x="22" y="104" width="92" height="22" rx="11" fill="#ffedd5" />
+              <text x="32" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#9a3412">Nhạy cảm</text>
               <rect x="22" y="146" width="396" height="1" fill="#e4f1e9" />
               <path d="M22 206 L84 196 L146 210 L208 178 L270 188 L332 156 L396 166 L418 150" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
               <path d="M22 206 L84 196 L146 210 L208 178 L270 188 L332 156 L396 166 L418 150 L418 226 L22 226 Z" fill="url(#chartFill)" />
@@ -293,19 +294,75 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 class="section-title">Bản tin ô nhiễm mới nhất</h2>
-            <p class="section-sub">Số liệu mới nhất từ các trạm cảm biến, phân hạng theo ngưỡng AQI.</p>
+            <h2 class="section-title">5 thành phố có US AQI cao nhất</h2>
+            <p class="section-sub">Xếp hạng trong 30 đô thị tham chiếu trên khắp Việt Nam. Trang kiểm tra nguồn mỗi 15 phút; mô hình CAMS Global phát hành dự báo mới khoảng 12 giờ/lần.</p>
           </div>
+        </div>
+        <div class="news-toolbar">
+          <div id="news-status" class="news-status is-loading" role="status" aria-live="polite">
+            <span class="news-status-dot" aria-hidden="true"></span>
+            <span id="news-status-text">Đang kết nối nguồn dữ liệu…</span>
+          </div>
+          <button id="news-refresh" class="btn btn-ghost btn-sm news-refresh" type="button">Kiểm tra lại</button>
         </div>
         <div class="filter-bar" id="news-filter" role="group" aria-label="Lọc bản tin theo mức AQI">
           <button class="chip" type="button" data-level="all" aria-pressed="true">Tất cả</button>
           <button class="chip" type="button" data-level="tot" aria-pressed="false">Tốt</button>
           <button class="chip" type="button" data-level="tb" aria-pressed="false">Trung bình</button>
-          <button class="chip" type="button" data-level="kem" aria-pressed="false">Kém</button>
-          <button class="chip" type="button" data-level="xau" aria-pressed="false">Xấu</button>
+          <button class="chip" type="button" data-level="kem" aria-pressed="false">Nhạy cảm</button>
+          <button class="chip" type="button" data-level="xau" aria-pressed="false">Không tốt</button>
+          <button class="chip" type="button" data-level="ratxau" aria-pressed="false">Rất không tốt</button>
           <button class="chip" type="button" data-level="nguyhai" aria-pressed="false">Nguy hại</button>
         </div>
         <div id="news-list" class="news-grid" aria-live="polite" aria-busy="true"></div>
+        <section id="aqi-hourly" class="hourly-panel" aria-labelledby="hourly-title">
+          <div class="hourly-head">
+            <div>
+              <p class="hourly-eyebrow">Diễn biến theo giờ</p>
+              <h3 id="hourly-title">AQI 12 giờ trước và 12 giờ tới</h3>
+              <p class="hourly-intro">Chọn một thành phố trong top 5 để xem giờ hiện tại, các mốc mô hình trước đó và dự báo tiếp theo.</p>
+            </div>
+            <div class="hourly-city-field">
+              <label for="hourly-city">Thành phố</label>
+              <select id="hourly-city" disabled>
+                <option>Đang tải dữ liệu…</option>
+              </select>
+            </div>
+          </div>
+          <p id="hourly-state" class="hourly-state" role="status" aria-live="polite">Đang tải chuỗi AQI theo giờ…</p>
+          <div id="hourly-content" hidden>
+            <div class="hourly-summary-row">
+              <p id="hourly-summary" class="hourly-summary" aria-live="polite"></p>
+              <ul class="hourly-legend" aria-label="Chú giải biểu đồ">
+                <li><span class="legend-dot is-past" aria-hidden="true"></span>12 giờ trước</li>
+                <li><span class="legend-dot is-current" aria-hidden="true"></span>Hiện tại</li>
+                <li><span class="legend-dot is-forecast" aria-hidden="true"></span>12 giờ dự báo</li>
+              </ul>
+            </div>
+            <div class="hourly-chart-scroll" tabindex="0" aria-label="Biểu đồ có thể cuộn ngang trên màn hình nhỏ">
+              <svg id="hourly-chart" class="hourly-chart" role="img"></svg>
+            </div>
+            <p class="hourly-chart-note">Các mốc theo giờ là dữ liệu mô hình CAMS Global được Open-Meteo nội suy về chu kỳ 1 giờ, không phải quan trắc tại trạm.</p>
+            <details class="hourly-table-details">
+              <summary>Xem bảng số liệu theo từng giờ</summary>
+              <div class="hourly-table-wrap">
+                <table class="hourly-table">
+                  <caption id="hourly-table-caption">US AQI theo giờ</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Thời gian Việt Nam</th>
+                      <th scope="col">Giai đoạn</th>
+                      <th scope="col">US AQI</th>
+                      <th scope="col">Mức</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hourly-table-body"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </section>
+        <p id="news-source" class="news-source"></p>
       </div>
     </section>
 
@@ -351,6 +408,7 @@
   <footer id="site-footer" class="site-footer"></footer>
 
   <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/model.js"></script>
   <script src="js/main.js"></script>

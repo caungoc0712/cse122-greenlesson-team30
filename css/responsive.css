@@ -96,6 +96,39 @@
     gap: 10px;
   }
 
+  .news-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .news-refresh {
+    width: 100%;
+  }
+
+  .hourly-panel {
+    padding: 18px;
+  }
+
+  .hourly-head,
+  .hourly-summary-row {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .hourly-city-field {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  .hourly-legend {
+    justify-content: flex-start;
+    white-space: normal;
+  }
+
+  .hourly-chart {
+    min-width: 780px;
+  }
+
   .card-grid,
   .news-grid {
     grid-template-columns: 1fr;
@@ -122,6 +155,21 @@
 
   .aqi-value {
     font-size: 2rem;
+  }
+
+  .news-rank {
+    min-width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 0.76rem;
+  }
+
+  .hourly-panel {
+    padding: 16px 12px;
+  }
+
+  .hourly-chart {
+    min-width: 720px;
   }
 }
 
