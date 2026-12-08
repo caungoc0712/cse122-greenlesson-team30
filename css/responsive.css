@@ -13,6 +13,17 @@
 }
 
 @media (max-width: 900px) {
+  /* brand + nav + 2 nút không còn xếp nổi trên một hàng ở 768px */
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
   .hero {
     padding: 52px 0 44px;
   }
@@ -36,9 +47,10 @@
   }
 
   .header-inner {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 8px;
     min-height: 64px;
+    row-gap: 10px;
   }
 
   .btn-sm {
@@ -80,6 +92,7 @@
 
   .header-actions {
     order: 3;
+    margin-left: 0;
   }
 
   .header-user {
