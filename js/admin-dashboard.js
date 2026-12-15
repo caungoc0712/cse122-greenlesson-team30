@@ -4,6 +4,38 @@
 (() => {
   const el = (id) => document.getElementById(id);
 
+  /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
+  const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+  const stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  const stateErrorText = document.getElementById('admin-dashboard-state-error');
+
+  function showState(kind, detail) {
+    stateBoxes.forEach((box) => {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (kind === 'error' && stateErrorText && detail) stateErrorText.textContent = detail;
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: () => showState(''),
+    flash(kind, detail) {
+      showState(kind, detail);
+      setTimeout(() => showState(''), 4000);
+    },
+  };
+
+  stateBoxes.forEach((box) => {
+    const retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', () => window.location.reload());
+  });
+
+  const demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some((box) => box.getAttribute('data-page-state') === demoState)) {
+    showState(demoState);
+  }
+
   const ROLE_LABEL = { student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' };
   const MONTHS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
   const DAY = 86400000;
@@ -363,6 +395,7 @@
     const shell = document.querySelector('.app-shell');
     shell.setAttribute('aria-busy', 'true');
     GLShell.skeleton(el('kpi'), 3);
+    showState('loading');
     if (fresh) GLStore.reset();
 
     Promise.all([
@@ -382,20 +415,20 @@
           notifications: GLStore.notifications(),
         };
         if (!data.users.length && !data.recycleTips.length && !data.sensors.length) {
-          GLShell.stateBox(el('kpi'), 'empty', 'Hệ thống demo chưa có dữ liệu',
-            'Kho dữ liệu trống nên không tính được chỉ số nào. Nạp lại bộ mẫu để xem bảng điều.',
-            { label: 'Nạp lại dữ liệu mẫu', onClick: function () { load(true); } });
+          el('kpi').innerHTML = '';
+          showState('empty');
           el('role-dist').innerHTML = '';
           el('todo').innerHTML = '';
           return;
         }
+        showState('');
         render(data);
       })
       .catch(function (error) {
         shell.removeAttribute('aria-busy');
-        GLShell.stateBox(el('kpi'), 'error', 'Không đọc được kho dữ liệu demo',
-          'Máy trình duyệt không trả về db.json hoặc LocalStorage bị khoá. Thử tải lại trang.',
-          { label: 'Thử lại', onClick: function () { load(false); } });
+        el('kpi').innerHTML = '';
+        showState('error', 'Máy trình duyệt không trả về db.json hoặc LocalStorage bị khoá. '
+          + (error && error.message ? error.message : 'Bấm Thử lại để nạp lại trang.'));
         GLShell.toast('Lỗi tải số liệu quản trị: ' + (error && error.message ? error.message : 'không rõ'), 'err');
       });
   }
@@ -403,6 +436,13 @@
   el('refresh').addEventListener('click', function () {
     load(false);
     GLShell.toast('Đã tính lại số liệu từ dữ liệu hiện có.');
+    window.GLPageState.flash('success');
+  });
+
+  const restoreBtn = document.querySelector('[data-state-restore]');
+  if (restoreBtn) restoreBtn.addEventListener('click', function () {
+    load(true);
+    window.GLPageState.flash('success');
   });
 
   // Ô tìm nhanh: Enter đẩy từ khoá sang màn 15 thay vì tự dựng trang chi tiết tài khoản.

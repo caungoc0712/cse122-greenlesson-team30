@@ -106,6 +106,43 @@ const GLDemoHub = (() => {
   const ROLE_LABEL = { student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' };
   let activeTab = 'all';
 
+  /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
+  const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+  const stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  const stateErrorText = document.getElementById('hub-state-error');
+
+  function showState(kind, detail) {
+    stateBoxes.forEach((box) => {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (kind === 'error' && stateErrorText && detail) stateErrorText.textContent = detail;
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: () => showState(''),
+    flash(kind, detail) {
+      showState(kind, detail);
+      setTimeout(() => showState(''), 4000);
+    },
+  };
+
+  stateBoxes.forEach((box) => {
+    const retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', () => window.location.reload());
+    const all = box.querySelector('[data-state-all]');
+    if (all) all.addEventListener('click', function () {
+      activeTab = 'all';
+      renderGroups();
+    });
+  });
+
+  const demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some((box) => box.getAttribute('data-page-state') === demoState)) {
+    showState(demoState);
+  }
+
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -278,7 +315,14 @@ const GLDemoHub = (() => {
     if (!groupsBox) return;
     groupsBox.textContent = '';
     const pending = [];
-    visibleGroups().forEach(function (group) {
+    const shown = visibleGroups();
+    if (!shown.length) {
+      showState('empty');
+      syncCounts();
+      renderTabs();
+      return;
+    }
+    shown.forEach(function (group) {
       const section = el('section', 'hub-group');
       const head = el('div', 'hub-group-head');
       head.append(el('h3', null, group.title), el('span', 'tag', group.count + ' màn'), el('span', 'screen-owner', group.owner));
@@ -299,12 +343,22 @@ const GLDemoHub = (() => {
     renderTabs();
     // Vẽ lại sau khi fetch HEAD trả về, tối đa một lần mỗi lượt để tránh lặp vô hạn.
     if (pending.length) {
+      showState('loading');
       Promise.all(pending.map(probe)).then(function () {
         if (rerenderGuard) {
           rerenderGuard = false;
           renderGroups();
         }
       });
+      return;
+    }
+    const flat = [];
+    shown.forEach(function (group) { group.screens.forEach(function (s) { flat.push(s); }); });
+    const missing = flat.filter(function (s) { return statusCache[s.file] === 'missing'; }).length;
+    if (missing) {
+      showState('error', missing + '/' + flat.length + ' màn trong danh mục không tìm thấy tệp. Mở trang này qua máy chủ tĩnh (npm run dev hoặc python -m http.server) thay vì file:// rồi bấm Thử lại.');
+    } else {
+      showState(flat.length === 24 ? 'success' : '');
     }
   }
 

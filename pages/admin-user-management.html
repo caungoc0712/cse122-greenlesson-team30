@@ -134,12 +134,31 @@
                   <th scope="col">Thao tác</th>
                 </tr>
               </thead>
-              <tbody id="rows"><tr><td colspan="5">Đang tải…</td></tr></tbody>
+              <tbody id="rows" data-state-host><tr><td colspan="5">Đang tải…</td></tr></tbody>
             </table>
           </div>
         </div>
         <p class="panel-foot">Khoá tài khoản khiến người đó không đăng nhập được nhưng vẫn giữ bài nộp; lưu trữ là xoá mềm và có thể khôi phục.</p>
       </section>
+
+      <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+        <p class="state-title">Đang nạp danh sách tài khoản…</p>
+        <p class="state-text">Bảng đếm trực tiếp từ kho demo trên máy, chưa có máy chủ ở Mốc 2.</p>
+      </div>
+      <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Kho người dùng đang trống</p>
+        <p class="state-text">Chưa có tài khoản nào nên bảng không hiển thị gì. Tạo tài khoản đầu tiên để thử luồng quản trị.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-new>Tạo tài khoản đầu tiên</button>
+      </div>
+      <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Không đọc được danh sách tài khoản</p>
+        <p class="state-text" id="admin-users-state-error">db.json không trả về hoặc LocalStorage bị khoá nên bảng không dựng được.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+      <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Đã lưu thay đổi</p>
+        <p class="state-text">Tài khoản mới tạo, vai trò và trạng thái vừa cập nhật được ghi vào kho demo của máy bạn.</p>
+      </div>
 
       <section class="panel" id="detail-panel" hidden aria-labelledby="h-detail">
         <div class="panel-head">

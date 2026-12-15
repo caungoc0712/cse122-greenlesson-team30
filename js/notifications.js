@@ -5,6 +5,38 @@
   let filter = 'all';
   let term = '';
 
+  /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
+  const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+  const stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  const stateErrorText = document.getElementById('notifications-state-error');
+
+  function showState(kind, detail) {
+    stateBoxes.forEach((box) => {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (kind === 'error' && stateErrorText && detail) stateErrorText.textContent = detail;
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: () => showState(''),
+    flash(kind, detail) {
+      showState(kind, detail);
+      setTimeout(() => showState(''), 4000);
+    },
+  };
+
+  stateBoxes.forEach((box) => {
+    const retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', () => window.location.reload());
+  });
+
+  const demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some((box) => box.getAttribute('data-page-state') === demoState)) {
+    showState(demoState);
+  }
+
   function visible() {
     return GLStore.notifications().filter(function (n) {
       const okType = filter === 'all' ? true : (filter === 'unread' ? !n.read : n.type === filter);
@@ -30,17 +62,18 @@
     if (!rows.length) {
       const cleared = GLStore.notifications().length === 0;
       if (cleared) {
-        GLShell.stateBox(box, 'empty', 'Hộp thư đang trống',
-          'Bạn đã xoá hết mục. Nạp lại 5 thông báo mẫu để xem tiếp các trạng thái.',
-          { label: 'Nạp lại 5 mục mẫu', onClick: function () { GLStore.restoreNotifications(); render(); } });
+        box.innerHTML = '';
+        showState('empty');
         return;
       }
+      showState('');
       GLShell.stateBox(box, 'empty', 'Không có thông báo nào',
         filter === 'unread' ? 'Bạn đã đọc hết. Thử lọc “Tất cả” để xem mục cũ.' : 'Đổi bộ lọc hoặc thử từ khoá khác.',
         { label: 'Xem tất cả', onClick: function () { filter = 'all'; term = ''; el('nf-search').value = ''; syncTabs(); render(); } });
       return;
     }
 
+    showState('');
     box.innerHTML = rows.map(function (n) {
       return '<article class="notif' + (n.read ? '' : ' is-unread') + '" data-id="' + n.id + '">'
         + '<span class="notif-dot" aria-hidden="true"></span>'
@@ -67,6 +100,7 @@
           if (btn.dataset.act === 'del') {
             GLStore.remove('notifications', card.dataset.id);
             GLShell.toast('Đã xoá thông báo khỏi hộp thư demo.');
+            window.GLPageState.flash('success');
           } else {
             GLStore.markRead(card.dataset.id);
           }
@@ -100,6 +134,7 @@
   el('read-all').addEventListener('click', function () {
     GLStore.notifications().forEach(function (n) { if (!n.read) GLStore.markRead(n.id); });
     GLShell.toast('Đã đánh dấu toàn bộ là đã đọc.');
+    window.GLPageState.flash('success');
     render();
   });
 
@@ -107,9 +142,20 @@
     const done = GLStore.notifications().filter(function (n) { return n.read; });
     done.forEach(function (n) { GLStore.remove('notifications', n.id); });
     GLShell.toast(done.length ? 'Đã dọn ' + done.length + ' mục đã đọc.' : 'Chưa có mục đã đọc nào để dọn.');
+    if (done.length) window.GLPageState.flash('success');
     render();
   });
 
+  const restoreBtn = document.querySelector('[data-state-restore]');
+  if (restoreBtn) restoreBtn.addEventListener('click', function () {
+    GLStore.restoreNotifications();
+    render();
+    window.GLPageState.flash('success');
+  });
+
   GLShell.init({ role: 'shared', active: 'notifications' });
-  GLStore.load().then(render);
+  showState('loading');
+  GLStore.load()
+    .then(render)
+    .catch(() => showState('error', 'Không đọc được kho thông báo demo trên máy này.'));
 })();

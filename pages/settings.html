@@ -26,6 +26,25 @@
         <button class="btn btn-ghost btn-sm" type="button" id="restore">Về mặc định</button>
       </div>
 
+      <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+        <p class="state-title">Đang đọc cấu hình đã lưu trên máy này…</p>
+        <p class="state-text">Hệ thống lấy giao diện, ngưỡng cảnh báo và quyền riêng tư bạn chọn lần trước khỏi bộ nhớ trình duyệt.</p>
+      </div>
+      <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Máy này chưa lưu thiết lập nào</p>
+        <p class="state-text">Bạn đang dùng toàn bộ giá trị mặc định: nền sáng, cỡ chữ cơ bản, nhận thông báo điểm và cảnh báo AQI từ mức 101. Bật một công tắc bên dưới là thiết lập đầu tiên được ghi vào bộ nhớ trình duyệt.</p>
+      </div>
+      <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Không ghi được thiết lập</p>
+        <p class="state-text" id="st-state-error">Trình duyệt đang chặn bộ nhớ cục bộ nên mọi thay đổi chỉ tồn tại tới khi bạn đóng trang.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+      <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Đã lưu thiết lập lên máy này</p>
+        <p class="state-text" id="st-state-success">Giá trị vừa chọn được ghi vào bộ nhớ trình duyệt và sẽ còn nguyên khi bạn quay lại.</p>
+      </div>
+
+      <div id="settings-groups" data-state-host>
       <section class="panel" aria-labelledby="h-show">
         <div class="panel-head"><h2 class="panel-title" id="h-show">Giao diện</h2><span class="meta-note" id="applied-at"></span></div>
         <div class="panel-body">
@@ -100,6 +119,7 @@
           <p class="field-error" id="wipe-error" role="alert"></p>
         </div>
       </section>
+      </div>
     </div>
   </div>
 </main>

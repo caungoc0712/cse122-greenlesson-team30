@@ -115,6 +115,24 @@
             <div class="panel-head"><h2 class="panel-title" id="h-act">Hoạt động gần đây</h2></div>
             <div class="panel-body" id="activity"><div class="state state-loading"><p class="state-title">Đang tải…</p></div></div>
           </section>
+
+          <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+            <p class="state-title">Đang nạp dữ liệu hồ sơ…</p>
+            <p class="state-text">Hồ sơ và hoạt động gần đây đọc từ bộ nhớ demo của trình duyệt.</p>
+          </div>
+          <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+            <p class="state-title">Máy này chưa có hoạt động nào</p>
+            <p class="state-text">Lần làm bài tập hoặc thông báo đầu tiên sẽ xuất hiện ở dòng thời gian phía trên.</p>
+          </div>
+          <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+            <p class="state-title">Không đọc được dữ liệu trên máy này</p>
+            <p class="state-text" id="profile-state-error">Trình duyệt có thể đang chặn bộ nhớ cục bộ, nên hồ sơ và hoạt động chưa nạp được.</p>
+            <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+          </div>
+          <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+            <p class="state-title">Đã lưu thay đổi</p>
+            <p class="state-text">Hồ sơ, ảnh đại diện và mật khẩu demo được ghi vào bộ nhớ trình duyệt của máy bạn.</p>
+          </div>
         </div>
       </div>
     </div>

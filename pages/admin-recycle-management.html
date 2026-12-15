@@ -70,12 +70,31 @@
                   <th scope="col">Thao tác</th>
                 </tr>
               </thead>
-              <tbody id="rc-rows"><tr><td colspan="7">Đang tải…</td></tr></tbody>
+              <tbody id="rc-rows" data-state-host><tr><td colspan="7">Đang tải…</td></tr></tbody>
             </table>
           </div>
         </div>
         <p class="panel-foot" id="rc-foot">Chỉ hướng dẫn ở trạng thái “Đã duyệt” mới xuất hiện trên cẩm nang công khai.</p>
       </section>
+
+      <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+        <p class="state-title">Đang nạp hàng đợi kiểm duyệt…</p>
+        <p class="state-text">Danh sách hướng dẫn đọc từ kho demo trong trình duyệt của bạn.</p>
+      </div>
+      <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Cẩm nang chưa có hướng dẫn nào</p>
+        <p class="state-text">Hàng đợi kiểm duyệt trống nên không có gì để duyệt. Thêm một hướng dẫn mẫu để xem luồng xử lý.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-restore>Nạp lại dữ liệu mẫu</button>
+      </div>
+      <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Không tải được hàng đợi kiểm duyệt</p>
+        <p class="state-text" id="admin-recycle-state-error">db.json không trả về hoặc LocalStorage bị khoá nên bảng trống.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+      <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Đã cập nhật kiểm duyệt</p>
+        <p class="state-text">Trạng thái mới của hướng dẫn đã ghi vào kho demo; cẩm nang công khai thay đổi theo.</p>
+      </div>
 
       <section class="panel" aria-labelledby="h-preview">
         <div class="panel-head">

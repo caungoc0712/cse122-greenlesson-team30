@@ -45,8 +45,27 @@
             <input id="nf-search" type="search" placeholder="Tìm theo tiêu đề…" />
           </div>
         </div>
-        <div class="panel-body" id="nf-list"><div class="state state-loading"><p class="state-title">Đang tải…</p></div></div>
+        <div class="panel-body" id="nf-list" data-state-host><div class="state state-loading"><p class="state-title">Đang tải…</p></div></div>
       </section>
+
+      <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+        <p class="state-title">Đang mở hộp thư…</p>
+        <p class="state-text">Danh sách thông báo đọc từ bộ nhớ demo của trình duyệt.</p>
+      </div>
+      <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Hộp thư đang trống</p>
+        <p class="state-text">Bạn đã xoá hết mục, nên không còn thông báo nào để lọc hay tìm kiếm.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-restore>Nạp lại 5 mục mẫu</button>
+      </div>
+      <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Không đọc được hộp thư</p>
+        <p class="state-text" id="notifications-state-error">Trình duyệt có thể đang chặn bộ nhớ cục bộ nên thông báo chưa nạp được.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+      <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Đã cập nhật hộp thư</p>
+        <p class="state-text">Trạng thái đã đọc và số mục bị xoá được ghi vào bộ nhớ demo trên máy bạn.</p>
+      </div>
     </div>
   </div>
 </main>

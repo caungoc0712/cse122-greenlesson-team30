@@ -6,6 +6,38 @@
   const FALLBACK = { name: 'Phạm Hải Đăng', email: '2551261000@e.tlu.edu.vn', role: 'admin', mssv: '2551261000' };
   const user = GLShell.user() || FALLBACK;
 
+  /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
+  const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+  const stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  const stateErrorText = document.getElementById('profile-state-error');
+
+  function showState(kind, detail) {
+    stateBoxes.forEach((box) => {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (kind === 'error' && stateErrorText && detail) stateErrorText.textContent = detail;
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: () => showState(''),
+    flash(kind, detail) {
+      showState(kind, detail);
+      setTimeout(() => showState(''), 4000);
+    },
+  };
+
+  stateBoxes.forEach((box) => {
+    const retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', () => window.location.reload());
+  });
+
+  const demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some((box) => box.getAttribute('data-page-state') === demoState)) {
+    showState(demoState);
+  }
+
   function current() {
     return Object.assign({}, user, read(keys.PROFILE_KEY, {}));
   }
@@ -44,6 +76,7 @@
     ok = fieldError(phone, el('err-phone'), pv && !/^0\d{9}$/.test(pv.replace(/\s/g, '')) ? 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.' : '') && ok;
     if (!ok) {
       toast('Chưa lưu được — kiểm tra các trường gạch đỏ.', 'err');
+      showState('error', 'Chưa lưu được — kiểm tra các trường gạch đỏ.');
       (name.getAttribute('aria-invalid') ? name : phone).focus();
       return;
     }
@@ -59,6 +92,7 @@
     document.querySelectorAll('.who').forEach(function (node) { node.textContent = value; });
     el('saved-at').textContent = 'Lưu lúc ' + new Date(p.savedAt).toLocaleString('vi-VN');
     toast('Đã lưu hồ sơ trên máy bạn.');
+    window.GLPageState.flash('success');
   });
 
   /* ---------- ảnh đại diện ---------- */
@@ -147,9 +181,11 @@
     const box = el('activity');
     const notes = GLStore.notifications().slice(0, 4);
     if (!notes.length) {
-      box.innerHTML = '<div class="state"><p class="state-title">Chưa có hoạt động nào</p><p class="state-text">Làm bài tập hoặc nhận thông báo để thấy mốc thời gian ở đây.</p></div>';
+      box.innerHTML = '';
+      showState('empty');
       return;
     }
+    showState('');
     box.innerHTML = notes.map(function (n) {
       return '<div class="meter-row"><span><b>' + n.title + '</b><br><span class="meta-note">'
         + new Date(n.time).toLocaleDateString('vi-VN') + '</span></span><span class="tag">' + n.type + '</span></div>';
@@ -158,5 +194,11 @@
 
   GLShell.init({ role: 'shared', active: 'profile' });
   render();
-  GLStore.load().then(renderActivity);
+  showState('loading');
+  GLStore.load()
+    .then(() => {
+      showState('');
+      renderActivity();
+    })
+    .catch(() => showState('error', 'Không đọc được kho dữ liệu demo trên máy này.'));
 })();

@@ -59,12 +59,31 @@
         </div>
         <div class="panel-body">
           <div class="tabbar" id="role-tabs" role="group" aria-label="Lọc màn theo vai trò"></div>
-          <div id="screen-groups"></div>
+          <div id="screen-groups" data-state-host></div>
         </div>
         <div class="panel-foot">
           Ngoài danh mục 24 màn còn có 5 màn bổ trợ (4 trang chặng học + trò chơi phân loại rác) và trang này.
         </div>
       </section>
+
+      <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+        <p class="state-title">Đang kiểm tra từng tệp màn…</p>
+        <p class="state-text">Trang gửi yêu cầu HEAD tới từng màn để chắc chắn tệp có thật trên máy chủ, không đoán từ danh sách.</p>
+      </div>
+      <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Nhóm màn này chưa có mục nào</p>
+        <p class="state-text">Bạn đang lọc theo một vai trò chưa được phân công màn nào ở Mốc 2. Chuyển sang “Tất cả” để xem đủ 24 màn.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-all>Xem tất cả vai trò</button>
+      </div>
+      <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Có màn chưa tìm thấy tệp</p>
+        <p class="state-text" id="hub-state-error">Một vài đường dẫn trong danh mục trả về 404, thường do mở trang này bằng file:// thay vì qua máy chủ tĩnh.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+      <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Đủ 24 màn trên máy chủ</p>
+        <p class="state-text">Toàn bộ tệp màn trong danh mục đều trả về thành công nên có thể bấm chạy thử từng màn.</p>
+      </div>
 
       <section class="panel" aria-labelledby="h-notes">
         <div class="panel-head"><h2 class="panel-title" id="h-notes">Ghi chú khi xem demo</h2></div>

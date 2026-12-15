@@ -13,11 +13,76 @@
     board: true,
   };
 
-  let state = Object.assign({}, DEFAULTS, read(keys.SETTINGS_KEY, {}));
-  state.notify = Object.assign({}, DEFAULTS.notify, state.notify || {});
+  let state = Object.assign({}, DEFAULTS);
+  let storageBlocked = false;
+
+  /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
+  const stateHost = document.querySelector('[data-state-host]');
+  const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+  const stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  const stateErrorText = el('st-state-error');
+  const stateSuccessText = el('st-state-success');
+
+  function showState(kind, detail) {
+    stateBoxes.forEach(function (box) {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (stateHost) stateHost.hidden = Boolean(kind);
+    if (kind === 'error' && stateErrorText && detail) stateErrorText.textContent = detail;
+    if (kind === 'success' && stateSuccessText && detail) stateSuccessText.textContent = detail;
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: function () { showState(''); },
+    flash: function (kind, detail) {
+      showState(kind, detail);
+      setTimeout(function () { showState(''); }, 2500);
+    },
+  };
+
+  stateBoxes.forEach(function (box) {
+    const retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', function () { window.location.reload(); });
+  });
+
+  const demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some(function (box) { return box.getAttribute('data-page-state') === demoState; })) {
+    showState(demoState);
+  }
+
+  // GLShell.read ăn sẵn try/catch nên tự kiểm tra bộ nhớ để phân biệt "chưa lưu" và "bị chặn".
+  function canWriteStorage() {
+    try {
+      localStorage.setItem('greenlesson-probe', '1');
+      localStorage.removeItem('greenlesson-probe');
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function savedRaw() {
+    if (!canWriteStorage()) {
+      storageBlocked = true;
+      return null;
+    }
+    try {
+      return localStorage.getItem(keys.SETTINGS_KEY);
+    } catch (error) {
+      storageBlocked = true;
+      return null;
+    }
+  }
 
   function apply(note) {
-    save(keys.SETTINGS_KEY, state);
+    if (!storageBlocked && !canWriteStorage()) storageBlocked = true;
+    if (storageBlocked) {
+      showState('error', 'Trình duyệt đang chặn bộ nhớ cục bộ nên thiết lập bạn vừa chọn không ghi lại được. Tắt chế độ ẩn danh hoặc cho phép lưu dữ liệu rồi thử lại.');
+    } else {
+      save(keys.SETTINGS_KEY, state);
+    }
     const root = document.documentElement;
     if (state.theme === 'dark') root.setAttribute('data-theme', 'dark');
     else root.removeAttribute('data-theme');
@@ -45,7 +110,20 @@
     el(id).addEventListener('change', function () {
       handler(this);
       apply('Đã lưu cài đặt.');
+      if (!storageBlocked) {
+        window.GLPageState.flash('success', 'Nhóm thiết lập "' + groupLabel(id) + '" vừa được ghi vào bộ nhớ trình duyệt và sẽ còn nguyên khi bạn quay lại trang này.');
+      }
     });
+  }
+
+  const GROUP_OF = {
+    'st-dark': 'Giao diện', 'st-motion': 'Giao diện', 'st-font': 'Giao diện',
+    'st-grade': 'Thông báo', 'st-aqi': 'Thông báo', 'st-threshold': 'Thông báo', 'st-weekly': 'Thông báo',
+    'st-share': 'Quyền riêng tư', 'st-board': 'Quyền riêng tư',
+  };
+
+  function groupLabel(id) {
+    return GROUP_OF[id] || 'Dữ liệu trên máy';
   }
 
   bind('st-dark', function (input) { state.theme = input.checked ? 'dark' : 'sang'; });
@@ -62,6 +140,9 @@
     state = Object.assign({}, DEFAULTS, { notify: Object.assign({}, DEFAULTS.notify) });
     fill();
     apply('Đã trả về cài đặt mặc định.');
+    if (!storageBlocked) {
+      window.GLPageState.flash('success', 'Mọi nhóm thiết lập đã quay về giá trị mặc định của hệ thống và bản mặc định này vừa được lưu trên máy này.');
+    }
   });
 
   /* ---------- dữ liệu trên máy ---------- */
@@ -108,12 +189,46 @@
     box.textContent = '';
     state = Object.assign({}, DEFAULTS, { notify: Object.assign({}, DEFAULTS.notify) });
     fill();
-    apply();
+    // Không gọi apply() ở đây vì apply() ghi lại chính bản thiết lập vừa xoá.
     summarise();
     toast('Đã xoá dữ liệu demo trên máy này.');
+    window.GLPageState.flash('success', 'Hồ sơ, thiết lập, tiến độ và bảng điểm demo đã bị xoá khỏi máy này. Các nhóm thiết lập đang hiển thị giá trị mặc định.');
   });
 
   GLShell.init({ role: 'shared', active: 'settings' });
-  fill();
-  summarise();
+
+  // Màn hình khởi động: loading -> đọc cấu hình đã lưu -> empty nếu máy chưa thiết lập gì, error nếu bộ nhớ bị khoá.
+  function boot() {
+    showState('loading');
+    setTimeout(function () {
+      const raw = savedRaw();
+      let stored = null;
+      if (raw) {
+        try {
+          stored = JSON.parse(raw);
+        } catch (error) {
+          stored = null;
+          showState('error', 'Tệp thiết lập lưu trên máy này bị hỏng nên hệ thống đang dùng giá trị mặc định. Bấm Thử lại để ghi đè bản sạch.');
+          return;
+        }
+      }
+      state = Object.assign({}, DEFAULTS, stored || {});
+      state.notify = Object.assign({}, DEFAULTS.notify, state.notify || {});
+      fill();
+      summarise();
+      if (storageBlocked) {
+        showState('error', 'Trình duyệt chặn bộ nhớ cục bộ nên mọi thay đổi bạn thực hiện ở trang này sẽ mất khi đóng tab. Tắt chế độ ẩn danh rồi bấm Thử lại.');
+        return;
+      }
+      if (!stored) {
+        // Lần đầu dùng máy này: ghi bản mặc định để các lần sau đọc lại được đúng cấu hình đang hiển thị.
+        save(keys.SETTINGS_KEY, state);
+        showState('empty');
+        return;
+      }
+      showState('');
+    }, 260);
+  }
+
+  boot();
 })();
