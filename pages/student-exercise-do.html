@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Làm bài tập GreenLesson theo từng bước: đọc đề tình huống, trả lời từng bước, lưu nháp trên máy, nộp bài và xem điểm kèm lời giải." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Làm bài tập – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/sv1.css" />
+</head>
+<body class="student-page exercise-page">
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+  <header id="app-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container app-shell">
+      <aside id="app-side" aria-label="Chức năng sinh viên"></aside>
+
+      <div class="app-main student-main">
+        <div class="state access-gate" id="access-gate" hidden></div>
+
+        <div id="page-content">
+          <p class="hero-actions">
+            <a class="btn btn-ghost btn-sm" href="student-dashboard.html">← Bảng điều khiển</a>
+            <a class="btn btn-ghost btn-sm" href="visitor-recycle-guide.html">Cẩm nang tái chế</a>
+          </p>
+
+          <section class="section student-hero">
+            <div>
+              <p class="eyebrow">Màn 7 · Vai trò: Sinh viên · Stepper</p>
+              <h1 class="page-title" id="exercise-title">Đang tải bài tập…</h1>
+              <p class="section-sub" id="exercise-meta"></p>
+            </div>
+            <p class="submission-status" id="submission-status" aria-live="polite"></p>
+          </section>
+
+          <section class="section exercise-grid">
+            <div class="scenario-card" id="exercise-scenario" aria-live="polite" aria-busy="true"></div>
+            <aside class="rubric-card" id="exercise-rubric" aria-live="polite" aria-busy="true"></aside>
+          </section>
+
+          <section class="section" id="bai-lam">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Làm bài theo bước</h2>
+                <p class="section-sub">Nháp tự lưu trên máy bạn; có thể quay lại sửa trước khi nộp.</p>
+              </div>
+            </div>
+
+            <div class="stepper" id="stepper-root">
+              <ol class="stepper-rail" id="stepper-rail" role="list"></ol>
+              <p class="widget-title">Bài tập đang mở</p>
+              <div class="exercise-switch" id="exercise-list" aria-live="polite"></div>
+              <div class="stepper-panels" id="stepper-panels" aria-live="polite" aria-busy="true"></div>
+              <div class="stepper-actions">
+                <button class="btn btn-ghost" type="button" id="step-prev">← Quay lại</button>
+                <button class="btn btn-primary" type="button" id="step-next">Tiếp theo →</button>
+                <button class="btn btn-ghost" type="button" id="step-save">Lưu nháp</button>
+                <button class="btn btn-primary" type="button" id="step-submit">Nộp bài</button>
+              </div>
+              <p class="form-message" id="stepper-message" hidden></p>
+            </div>
+          </section>
+
+          <section class="section" id="ket-qua">
+            <div class="result-card" id="result-panel" hidden aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script src="../js/shell.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/modules/api-compat.js"></script>
+  <script src="../js/session.js"></script>
+  <script src="../js/modules/aqi.js"></script>
+  <script src="../js/modules/ui.js"></script>
+  <script src="../js/modules/access.js"></script>
+  <script src="../js/modules/stepper.js"></script>
+  <script src="../js/exercise-page.js"></script>
+</body>
+</html>

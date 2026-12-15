@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Bài giảng GreenLesson: nội dung theo mục, mục lục cuộn theo dõi tiến độ đọc, quiz nhanh và nút đánh dấu hoàn thành." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Bài giảng – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/sv1.css" />
+</head>
+<body class="student-page lesson-page">
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+  <header id="app-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container app-shell">
+      <aside id="app-side" aria-label="Chức năng sinh viên"></aside>
+
+      <div class="app-main student-main">
+        <div class="state access-gate" id="access-gate" hidden></div>
+
+        <div id="page-content">
+          <p class="hero-actions">
+            <a class="btn btn-ghost btn-sm" href="student-dashboard.html">← Bảng điều khiển</a>
+            <a class="btn btn-ghost btn-sm" href="visitor-recycle-guide.html">Cẩm nang tái chế</a>
+          </p>
+
+          <section class="section student-hero">
+            <div>
+              <p class="eyebrow">Màn 5 · Vai trò: Sinh viên</p>
+              <h1 class="page-title" id="lesson-title">Đang tải bài giảng…</h1>
+              <p class="section-sub" id="lesson-meta"></p>
+              <p class="lesson-status" id="lesson-status" aria-live="polite"></p>
+            </div>
+            <p class="hero-actions">
+              <button class="btn btn-primary" type="button" id="mark-done" aria-pressed="false">Đánh dấu hoàn thành</button>
+            </p>
+          </section>
+
+          <section class="section lesson-layout">
+            <nav class="lesson-toc-wrap" aria-label="Mục lục bài giảng">
+              <p class="widget-title">Mục lục</p>
+              <ol class="lesson-toc" id="lesson-toc"></ol>
+              <p class="sidebar-note">✓ hiện khi bạn đã cuộn tới mục đó.</p>
+              <p class="widget-title">Bài giảng khác</p>
+              <div class="lesson-switch" id="lesson-switch" aria-live="polite"></div>
+            </nav>
+
+            <article class="lesson-body" id="lesson-body" aria-live="polite" aria-busy="true"></article>
+          </section>
+
+          <section class="section" id="quiz">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Bài kiểm tra nhanh</h2>
+                <p class="section-sub">Chọn đáp án để xem phản hồi ngay, không cộng vào điểm bài tập.</p>
+              </div>
+            </div>
+            <div class="lesson-quiz" id="lesson-quiz" aria-live="polite"></div>
+            <p class="model-note">
+              Muốn áp dụng ngay: mở <a href="student-sensor-dashboard.html">Dashboard cảm biến</a> rồi vẽ chuỗi số liệu của Trạm Cầu Giấy.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script src="../js/shell.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/modules/api-compat.js"></script>
+  <script src="../js/session.js"></script>
+  <script src="../js/modules/aqi.js"></script>
+  <script src="../js/modules/ui.js"></script>
+  <script src="../js/modules/access.js"></script>
+  <script src="../js/lesson-view.js"></script>
+</body>
+</html>

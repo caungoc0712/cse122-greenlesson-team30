@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chấm bài nộp · GreenLesson</title>
+<meta name="description" content="Giảng viên chấm bài nộp GreenLesson: hàng đợi bài chờ chấm, nội dung từng bước, cho điểm 0–10 kèm nhận xét và trả điểm." />
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+<link rel="stylesheet" href="../css/teacher.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng giảng viên"></aside>
+
+    <div class="app-main">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Màn 12 · Vai trò: Giảng viên · dữ liệu demo</p>
+          <h1>Chấm bài</h1>
+          <p id="queue-summary">Đang tải hàng đợi…</p>
+        </div>
+        <div class="page-actions">
+          <div class="field field-search">
+            <label for="gr-status">Xem</label>
+            <select id="gr-status">
+              <option value="Chờ chấm">Bài chờ chấm</option>
+              <option value="Đã chấm">Bài đã chấm</option>
+              <option value="all">Tất cả bài nộp</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="state state-loading" id="gr-state"><p class="state-title">Đang tải bài nộp…</p></div>
+
+      <div class="split-2" id="gr-body" hidden>
+        <section class="panel" aria-labelledby="h-queue">
+          <div class="panel-head">
+            <h2 class="panel-title" id="h-queue">Hàng đợi bài nộp</h2>
+            <span class="meta-note" id="queue-count">—</span>
+          </div>
+          <div class="panel-body">
+            <ul class="queue-list" id="queue-list"></ul>
+          </div>
+          <p class="panel-foot">Điểm và nhận xét lưu ngay trên máy bạn, sinh viên thấy khi mở lại bài.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="h-detail">
+          <div class="panel-head">
+            <h2 class="panel-title" id="h-detail">Bài làm của sinh viên</h2>
+            <span class="tag tag-warn" id="detail-status">—</span>
+          </div>
+          <div class="panel-body" id="detail-body"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/teacher-grading.js"></script>
+</body>
+</html>

@@ -1061,6 +1061,42 @@ a:hover {
   margin-bottom: 14px;
 }
 
+/* Bốn màn trạng thái cấp trang — dùng chung cho mọi vai trò. */
+.state[hidden] {
+  display: none;
+}
+
+.state-loading {
+  border-style: solid;
+  border-color: var(--green-200);
+}
+
+.state-empty {
+  border-style: solid;
+  border-color: var(--border);
+  background: #f8fafc;
+}
+
+.state-error {
+  border-style: solid;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.state-error .state-title {
+  color: #991b1b;
+}
+
+.state-success {
+  border-style: solid;
+  border-color: var(--green-200);
+  background: var(--green-50);
+}
+
+.state-success .state-title {
+  color: var(--green-800);
+}
+
 .site-footer {
   margin-top: 24px;
   padding: 52px 0 0;

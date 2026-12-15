@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="description" content="Cẩm nang tái chế GreenLesson: tra cứu loại chất thải, xem quy trình xử lý từng dạng và khả năng tái chế." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#15803d" />
+  <title>Cẩm nang tái chế – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/sv1.css" />
+</head>
+<body class="visitor-page guide-page">
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+  <header id="app-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container app-shell">
+      <aside id="app-side" aria-label="Chức năng khách tham quan"></aside>
+
+      <div class="app-main">
+        <section class="section track-hero">
+          <div>
+            <p class="eyebrow">Màn 3 · Khán giả: Khách</p>
+            <h1 class="page-title">Cẩm nang tái chế</h1>
+            <p class="section-sub">
+              Tìm loại chất thải rồi bấm vào thẻ để mở quy trình xử lý từng bước. Chỉ nội dung đã được
+              quản trị viên duyệt mới hiển thị ở đây.
+            </p>
+            <p class="track-hero-meta">
+              <span class="track-chip" id="guide-count">Đang tải cẩm nang…</span>
+              <span class="model-note">Mẹo: gõ "pin", "nhựa", "giấy" hoặc "thủy tinh".</span>
+            </p>
+            <p class="hero-actions">
+              <a class="btn btn-ghost btn-sm" href="../index.html">← Trang chủ</a>
+              <a class="btn btn-ghost btn-sm" href="visitor-air-quality-news.html">Bản tin ô nhiễm</a>
+            </p>
+          </div>
+        </section>
+
+        <section class="section" id="cam-nang">
+          <div>
+            <form class="search-bar" id="guide-search-form">
+              <label for="guide-search">Tìm loại chất thải</label>
+              <input id="guide-search" type="search" name="q" autocomplete="off"
+                     placeholder="Ví dụ: chai nhựa, pin, hộp sữa giấy…" aria-describedby="guide-count" />
+              <button class="btn btn-primary btn-sm" type="submit">Tìm</button>
+            </form>
+            <div class="filter-bar" id="guide-chips" role="group" aria-label="Gợi ý từ khóa nhanh"></div>
+            <div id="guide-list" class="guide-grid" aria-live="polite" aria-busy="true"></div>
+          </div>
+        </section>
+
+        <section class="section section-tint" id="thung-rac">
+          <div>
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Bốn thùng rác ở ký túc xá</h2>
+                <p class="section-sub">Quy trình chỉ hiệu quả nếu phân loại đúng tại nguồn.</p>
+              </div>
+            </div>
+            <ul class="teaser-bins">
+              <li class="teaser-chip teaser-organic"><strong>Rác hữu cơ</strong><span>Cơm thừa, vỏ quả, lá cây</span></li>
+              <li class="teaser-chip teaser-recycle"><strong>Rác tái chế</strong><span>Chai PET, carton, lon nhôm</span></li>
+              <li class="teaser-chip teaser-residual"><strong>Rác còn lại</strong><span>Khăn giấy, hộp xốp, nilon bẩn</span></li>
+              <li class="teaser-chip teaser-hazard"><strong>Nguy hại</strong><span>Pin, bóng đèn, thuốc hết hạn</span></li>
+            </ul>
+            <p class="teaser-actions">
+              <a class="btn btn-primary" href="visitor-recycle-game.html">Luyện phân loại · trò chơi 60 giây</a>
+              <a class="btn btn-ghost" href="student-recycle-sim.html">Mở mô phỏng 3 thùng (sinh viên)</a>
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script src="../js/shell.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/modules/api-compat.js"></script>
+  <script src="../js/session.js"></script>
+  <script src="../js/modules/ui.js"></script>
+  <script src="../js/guide-page.js"></script>
+</body>
+</html>

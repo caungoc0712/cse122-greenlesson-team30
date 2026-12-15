@@ -419,12 +419,46 @@
   ];
 
   let progress = loadProgress();
+  let storageBlocked = false;
+
+  /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
+  const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+  const stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  const stateErrorText = document.getElementById('track-state-error');
+
+  function showState(kind, detail) {
+    stateBoxes.forEach((box) => {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (kind === 'error' && stateErrorText && detail) stateErrorText.textContent = detail;
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: () => showState(''),
+    flash(kind, detail) {
+      showState(kind, detail);
+      setTimeout(() => showState(''), 4000);
+    },
+  };
+
+  stateBoxes.forEach((box) => {
+    const retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', () => window.location.reload());
+  });
+
+  const demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some((box) => box.getAttribute('data-page-state') === demoState)) {
+    showState(demoState);
+  }
 
   function loadProgress() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
       return raw && typeof raw === 'object' ? raw : {};
     } catch (error) {
+      storageBlocked = true;
       return {};
     }
   }
@@ -434,6 +468,7 @@
       localStorage.setItem(STORE_KEY, JSON.stringify(progress));
     } catch (error) {
       /* Trình duyệt chặn bộ nhớ cục bộ thì tiến độ chỉ giữ trong phiên. */
+      storageBlocked = true;
     }
   }
 
@@ -477,7 +512,13 @@
         btn.addEventListener('click', () => setStep(panel, btn.dataset.step));
       });
       const start = panel.querySelector('[data-go-quiz]');
-      if (start) start.addEventListener('click', () => setStep(panel, 'quiz'));
+      if (start) start.addEventListener('click', () => {
+        showState('loading');
+        setTimeout(() => {
+          setStep(panel, 'quiz');
+          showState('');
+        }, 260);
+      });
     });
   }
 
@@ -605,7 +646,11 @@
     const host = document.getElementById('quiz-' + index);
     const questions = QUIZ[index];
     const panel = host ? host.closest('.track-panel') : null;
-    if (!host || !questions) return;
+    if (!host) return;
+    if (!questions || !questions.length) {
+      showState('empty');
+      return;
+    }
 
     let cursor = 0;
     let correct = 0;
@@ -742,6 +787,7 @@
 
       progress[index] = { correct, total: questions.length, done: true };
       saveProgress();
+      if (passed) window.GLPageState.flash('success');
       updateChip(index, progress[index]);
       updateSummary();
     }
@@ -760,12 +806,18 @@
     purgeStale();
 
     if (pageTrack && QUIZ[pageTrack]) {
+      showState('loading');
       initSteps();
       initBand();
       initCod();
       renderQuiz(pageTrack);
       updateChip(pageTrack, progress[pageTrack]);
       updateSummary();
+      if (storageBlocked) {
+        showState('error', 'Trình duyệt chặn bộ nhớ cục bộ nên tiến độ làm bài chỉ giữ trong phiên này, sang trang khác sẽ mất.');
+      } else {
+        showState('');
+      }
       return;
     }
 

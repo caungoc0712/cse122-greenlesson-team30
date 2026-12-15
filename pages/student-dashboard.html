@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Bảng điều khiển sinh viên GreenLesson: tiến độ học, điểm bài tập, cảnh báo AQI theo ngưỡng và danh sách bài sắp tới hạn." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Bảng điều khiển sinh viên – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/sv1.css" />
+</head>
+<body class="student-page dashboard-page">
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+  <header id="app-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container app-shell">
+      <aside id="app-side" aria-label="Chức năng sinh viên"></aside>
+
+      <div class="app-main student-main">
+        <div class="state access-gate" id="access-gate" hidden></div>
+
+        <div id="page-content">
+          <p class="hero-actions">
+            <a class="btn btn-ghost btn-sm" href="../index.html">← Trang khách</a>
+            <a class="btn btn-ghost btn-sm" href="#diem-cua-toi">Điểm của tôi</a>
+          </p>
+
+          <section class="section student-hero">
+            <div>
+              <p class="eyebrow">Màn 4 · Vai trò: Sinh viên</p>
+              <h1 class="page-title" id="student-greeting">Chào bạn</h1>
+              <p class="section-sub">
+                Tóm tắt hôm nay: tiến độ học, điểm bài tập, cảnh báo chất lượng không khí và các bài sắp tới hạn.
+              </p>
+            </div>
+            <p class="hero-actions">
+              <a class="btn btn-primary btn-sm" href="student-lesson-view.html">Đọc bài giảng</a>
+              <a class="btn btn-ghost btn-sm" href="student-sensor-dashboard.html">Số liệu cảm biến</a>
+            </p>
+          </section>
+
+          <section class="section" id="can-bao">
+            <div class="banner-slot" id="aqi-banner" aria-live="polite" aria-busy="true"></div>
+          </section>
+
+          <section class="section" id="hom-nay">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Chỉ số hôm nay</h2>
+                <p class="section-sub">Tính từ tiến độ chặng học, bài tập đã chấm và số liệu cảm biến mới nhất.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" id="reset-local">Khôi phục dữ liệu mẫu</button>
+            </div>
+            <div class="kpi-grid" id="kpi-cards" aria-live="polite" aria-busy="true"></div>
+          </section>
+
+          <section class="section" id="bai-tap">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Bài tập sắp tới hạn</h2>
+                <p class="section-sub">Trạng thái lấy từ bản nộp của bạn: Chưa làm · Đang làm · Đã nộp · Đã chấm · Bị trả lại.</p>
+              </div>
+            </div>
+            <div id="exercise-list" class="table-slot" aria-live="polite" aria-busy="true"></div>
+          </section>
+
+          <section class="section" id="diem-cua-toi">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Bài giảng và điểm</h2>
+                <p class="section-sub">Bài giảng đã xuất bản kèm trạng thái hoàn thành của bạn.</p>
+              </div>
+            </div>
+            <div id="lesson-list" class="lesson-grid" aria-live="polite" aria-busy="true"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script src="../js/shell.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/modules/api-compat.js"></script>
+  <script src="../js/session.js"></script>
+  <script src="../js/modules/aqi.js"></script>
+  <script src="../js/modules/ui.js"></script>
+  <script src="../js/modules/access.js"></script>
+  <script src="../js/student-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+/* Trang trung tâm demo (không thuộc 24 màn) — dùng biến màu của css/style.css. */
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.quick-card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--green-50);
+}
+
+.quick-card.is-current {
+  border-color: var(--green-600);
+  box-shadow: var(--shadow-soft);
+}
+
+.quick-id {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green-800);
+}
+
+.quick-mail {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.quick-owner {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hub-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.hub-group {
+  margin-top: 26px;
+}
+
+.hub-group:first-child {
+  margin-top: 4px;
+}
+
+.hub-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hub-group-head h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--green-800);
+}
+
+.hub-group-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.screen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+a.screen-card:hover,
+a.screen-card:focus-visible {
+  border-color: var(--green-200);
+  background: var(--green-50);
+  outline: none;
+}
+
+.screen-card.is-missing {
+  border-style: dashed;
+  background: repeating-linear-gradient(135deg, var(--green-50), var(--green-50) 12px, var(--white) 12px, var(--white) 24px);
+  color: var(--muted);
+  cursor: progress;
+}
+
+.screen-card.is-checking {
+  opacity: .7;
+}
+
+.screen-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.screen-no {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.screen-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.screen-file {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.screen-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.screen-owner {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--green-100);
+  color: var(--green-800);
+  font-weight: 600;
+}
+
+.notes-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.note-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--green-50);
+}
+
+.note-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--green-800);
+}
+
+.note-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.note-card code {
+  font-size: 12.5px;
+  color: var(--green-800);
+}
+
+@media (max-width: 760px) {
+  .screen-grid {
+    grid-template-columns: 1fr;
+  }
+}

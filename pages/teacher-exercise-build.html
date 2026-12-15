@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tạo bài tập nhiều bước · GreenLesson</title>
+<meta name="description" content="Giảng viên dựng bài tập tình huống nhiều bước cho GreenLesson: thêm bớt và sắp xếp bước, nhập rubric, xem trước đề bài như sinh viên thấy." />
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+<link rel="stylesheet" href="../css/app.css" />
+<link rel="stylesheet" href="../css/teacher.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header id="app-header" class="site-header"></header>
+
+<main id="main">
+  <div class="container app-shell">
+    <aside id="app-side" aria-label="Chức năng giảng viên"></aside>
+
+    <div class="app-main">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Màn 11 · Vai trò: Giảng viên · dữ liệu demo</p>
+          <h1 id="build-title">Tạo bài tập</h1>
+          <p id="build-sub">Bài gồm nhiều bước, mỗi bước có gợi ý riêng cho sinh viên.</p>
+        </div>
+        <div class="page-actions">
+          <div class="field field-search">
+            <label for="pick-existing">Mở bài đang có để sửa</label>
+            <select id="pick-existing" class="picker-input"></select>
+          </div>
+          <button class="btn btn-primary btn-sm" type="button" id="reset-form">＋ Bài mới</button>
+        </div>
+      </div>
+
+      <div class="state state-loading" id="build-state"><p class="state-title">Đang tải mẫu bài tập…</p></div>
+
+      <div class="split-2" id="builder" hidden>
+        <section class="panel" aria-labelledby="h-form">
+          <div class="panel-head">
+            <h2 class="panel-title" id="h-form">Thông tin bài tập</h2>
+            <span class="meta-note" id="saved-at">Chưa lưu</span>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="b-title">Tiêu đề bài tập</label>
+              <input id="b-title" type="text" autocomplete="off" placeholder="Phân tích AQI ba ngày gần nhất" />
+              <p class="field-error" id="e-title" role="alert"></p>
+            </div>
+
+            <div class="split-2">
+              <div class="field">
+                <label for="b-due">Hạn nộp</label>
+                <input id="b-due" type="date" />
+                <p class="field-error" id="e-due" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="b-topic">Chặng học gắn bài</label>
+                <select id="b-topic">
+                  <option value="Ô nhiễm không khí">Ô nhiễm không khí</option>
+                  <option value="Nước và sinh thái">Nước và sinh thái</option>
+                  <option value="Biến đổi khí hậu">Biến đổi khí hậu</option>
+                  <option value="Tái chế">Tái chế</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="b-scenario">Tình huống dẫn dắt</label>
+              <textarea id="b-scenario" rows="3" placeholder="Trường bạn nằm cạnh trục đường đông xe, phụ huynh lo lắng về bụi mịn…"></textarea>
+            </div>
+
+            <div class="field">
+              <span class="field-label" id="steps-label">Các bước làm bài</span>
+              <p class="hint meta-note">Mỗi bước cần một câu hỏi. Dùng nút mũi tên để đổi thứ tự hiển thị cho sinh viên.</p>
+              <div class="stack" id="steps-list" role="group" aria-labelledby="steps-label"></div>
+              <p class="field-error" id="e-steps" role="alert"></p>
+              <div class="row-actions">
+                <button class="btn btn-ghost btn-sm" type="button" id="add-step">＋ Thêm bước</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="b-rubric">Rubric (chia thang 10 điểm)</label>
+              <input id="b-rubric" type="text" autocomplete="off" placeholder="Đúng dữ liệu 3đ · Lập luận 4đ · Giải pháp khả thi 3đ" />
+              <p class="field-error" id="e-rubric" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="b-solution">Gợi ý lời giải cho giảng viên</label>
+              <textarea id="b-solution" rows="3" placeholder="Nêu ý chính từng bước để đối chiếu khi chấm."></textarea>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <div class="row-actions">
+              <button class="btn btn-primary btn-sm" type="button" id="save-draft">Lưu nháp</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="publish">Xuất bản</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="archive-ex" hidden>Lưu trữ bài này</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel preview-pane" aria-labelledby="h-preview">
+          <div class="panel-head">
+            <h2 class="panel-title" id="h-preview">Xem trước như sinh viên</h2>
+            <span class="tag tag-warn" id="pv-status">Nháp</span>
+          </div>
+          <div class="panel-body">
+            <h3 class="page-title" id="pv-title">Chưa đặt tiêu đề</h3>
+            <p class="meta-note" id="pv-meta">—</p>
+            <p id="pv-scenario" class="lead">Tình huống dẫn dắt sẽ hiển thị ở đây.</p>
+            <div id="pv-steps"></div>
+            <div class="rubric-box" id="pv-rubric">Rubric chưa được điền.</div>
+            <p class="hint hint-note" id="pv-solution">Phần gợi ý lời giải chỉ giảng viên thấy, không hiển thị cho sinh viên.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer" class="site-footer"></footer>
+
+<script src="../js/shell.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/teacher-exercise-build.js"></script>
+</body>
+</html>

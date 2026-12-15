@@ -1,0 +1,535 @@
+/* ============================================================
+   admin.css — riêng cho ba màn quản trị (14 · 15 · 16)
+   Chỉ dùng biến màu đã khai báo ở style.css / app.css.
+   Không có quy tắc nào nằm trong <style> của trang HTML.
+   ============================================================ */
+
+.app-main {
+  min-width: 0;
+}
+
+/* ---------- biểu đồ cột thuần CSS ---------- */
+
+.bars {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding-top: 4px;
+  list-style: none;
+}
+
+.bar-col {
+  flex: 1 1 0;
+  min-width: 26px;
+}
+
+.bar-track {
+  display: flex;
+  align-items: flex-end;
+  height: 132px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, rgba(21, 128, 61, 0.05), rgba(21, 128, 61, 0.09));
+}
+
+.bar-fill {
+  width: 100%;
+  height: 0;
+  border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(180deg, var(--green-500), var(--green-700));
+  transition: height .45s ease;
+}
+
+.bar-col.is-zero .bar-fill {
+  min-height: 4px;
+  background: var(--green-200);
+}
+
+.bar-val {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--green-800);
+}
+
+.bar-lab {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.bar-note {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* dải phân bố vai trò + tiến độ duyệt */
+
+.dist {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  list-style: none;
+}
+
+.dist-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.dist-row b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dist-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--green-100);
+  overflow: hidden;
+}
+
+.dist-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--green-600);
+  transition: width .45s ease;
+}
+
+.dist-warn .dist-bar span {
+  background: #d97706;
+}
+
+/* ---------- danh sách việc cần xử lý ---------- */
+
+.todo {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--green-50);
+  font-size: 14px;
+}
+
+.todo-item.is-bad {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.todo-item.is-warn {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+
+.todo-text {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.todo-text b {
+  color: var(--green-800);
+}
+
+/* ---------- khối cảnh báo trạm ngừng ---------- */
+
+.alert-card {
+  border-color: #fde68a;
+}
+
+.alert-card .panel-head {
+  background: #fffbeb;
+}
+
+[data-theme="dark"] .alert-card .panel-head {
+  background: #2a2110;
+}
+
+.alert-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alert-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #fde68a;
+  font-size: 14px;
+}
+
+.alert-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* ---------- ô tìm kiếm nhanh dạng nhấn Enter ---------- */
+
+.jump {
+  display: grid;
+  gap: 6px;
+  min-width: 210px;
+  margin: 0;
+}
+
+.jump input {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.jump-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.jump-hint:not(:empty) {
+  color: #b91c1c;
+}
+
+/* ---------- biểu mẫu nhiều trường ---------- */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 18px;
+}
+
+.form-grid .field {
+  margin-top: 12px;
+}
+
+.form-grid .field.wide {
+  grid-column: 1 / -1;
+}
+
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.field select:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--green-500);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+  outline: none;
+}
+
+.field.has-error select,
+.field.has-error textarea {
+  border-color: #dc2626;
+}
+
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.field-check input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--green-700);
+}
+
+.check-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.check-inline input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green-700);
+}
+
+/* chọn nhanh vai trò khi tạo tài khoản */
+
+.role-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.role-pick .chip {
+  cursor: pointer;
+}
+
+/* ---------- ô tên trong bảng ---------- */
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+}
+
+.user-cell .avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+.user-name {
+  display: block;
+  font-weight: 600;
+}
+
+.user-mail {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.cell-strong {
+  font-weight: 600;
+}
+
+/* ---------- hàng tự chọn được (hàng bảng / thẻ) ---------- */
+
+.data-table tr[data-pick] {
+  cursor: pointer;
+}
+
+.data-table tbody tr[data-pick].is-picked,
+.tip-card.is-picked {
+  background: var(--green-100);
+  box-shadow: inset 3px 0 0 var(--green-700);
+}
+
+.pick-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ---------- hộp xem trước hướng dẫn ---------- */
+
+.preview-title {
+  margin: 0 0 6px;
+  font-size: 19px;
+  color: var(--green-800);
+}
+
+.preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.preview-block + .preview-block {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
+.preview-label {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.preview-text {
+  margin: 0;
+  font-size: 15px;
+}
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow li {
+  padding: 6px 12px;
+  border: 1px solid var(--green-200);
+  border-radius: 999px;
+  background: var(--green-50);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--green-800);
+}
+
+.flow-sep {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.reject-box {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  background: #fef2f2;
+}
+
+.reject-box .field {
+  margin: 0;
+}
+
+[data-theme="dark"] .reject-box {
+  background: #2a1616;
+}
+
+.reason-text {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid #f59e0b;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 14px;
+}
+
+[data-theme="dark"] .reason-text {
+  background: #2a2110;
+  color: #fcd34d;
+}
+
+/* ---------- lịch sử thao tác ---------- */
+
+.log {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--border);
+  font-size: 14px;
+}
+
+.log-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.log-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--green-600);
+}
+
+.log-item.is-warn .log-dot {
+  background: #d97706;
+}
+
+.log-item.is-bad .log-dot {
+  background: #dc2626;
+}
+
+.log-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.log-time {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- xác nhận hai bước ---------- */
+
+.confirm-arm {
+  border-color: #f59e0b;
+  background: #fff7ed;
+  color: #92400e;
+}
+
+[data-theme="dark"] .confirm-arm {
+  background: #2a2110;
+  color: #fcd34d;
+}
+
+/* ---------- thu màn hình ---------- */
+
+@media (max-width: 760px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bar-track {
+    height: 104px;
+  }
+
+  .dist-row {
+    grid-template-columns: 84px minmax(0, 1fr) 40px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 520px) {
+  .bars {
+    gap: 5px;
+  }
+
+  .bar-col {
+    min-width: 20px;
+  }
+
+  .bar-lab {
+    font-size: 10.5px;
+  }
+
+  .user-cell {
+    min-width: 160px;
+  }
+}
