@@ -74,7 +74,24 @@
                 <p class="section-sub">Bài giảng đã xuất bản kèm trạng thái hoàn thành của bạn.</p>
               </div>
             </div>
-            <div id="lesson-list" class="lesson-grid" aria-live="polite" aria-busy="true"></div>
+            <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+              <p class="state-title">Đang tải bài giảng và điểm của bạn…</p>
+              <p class="state-text">Đọc danh sách bài giảng đã xuất bản cùng tiến độ học trên máy bạn.</p>
+            </div>
+            <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+              <p class="state-title">Chưa có bài giảng nào để học</p>
+              <p class="state-text">Giảng viên chưa xuất bản bài giảng nào, nên mục này trống. Bài Nháp chỉ quản trị viên xem được.</p>
+            </div>
+            <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+              <p class="state-title">Không đọc được dữ liệu học tập</p>
+              <p class="state-text">Trình duyệt chặn bộ nhớ cục bộ hoặc kho demo của nhóm chưa nạp xong.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+            </div>
+            <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+              <p class="state-title">Đã cập nhật bảng điều khiển</p>
+              <p class="state-text">Chỉ số hôm nay, bài tập sắp tới hạn và danh sách bài giảng bên dưới là dữ liệu vừa tải.</p>
+            </div>
+            <div id="lesson-list" class="lesson-grid" data-state-host aria-live="polite" aria-busy="true"></div>
           </section>
         </div>
       </div>

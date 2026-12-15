@@ -111,12 +111,14 @@ const GreenLessonNewsPage = (() => {
       shown = 0;
       if (count) count.textContent = '0 bản tin trong ' + span;
       renderMore(0);
+      if (window.GLPageState && rows.length) window.GLPageState.show('empty');
       ui.empty(list, 'Không có bản tin khớp bộ lọc', 'Thử đổi khu vực, khoảng thời gian hoặc bỏ lọc mức AQI.', {
         actionLabel: 'Xóa bộ lọc',
         onAction: resetFilters,
       });
       return;
     }
+    if (window.GLPageState) window.GLPageState.clear();
     const page = items.slice(0, shown);
     if (count) count.textContent = items.length + ' bản tin trong ' + span + ' · đang hiển thị ' + page.length;
     ui.clear(list);
@@ -137,6 +139,7 @@ const GreenLessonNewsPage = (() => {
   }
 
   async function load() {
+    if (window.GLPageState) window.GLPageState.show('loading');
     ui.loading(list, 6);
     if (bands) ui.loading(bands, 5, 'row');
     try {
@@ -144,7 +147,9 @@ const GreenLessonNewsPage = (() => {
       renderBands();
       await fillAreas();
       render();
+      if (rows.length && window.GLPageState) window.GLPageState.flash('success');
     } catch (error) {
+      if (window.GLPageState) window.GLPageState.show('error');
       ui.error(list, error && error.message ? error.message : 'Không đọc được dữ liệu cảm biến.', load);
       if (bands) bands.textContent = '';
     }
@@ -190,6 +195,40 @@ const GreenLessonNewsPage = (() => {
   }
 
   load();
+
+  /* ----- bốn màn trạng thái của trang (xem docs/screen-list.md, mục trạng thái) ----- */
+  var stateHost = document.querySelector('[data-state-host]');
+  var stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  var DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+
+
+  function showState(kind) {
+    stateBoxes.forEach(function (box) {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (stateHost) stateHost.hidden = Boolean(kind);
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: function () { showState(''); },
+    flash: function (kind) {
+      showState(kind);
+      setTimeout(showState.bind(null, ''), 2500);
+    },
+  };
+
+  stateBoxes.forEach(function (box) {
+    var retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', function () { window.location.reload(); });
+  });
+
+  var demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some(function (b) { return b.getAttribute('data-page-state') === demoState; })) {
+    showState(demoState);
+  }
+
   return { reload: load };
 })();
 

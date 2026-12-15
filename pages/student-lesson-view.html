@@ -49,7 +49,24 @@
               <div class="lesson-switch" id="lesson-switch" aria-live="polite"></div>
             </nav>
 
-            <article class="lesson-body" id="lesson-body" aria-live="polite" aria-busy="true"></article>
+            <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+              <p class="state-title">Đang tải nội dung bài giảng…</p>
+              <p class="state-text">Đọc từng mục, quiz và thông tin cập nhật của bài giảng từ kho demo của nhóm.</p>
+            </div>
+            <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+              <p class="state-title">Bài giảng chưa có mục nội dung nào</p>
+              <p class="state-text">Giảng viên chưa điền phần thân cho bài này, nên khung đọc đang trống. Vào bảng điều khiển để mở bài khác.</p>
+            </div>
+            <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+              <p class="state-title">Không mở được bài giảng này</p>
+              <p class="state-text">Đường dẫn bài giảng không tồn tại, hoặc trình duyệt chặn bộ nhớ cục bộ nên kho demo chưa nạp.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+            </div>
+            <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+              <p class="state-title">Bài giảng sẵn sàng để học</p>
+              <p class="state-text">Cuộn trang để mục lục tự đánh dấu mục đã đọc; bấm "Đánh dấu hoàn thành" khi học xong.</p>
+            </div>
+            <article class="lesson-body" id="lesson-body" data-state-host aria-live="polite" aria-busy="true"></article>
           </section>
 
           <section class="section" id="quiz">

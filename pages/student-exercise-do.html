@@ -54,7 +54,24 @@
               <ol class="stepper-rail" id="stepper-rail" role="list"></ol>
               <p class="widget-title">Bài tập đang mở</p>
               <div class="exercise-switch" id="exercise-list" aria-live="polite"></div>
-              <div class="stepper-panels" id="stepper-panels" aria-live="polite" aria-busy="true"></div>
+              <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+                <p class="state-title">Đang tải các bước của bài tập…</p>
+                <p class="state-text">Đọc đề tình huống, tiêu chí chấm và bản nộp trước đó của bạn từ kho demo.</p>
+              </div>
+              <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+                <p class="state-title">Chưa có câu hỏi nào được mở</p>
+                <p class="state-text">Giảng viên chưa tạo bước làm bài cho bài tập này, nên khung trả lời đang trống.</p>
+              </div>
+              <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+                <p class="state-title">Không mở được bài tập này</p>
+                <p class="state-text">Mã bài tập trong đường dẫn không tồn tại, hoặc trình duyệt chặn bộ nhớ cục bộ.</p>
+                <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+              </div>
+              <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+                <p class="state-title">Đã ghi nhận bản nộp của bạn</p>
+                <p class="state-text">Bài chuyển sang trạng thái chờ giảng viên chấm; bạn vẫn xem lại được từng bước đã trả lời.</p>
+              </div>
+              <div class="stepper-panels" id="stepper-panels" data-state-host aria-live="polite" aria-busy="true"></div>
               <div class="stepper-actions">
                 <button class="btn btn-ghost" type="button" id="step-prev">← Quay lại</button>
                 <button class="btn btn-primary" type="button" id="step-next">Tiếp theo →</button>

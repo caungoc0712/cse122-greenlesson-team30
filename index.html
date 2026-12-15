@@ -314,7 +314,24 @@
           <button class="chip" type="button" data-level="ratxau" aria-pressed="false">Rất không tốt</button>
           <button class="chip" type="button" data-level="nguyhai" aria-pressed="false">Nguy hại</button>
         </div>
-        <div id="news-list" class="news-grid" aria-live="polite" aria-busy="true"></div>
+        <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+          <p class="state-title">Đang tải bản tin chất lượng không khí…</p>
+          <p class="state-text">Trang đang gọi nguồn mô hình Open-Meteo để xếp hạng 5 đô thị có US AQI cao nhất.</p>
+        </div>
+        <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+          <p class="state-title">Chưa có thành phố nào khớp bộ lọc</p>
+          <p class="state-text">Nguồn dữ liệu chưa trả bản ghi hợp lệ cho mức AQI bạn chọn. Bấm chip "Tất cả" để xem đủ danh sách.</p>
+        </div>
+        <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+          <p class="state-title">Không đọc được bản tin chất lượng không khí</p>
+          <p class="state-text">Máy tính đang ngoại tuyến, trình duyệt chặn truy cập mạng, hoặc kho dữ liệu dự phòng của nhóm chưa nạp.</p>
+          <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+        </div>
+        <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+          <p class="state-title">Đã cập nhật bản tin mới nhất</p>
+          <p class="state-text">Danh sách và biểu đồ AQI theo giờ đang hiển thị số liệu vừa tải xong từ nguồn mô hình.</p>
+        </div>
+        <div id="news-list" class="news-grid" data-state-host aria-live="polite" aria-busy="true"></div>
         <section id="aqi-hourly" class="hourly-panel" aria-labelledby="hourly-title">
           <div class="hourly-head">
             <div>

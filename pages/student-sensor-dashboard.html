@@ -79,7 +79,24 @@
               </div>
               <a class="btn btn-ghost btn-sm" href="student-lesson-view.html?lessonId=l1">Ôn lại ngưỡng AQI</a>
             </div>
-            <div class="chart-wrap" id="chart-wrap" aria-busy="true">
+            <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+              <p class="state-title">Đang tải chuỗi số liệu cảm biến…</p>
+              <p class="state-text">Gộp điểm đo của các trạm rồi vẽ dải ngưỡng AQI theo thời gian.</p>
+            </div>
+            <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+              <p class="state-title">Không có điểm đo nào khớp bộ lọc</p>
+              <p class="state-text">Trạm đang chọn không có số liệu trong khoảng "Từ ngày" đến "Đến ngày". Bấm chip "Toàn bộ" để mở rộng khoảng.</p>
+            </div>
+            <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+              <p class="state-title">Không đọc được số liệu cảm biến</p>
+              <p class="state-text">Trình duyệt chặn bộ nhớ cục bộ hoặc kho demo của nhóm chưa nạp nên bảng trống.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+            </div>
+            <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+              <p class="state-title">Đã hiển thị chuỗi số liệu mới nhất</p>
+              <p class="state-text">Biểu đồ, KPI và bảng dưới đây dùng đúng bộ lọc trạm và khoảng thời gian bạn đang chọn.</p>
+            </div>
+            <div class="chart-wrap" id="chart-wrap" data-state-host aria-busy="true">
               <canvas id="aqi-chart" class="chart-canvas" aria-describedby="chart-help"></canvas>
               <div class="chart-tooltip" id="chart-tooltip" role="status" hidden></div>
             </div>

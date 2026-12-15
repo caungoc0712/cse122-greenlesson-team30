@@ -203,6 +203,10 @@ const GreenLessonSensorDashboard = (() => {
 
   function render() {
     const rows = filtered();
+    if (window.GLPageState) {
+      if (!readings.length || !rows.length) window.GLPageState.show('empty');
+      else window.GLPageState.clear();
+    }
     renderKpi(rows);
     renderChart(rows);
     renderTable(rows);
@@ -337,6 +341,7 @@ const GreenLessonSensorDashboard = (() => {
       if (stationSelect) stationSelect.value = keepStation;
       if (visibleNow(saved.time, saved.sensorId)) render();
       else applyQuick('all');
+      if (window.GLPageState) window.GLPageState.flash('success');
     } catch (error) {
       ui.message(formMessage, 'error', error && error.message ? error.message : 'Không lưu được số liệu.');
     } finally {
@@ -346,6 +351,7 @@ const GreenLessonSensorDashboard = (() => {
   }
 
   async function load() {
+    if (window.GLPageState) window.GLPageState.show('loading');
     ui.loading(kpiBox, 4);
     ui.loading(tableBox, 4, 'row');
     if (chartBox) ui.busy(chartBox, true);
@@ -355,8 +361,10 @@ const GreenLessonSensorDashboard = (() => {
       renderLegend();
       applyDefaults();
       render();
+      if (readings.length && window.GLPageState) window.GLPageState.flash('success');
       if (chartBox) ui.busy(chartBox, false);
     } catch (error) {
+      if (window.GLPageState) window.GLPageState.show('error');
       const message = error && error.message ? error.message : 'Không đọc được số liệu cảm biến.';
       ui.error(tableBox, message, load);
       ui.clear(kpiBox);
@@ -402,6 +410,40 @@ const GreenLessonSensorDashboard = (() => {
   if (lockNote) lockNote.hidden = canEdit;
 
   load();
+
+  /* ----- bốn màn trạng thái của trang (xem docs/screen-list.md, mục trạng thái) ----- */
+  var stateHost = document.querySelector('[data-state-host]');
+  var stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  var DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+
+
+  function showState(kind) {
+    stateBoxes.forEach(function (box) {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (stateHost) stateHost.hidden = Boolean(kind);
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: function () { showState(''); },
+    flash: function (kind) {
+      showState(kind);
+      setTimeout(showState.bind(null, ''), 2500);
+    },
+  };
+
+  stateBoxes.forEach(function (box) {
+    var retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', function () { window.location.reload(); });
+  });
+
+  var demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some(function (b) { return b.getAttribute('data-page-state') === demoState; })) {
+    showState(demoState);
+  }
+
   return { reload: load };
 })();
 
