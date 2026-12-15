@@ -1,30 +1,346 @@
 const GreenLessonAPI = (() => {
   const REMOTE_BASE = 'http://localhost:3000';
   const CACHE_KEY = 'greenlesson-db-v1';
+  const AIR_CACHE_KEY = 'greenlesson-air-quality-v1';
   const LOCAL_USERS_KEY = 'greenlesson-registered-users';
+  const AIR_REFRESH_SECONDS = 15 * 60;
+  const AIR_REQUEST_TIMEOUT = 9000;
+  const AIR_MAX_AGE_MS = 48 * 60 * 60 * 1000;
+  const AIR_MAX_FUTURE_MS = 2 * 60 * 60 * 1000;
+  const AIR_TOP_CITY_COUNT = 5;
+  const AIR_HOURLY_PAST_HOURS = 12;
+  const AIR_HOURLY_FUTURE_HOURS = 12;
+  const AIR_HOURLY_POINT_COUNT = AIR_HOURLY_PAST_HOURS + 1 + AIR_HOURLY_FUTURE_HOURS;
   const SITE_ROOT = (() => {
     const script = document.currentScript;
     if (script && script.src) return new URL('..', script.src).href;
     return new URL(location.pathname.replace(/\/pages\/[^/]*$/, '/'), location.origin).href;
   })();
   const DB_URL = new URL('assets/data/db.json', SITE_ROOT).href;
+  const AIR_CITIES_URL = new URL('assets/data/air-quality-cities.json', SITE_ROOT).href;
+  const AIR_API_URL = new URL('api/air-quality', SITE_ROOT).href;
   const AQI_LEVELS = [
     [50, 'Tốt', 'tot'],
     [100, 'Trung bình', 'tb'],
-    [150, 'Kém', 'kem'],
-    [200, 'Xấu', 'xau'],
+    [150, 'Không tốt cho nhóm nhạy cảm', 'kem'],
+    [200, 'Không tốt', 'xau'],
+    [300, 'Rất không tốt', 'ratxau'],
     [Infinity, 'Nguy hại', 'nguyhai'],
   ];
 
   let mode = null;
   let localDb = null;
+  let airQualityCache = null;
+  let airQualityCachedAt = 0;
+  let airQualityRequest = null;
+  let backendUnavailable = false;
+  let airCityConfig = null;
 
   function classifyAqi(value) {
     const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) return { label: 'Không xác định', key: 'tb' };
     for (const level of AQI_LEVELS) {
       if (n <= level[0]) return { label: level[1], key: level[2] };
     }
     return { label: 'Không xác định', key: 'tb' };
+  }
+
+  function finiteNumber(value, min, max) {
+    if (value == null || value === '' || typeof value === 'boolean') return null;
+    const number = Number(value);
+    return Number.isFinite(number) && number >= min && number <= max ? number : null;
+  }
+
+  function roundOne(value) {
+    return Math.round(value * 10) / 10;
+  }
+
+  function normalizeHourlyPoints(points, recordedTime) {
+    if (!Array.isArray(points) || points.length !== AIR_HOURLY_POINT_COUNT) return [];
+    const currentHour = Math.floor(recordedTime / 3600000) * 3600000;
+    const expectedStart = currentHour - AIR_HOURLY_PAST_HOURS * 3600000;
+    const normalized = [];
+    let validValueCount = 0;
+    for (let index = 0; index < points.length; index += 1) {
+      const point = points[index];
+      if (!point || typeof point !== 'object') return [];
+      const recordedAt = new Date(point.recordedAt);
+      if (
+        Number.isNaN(recordedAt.getTime())
+        || recordedAt.getTime() !== expectedStart + index * 3600000
+      ) return [];
+      const aqi = point.aqi == null ? null : finiteNumber(point.aqi, 0, 1000);
+      if (point.aqi != null && aqi == null) return [];
+      if (aqi != null) validValueCount += 1;
+      let period = 'forecast';
+      if (index < AIR_HOURLY_PAST_HOURS) period = 'past';
+      if (index === AIR_HOURLY_PAST_HOURS) period = 'current';
+      normalized.push({
+        recordedAt: recordedAt.toISOString(),
+        aqi: aqi == null ? null : Math.round(aqi),
+        period,
+      });
+    }
+    return validValueCount ? normalized : [];
+  }
+
+  async function fetchJson(url, timeout = AIR_REQUEST_TIMEOUT) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeout);
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        credentials: new URL(url, location.href).origin === location.origin ? 'same-origin' : 'omit',
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        const error = new Error('Nguồn dữ liệu trả lỗi ' + response.status);
+        error.status = response.status;
+        throw error;
+      }
+      const contentType = response.headers.get('Content-Type') || '';
+      if (!contentType.toLowerCase().includes('application/json')) {
+        const error = new Error('Nguồn dữ liệu không trả JSON');
+        error.endpointUnavailable = true;
+        throw error;
+      }
+      return await response.json();
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  function normalizeAirItem(item, index) {
+    if (!item || typeof item !== 'object') return null;
+    const aqi = finiteNumber(item.aqi, 0, 1000);
+    const pm25 = finiteNumber(item.pm25, 0, 5000);
+    const pm10 = finiteNumber(item.pm10, 0, 5000);
+    const no2 = finiteNumber(item.no2, 0, 5000);
+    const recorded = new Date(item.recordedAt);
+    const recordedTime = recorded.getTime();
+    if (
+      aqi == null
+      || pm25 == null
+      || pm10 == null
+      || no2 == null
+      || !item.recordedAt
+      || Number.isNaN(recordedTime)
+      || recordedTime < Date.now() - AIR_MAX_AGE_MS
+      || recordedTime > Date.now() + AIR_MAX_FUTURE_MS
+    ) return null;
+    const roundedAqi = Math.round(aqi);
+    return {
+      id: String(item.id || 'air-' + index),
+      sensor: String(item.sensor || item.city || 'Đô thị tham chiếu'),
+      location: String(item.location || 'Việt Nam'),
+      aqi: roundedAqi,
+      pm25: roundOne(pm25),
+      pm10: roundOne(pm10),
+      no2: roundOne(no2),
+      recordedAt: recorded.toISOString(),
+      hourly: normalizeHourlyPoints(item.hourly, recordedTime),
+      level: classifyAqi(roundedAqi),
+    };
+  }
+
+  function rankAirItems(items) {
+    if (items.length < AIR_TOP_CITY_COUNT) {
+      throw new Error('Chưa đủ dữ liệu để xếp hạng 5 thành phố');
+    }
+    return items
+      .slice()
+      .sort((left, right) => {
+        const aqiDifference = right.aqi - left.aqi;
+        if (aqiDifference) return aqiDifference;
+        const leftName = left.sensor.toLocaleLowerCase('vi').normalize('NFC');
+        const rightName = right.sensor.toLocaleLowerCase('vi').normalize('NFC');
+        return leftName < rightName ? -1 : leftName > rightName ? 1 : 0;
+      })
+      .slice(0, AIR_TOP_CITY_COUNT)
+      .map((item, index) => ({ ...item, rank: index + 1 }));
+  }
+
+  function normalizeAirPayload(payload) {
+    if (!payload || typeof payload !== 'object' || !Array.isArray(payload.items)) {
+      throw new Error('Dữ liệu chất lượng không khí không hợp lệ');
+    }
+    const validItems = payload.items.map(normalizeAirItem).filter(Boolean);
+    const items = rankAirItems(validItems);
+    const sourceMeta = payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
+    const coverageCount = finiteNumber(sourceMeta.coverageCount, AIR_TOP_CITY_COUNT, 1000);
+    const validCityCount = finiteNumber(sourceMeta.validCityCount, AIR_TOP_CITY_COUNT, 1000);
+    return {
+      items,
+      meta: {
+        source: String(sourceMeta.source || 'Open-Meteo'),
+        provider: String(sourceMeta.provider || 'CAMS Global'),
+        standard: String(sourceMeta.standard || 'US AQI'),
+        modelled: sourceMeta.modelled !== false,
+        isStale: Boolean(sourceMeta.isStale),
+        isFallback: Boolean(sourceMeta.isFallback),
+        fetchedAt: String(sourceMeta.fetchedAt || new Date().toISOString()),
+        refreshAfterSeconds: Number(sourceMeta.refreshAfterSeconds) || AIR_REFRESH_SECONDS,
+        coverageCount: coverageCount == null ? validItems.length : Math.round(coverageCount),
+        validCityCount: validCityCount == null ? validItems.length : Math.round(validCityCount),
+        displayCount: AIR_TOP_CITY_COUNT,
+        rankingMetric: String(sourceMeta.rankingMetric || 'US AQI'),
+        hourlyPastHours: AIR_HOURLY_PAST_HOURS,
+        hourlyFutureHours: AIR_HOURLY_FUTURE_HOURS,
+        hourlyPointCount: AIR_HOURLY_POINT_COUNT,
+        coverageScope: String(sourceMeta.coverageScope || sourceMeta.scope || 'các đô thị tham chiếu tại Việt Nam'),
+        warning: typeof sourceMeta.warning === 'string' ? sourceMeta.warning : '',
+      },
+    };
+  }
+
+  async function loadAirCityConfig() {
+    if (airCityConfig) return airCityConfig;
+    const payload = await fetchJson(AIR_CITIES_URL);
+    const rawCities = payload && Array.isArray(payload.cities) ? payload.cities : [];
+    const ids = new Set();
+    const names = new Set();
+    const coordinates = new Set();
+    const cities = rawCities.map((item) => {
+      if (!item || typeof item !== 'object') return null;
+      const id = String(item.id || '').trim();
+      const name = String(item.name || '').trim();
+      const latitude = finiteNumber(item.latitude, 8, 24.5);
+      const longitude = finiteNumber(item.longitude, 102, 110.5);
+      const nameKey = name.toLocaleLowerCase('vi').normalize('NFC');
+      const coordinateKey = String(latitude) + ',' + String(longitude);
+      if (
+        !id
+        || !name
+        || latitude == null
+        || longitude == null
+        || ids.has(id)
+        || names.has(nameKey)
+        || coordinates.has(coordinateKey)
+      ) return null;
+      ids.add(id);
+      names.add(nameKey);
+      coordinates.add(coordinateKey);
+      return { id, name, latitude, longitude };
+    }).filter(Boolean);
+    if (cities.length < AIR_TOP_CITY_COUNT || cities.length !== rawCities.length) {
+      throw new Error('Danh sách đô thị tham chiếu không hợp lệ');
+    }
+    airCityConfig = {
+      scope: String(payload.scope || 'các đô thị tham chiếu tại Việt Nam'),
+      cities,
+    };
+    return airCityConfig;
+  }
+
+  function buildOpenMeteoUrl(cities) {
+    const url = new URL('https://air-quality-api.open-meteo.com/v1/air-quality');
+    url.searchParams.set('latitude', cities.map((item) => item.latitude).join(','));
+    url.searchParams.set('longitude', cities.map((item) => item.longitude).join(','));
+    url.searchParams.set('current', 'us_aqi,pm2_5,pm10,nitrogen_dioxide');
+    url.searchParams.set('hourly', 'us_aqi');
+    url.searchParams.set('past_hours', String(AIR_HOURLY_PAST_HOURS));
+    // Open-Meteo counts the current hour as the first forecast hour.
+    url.searchParams.set('forecast_hours', String(AIR_HOURLY_FUTURE_HOURS + 1));
+    url.searchParams.set('domains', 'cams_global');
+    url.searchParams.set('timeformat', 'unixtime');
+    url.searchParams.set('timezone', 'GMT');
+    return url.href;
+  }
+
+  function parseOpenMeteoPayload(payload, config) {
+    const rows = Array.isArray(payload) ? payload : [payload];
+    if (rows.length !== config.cities.length) {
+      throw new Error('Open-Meteo trả thiếu dữ liệu đô thị');
+    }
+    const validItems = config.cities.map((city, index) => {
+      const row = rows[index];
+      const current = row && row.current;
+      const hourly = row && row.hourly;
+      if (!current || typeof current !== 'object') return null;
+      const epoch = finiteNumber(current.time, 0, 9999999999);
+      const hourlyTimes = hourly && Array.isArray(hourly.time) ? hourly.time : [];
+      const hourlyValues = hourly && Array.isArray(hourly.us_aqi) ? hourly.us_aqi : [];
+      if (
+        epoch == null
+        || hourlyTimes.length !== AIR_HOURLY_POINT_COUNT
+        || hourlyValues.length !== AIR_HOURLY_POINT_COUNT
+      ) return null;
+      const hourlyPoints = hourlyTimes.map((value, pointIndex) => {
+        const pointEpoch = finiteNumber(value, 0, 9999999999);
+        if (pointEpoch == null) return null;
+        return {
+          recordedAt: new Date(pointEpoch * 1000).toISOString(),
+          aqi: hourlyValues[pointIndex],
+        };
+      });
+      if (hourlyPoints.some((point) => point == null)) return null;
+      const item = normalizeAirItem(
+        {
+          id: city.id,
+          sensor: city.name,
+          location: 'Việt Nam',
+          aqi: current.us_aqi,
+          pm25: current.pm2_5,
+          pm10: current.pm10,
+          no2: current.nitrogen_dioxide,
+          recordedAt: new Date(epoch * 1000).toISOString(),
+          hourly: hourlyPoints,
+        },
+        index,
+      );
+      return item && item.hourly.length === AIR_HOURLY_POINT_COUNT ? item : null;
+    }).filter(Boolean);
+    const items = rankAirItems(validItems);
+    return {
+      items,
+      meta: {
+        source: 'Open-Meteo',
+        provider: 'CAMS Global',
+        standard: 'US AQI',
+        modelled: true,
+        isStale: false,
+        isFallback: false,
+        fetchedAt: new Date().toISOString(),
+        refreshAfterSeconds: AIR_REFRESH_SECONDS,
+        coverageCount: config.cities.length,
+        validCityCount: validItems.length,
+        displayCount: AIR_TOP_CITY_COUNT,
+        rankingMetric: 'US AQI',
+        hourlyPastHours: AIR_HOURLY_PAST_HOURS,
+        hourlyFutureHours: AIR_HOURLY_FUTURE_HOURS,
+        hourlyPointCount: AIR_HOURLY_POINT_COUNT,
+        coverageScope: config.scope,
+        warning: '',
+      },
+    };
+  }
+
+  function storeAirQuality(payload) {
+    try {
+      localStorage.setItem(AIR_CACHE_KEY, JSON.stringify(payload));
+    } catch (storageError) {
+      // Dữ liệu vẫn dùng được khi trình duyệt chặn localStorage.
+    }
+  }
+
+  function readStoredAirQuality() {
+    try {
+      const raw = localStorage.getItem(AIR_CACHE_KEY);
+      if (!raw) return null;
+      const stored = normalizeAirPayload(JSON.parse(raw));
+      const fetchedAt = new Date(stored.meta.fetchedAt).getTime();
+      if (
+        Number.isNaN(fetchedAt)
+        || fetchedAt < Date.now() - AIR_MAX_AGE_MS
+        || fetchedAt > Date.now() + AIR_MAX_FUTURE_MS
+      ) return null;
+      stored.meta.isStale = true;
+      stored.meta.warning = 'Không thể đồng bộ nguồn; đang dùng lần tải thành công gần nhất.';
+      return stored;
+    } catch (storageError) {
+      return null;
+    }
   }
 
   async function probeRemote() {
@@ -78,7 +394,7 @@ const GreenLessonAPI = (() => {
     return db[name] || [];
   }
 
-  async function getNews() {
+  async function getSampleNews() {
     const data = await Promise.all([collection('sensors'), collection('readings')]);
     const sensors = data[0];
     const readings = data[1];
@@ -89,22 +405,106 @@ const GreenLessonAPI = (() => {
         latestBySensor.set(reading.sensorId, reading);
       }
     }
-    return sensors
+    const items = sensors
       .map((sensor) => {
         const reading = latestBySensor.get(sensor.id);
         if (!reading) return null;
         return {
+          id: sensor.id,
           sensor: sensor.name,
           location: sensor.location,
           aqi: reading.aqi,
           pm25: reading.pm25,
-          cod: reading.cod,
+          pm10: null,
+          no2: null,
           recordedAt: reading.recordedAt,
+          hourly: [],
           level: classifyAqi(reading.aqi),
         };
       })
-      .filter(Boolean)
-      .sort((a, b) => new Date(b.recordedAt) - new Date(a.recordedAt));
+      .filter(Boolean);
+    return rankAirItems(items);
+  }
+
+  async function fetchBackendAirQuality() {
+    return normalizeAirPayload(await fetchJson(AIR_API_URL));
+  }
+
+  async function fetchDirectAirQuality() {
+    const config = await loadAirCityConfig();
+    return parseOpenMeteoPayload(await fetchJson(buildOpenMeteoUrl(config.cities)), config);
+  }
+
+  async function loadAirQuality() {
+    let staleBackend = null;
+    if (!backendUnavailable) {
+      try {
+        const backend = await fetchBackendAirQuality();
+        if (!backend.meta.isStale) return backend;
+        staleBackend = backend;
+      } catch (backendError) {
+        if (backendError.status === 404 || backendError.endpointUnavailable) {
+          backendUnavailable = true;
+        }
+        // GitHub Pages không có backend; tiếp tục gọi trực tiếp nguồn công khai.
+      }
+    }
+
+    try {
+      return await fetchDirectAirQuality();
+    } catch (directError) {
+      if (staleBackend) return staleBackend;
+      const stored = readStoredAirQuality();
+      if (stored) return stored;
+      const items = await getSampleNews();
+      if (!items.length) throw directError;
+      return {
+        items,
+        meta: {
+          source: 'GreenLesson',
+          provider: 'Dữ liệu mẫu cục bộ',
+          standard: 'AQI minh họa',
+          modelled: false,
+          isStale: true,
+          isFallback: true,
+          fetchedAt: new Date().toISOString(),
+          refreshAfterSeconds: 60,
+          coverageCount: items.length,
+          validCityCount: items.length,
+          displayCount: AIR_TOP_CITY_COUNT,
+          rankingMetric: 'AQI minh họa',
+          hourlyPastHours: AIR_HOURLY_PAST_HOURS,
+          hourlyFutureHours: AIR_HOURLY_FUTURE_HOURS,
+          hourlyPointCount: AIR_HOURLY_POINT_COUNT,
+          coverageScope: '5 đô thị trong dữ liệu mẫu cục bộ',
+          warning: 'Không kết nối được nguồn trực tuyến; đây là dữ liệu mẫu, không phải số liệu hiện tại.',
+        },
+      };
+    }
+  }
+
+  async function getAirQuality(options = {}) {
+    const force = options.force === true;
+    const cacheSeconds = airQualityCache && airQualityCache.meta.isStale ? 60 : AIR_REFRESH_SECONDS;
+    if (!force && airQualityCache && Date.now() - airQualityCachedAt < cacheSeconds * 1000) {
+      return airQualityCache;
+    }
+    if (airQualityRequest) return airQualityRequest;
+    airQualityRequest = loadAirQuality()
+      .then((payload) => {
+        airQualityCache = payload;
+        airQualityCachedAt = Date.now();
+        if (!payload.meta.isFallback) storeAirQuality(payload);
+        return payload;
+      })
+      .finally(() => {
+        airQualityRequest = null;
+      });
+    return airQualityRequest;
+  }
+
+  async function getNews(options = {}) {
+    return (await getAirQuality(options)).items;
   }
 
   async function getTips() {
@@ -168,7 +568,7 @@ const GreenLessonAPI = (() => {
     return user;
   }
 
-  return { getNews, getTips, classifyAqi, login, register };
+  return { getAirQuality, getNews, getTips, classifyAqi, login, register };
 })();
 
 window.GreenLessonAPI = GreenLessonAPI;
