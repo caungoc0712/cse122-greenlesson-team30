@@ -144,6 +144,24 @@
   }
 }
 
+/* Màn ≤480px: nhãn dài ở header trang chặng (← Lộ trình 4 chặng) không còn chỗ
+   nên phải cho xuống dòng, nếu không cả trang ngang 437px. */
+@media (max-width: 480px) {
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .track-page .header-actions {
+    margin-left: 0;
+  }
+}
+
 @media (max-width: 420px) {
   .brand-text {
     font-size: 1rem;

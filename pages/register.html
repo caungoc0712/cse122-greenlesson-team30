@@ -101,6 +101,24 @@
         <button class="btn btn-primary auth-submit" id="register-submit" type="submit">Tạo tài khoản</button>
       </form>
 
+      <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+        <p class="state-title">Đang tạo tài khoản…</p>
+        <p class="state-text">Nhóm em ghi tài khoản vào bộ nhớ demo của trình duyệt, chưa có máy chủ thật ở Mốc 2.</p>
+      </div>
+      <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Máy này chưa có tài khoản nào</p>
+        <p class="state-text">Kho demo đang trống. Tạo tài khoản đầu tiên để có dữ liệu đăng nhập và học thử.</p>
+      </div>
+      <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Chưa tạo được tài khoản</p>
+        <p class="state-text" id="register-state-error">Email này đã có trong kho demo hoặc trình duyệt chặn bộ nhớ cục bộ.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+      <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Đã tạo tài khoản</p>
+        <p class="state-text">Bạn sẽ được đưa sang trang đăng nhập với email vừa tạo.</p>
+      </div>
+
       <p class="auth-switch">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
 
       <p class="auth-note">

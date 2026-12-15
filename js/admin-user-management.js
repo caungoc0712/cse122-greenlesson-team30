@@ -4,6 +4,38 @@
 (() => {
   const el = (id) => document.getElementById(id);
 
+  /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
+  const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+  const stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  const stateErrorText = document.getElementById('admin-users-state-error');
+
+  function showState(kind, detail) {
+    stateBoxes.forEach((box) => {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (kind === 'error' && stateErrorText && detail) stateErrorText.textContent = detail;
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: () => showState(''),
+    flash(kind, detail) {
+      showState(kind, detail);
+      setTimeout(() => showState(''), 4000);
+    },
+  };
+
+  stateBoxes.forEach((box) => {
+    const retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', () => window.location.reload());
+  });
+
+  const demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some((box) => box.getAttribute('data-page-state') === demoState)) {
+    showState(demoState);
+  }
+
   const ROLE_LABEL = { student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' };
   const DEFAULT_PERM = {
     student: 'Xem bảng điều, học bài giảng và nộp bài tập.',
@@ -329,11 +361,10 @@
 
   function render() {
     const users = GLStore.list('users');
+    showState('');
     if (!users.length) {
-      const cell = emptyBox(el('rows'));
-      GLShell.stateBox(cell, 'empty', 'Chưa có tài khoản nào',
-        'Kho người dùng trống nên không hiển thị được bảng. Tạo tài khoản đầu tiên để thử luồng quản trị.',
-        { label: 'Tạo tài khoản', onClick: openCreate });
+      el('rows').innerHTML = '';
+      showState('empty');
       el('usr-line').textContent = 'Hệ thống demo chưa có tài khoản nào.';
       el('count-line').textContent = '0 tài khoản.';
       el('detail-panel').hidden = true;
@@ -462,6 +493,7 @@
     pickedId = created.id;
     render();
     GLShell.toast('Đã tạo tài khoản ' + created.name + ' (' + ROLE_LABEL[role] + ').');
+    window.GLPageState.flash('success');
   });
 
   el('open-create').addEventListener('click', function () {
@@ -505,6 +537,7 @@
   function start(fresh) {
     const shell = document.querySelector('.app-shell');
     shell.setAttribute('aria-busy', 'true');
+    showState('loading');
     el('rows').innerHTML = '<tr><td colspan="5"><div class="skeleton-card">'
       + '<div class="sk sk-line"></div><div class="sk sk-line sk-w60"></div>'
       + '<div class="sk sk-line"></div><div class="sk sk-line sk-w30"></div></div></td></tr>';
@@ -514,17 +547,22 @@
         shell.removeAttribute('aria-busy');
         applyQuery();
         render();
-        if (fresh) GLShell.toast('Đã nạp lại bộ dữ liệu mẫu.');
+        if (fresh) {
+          GLShell.toast('Đã nạp lại bộ dữ liệu mẫu.');
+          window.GLPageState.flash('success');
+        }
       })
       .catch(function (error) {
         shell.removeAttribute('aria-busy');
-        const cell = emptyBox(el('rows'));
-        GLShell.stateBox(cell, 'error', 'Không đọc được danh sách tài khoản',
-          'db.json không trả về hoặc LocalStorage bị chặn. ' + (error && error.message ? error.message : ''),
-          { label: 'Thử lại', onClick: function () { start(false); } });
+        el('rows').innerHTML = '';
+        showState('error', 'db.json không trả về hoặc LocalStorage bị chặn. '
+          + (error && error.message ? error.message : 'Bấm Thử lại để nạp lại trang.'));
         GLShell.toast('Lỗi tải danh sách tài khoản.', 'err');
       });
   }
+
+  const createBtn = document.querySelector('[data-state-new]');
+  if (createBtn) createBtn.addEventListener('click', openCreate);
 
   // Nhận bộ lọc từ đường dẫn (?q=&role=&status=) để màn 14 nhảy sang.
   function applyQuery() {

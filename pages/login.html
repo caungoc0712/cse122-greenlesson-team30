@@ -110,6 +110,24 @@
         </form>
       </div>
 
+      <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+        <p class="state-title">Đang kiểm tra tài khoản…</p>
+        <p class="state-text">Đối chiếu email và mật khẩu với kho dữ liệu demo của nhóm.</p>
+      </div>
+      <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Kho demo chưa có tài khoản nào</p>
+        <p class="state-text">Danh sách người dùng trả về rỗng nên mọi email đều không khớp. Bạn có thể đăng ký tài khoản mới.</p>
+      </div>
+      <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Đăng nhập không thực hiện được</p>
+        <p class="state-text" id="login-state-error">Không đọc được kho tài khoản demo hoặc trình duyệt chặn bộ nhớ cục bộ.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+      <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Đăng nhập thành công</p>
+        <p class="state-text">Phiên làm việc được ghi vào bộ nhớ trình duyệt. Đang đưa bạn về trang dành cho vai trò của mình.</p>
+      </div>
+
       <p class="auth-switch">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
 
       <p class="auth-note">

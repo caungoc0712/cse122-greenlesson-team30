@@ -161,8 +161,26 @@
             <thead>
               <tr><th scope="col">#</th><th scope="col">Người chơi</th><th scope="col">Điểm</th><th scope="col">Đúng</th><th scope="col">Chính xác</th><th scope="col">Lúc</th></tr>
             </thead>
-            <tbody id="board-body"></tbody>
+            <tbody id="board-body" data-state-host></tbody>
           </table>
+        </div>
+
+        <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+          <p class="state-title">Đang chuẩn bị phiên chơi…</p>
+          <p class="state-text">Rác được xáo thứ tự mỗi lượt; bảng xếp hạng đọc từ bộ nhớ demo của trình duyệt.</p>
+        </div>
+        <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+          <p class="state-title">Máy này chưa có lượt chơi nào</p>
+          <p class="state-text">Chơi hết 60 giây rồi nhập tên để có dòng đầu tiên trong bảng xếp hạng.</p>
+        </div>
+        <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+          <p class="state-title">Không đọc được bảng xếp hạng</p>
+          <p class="state-text" id="game-state-error">Trình duyệt chặn LocalStorage nên điểm chơi không lưu lại được sau khi tải trang.</p>
+          <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+        </div>
+        <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+          <p class="state-title">Đã lưu lượt chơi</p>
+          <p class="state-text">Điểm, số câu đúng và độ chính xác vừa được ghi vào bảng xếp hạng trên máy bạn.</p>
         </div>
       </div>
     </section>

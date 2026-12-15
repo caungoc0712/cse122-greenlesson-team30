@@ -41,11 +41,30 @@
           <p class="meta-note" id="kpi-updated">Tính trực tiếp từ dữ liệu demo trên máy.</p>
         </div>
         <div class="panel-body">
-          <div class="stat-grid" id="kpi"><div class="state state-loading"><p class="state-title">Đang tải…</p></div></div>
+          <div class="stat-grid" id="kpi" data-state-host><div class="state state-loading"><p class="state-title">Đang tải…</p></div></div>
           <ul class="dist" id="role-dist" aria-label="Phân bố tài khoản theo vai trò"></ul>
         </div>
         <p class="panel-foot">Mọi con số đều đếm từ <code>GLStore</code>, không phải số cố định. Đổi dữ liệu ở màn Tài khoản hay Duyệt tái chế rồi quay lại đây sẽ thấy kết quả thay đổi.</p>
       </section>
+
+      <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+        <p class="state-title">Đang cộng số liệu toàn hệ thống…</p>
+        <p class="state-text">Bảng điều đọc kho demo rồi đếm lại tài khoản, bài giảng, trạm và hàng đợi kiểm duyệt.</p>
+      </div>
+      <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Hệ thống demo chưa có dữ liệu</p>
+        <p class="state-text">Kho trống nên không tính được chỉ số nào. Nạp lại bộ mẫu để thấy bảng điều đầy đủ.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-restore>Nạp lại dữ liệu mẫu</button>
+      </div>
+      <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Không đọc được kho dữ liệu demo</p>
+        <p class="state-text" id="admin-dashboard-state-error">Máy trình duyệt không trả về db.json hoặc LocalStorage bị khoá. Thử tải lại trang.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+      <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Số liệu đã cập nhật</p>
+        <p class="state-text">Toàn bộ chỉ số bên dưới vừa được cộng lại từ dữ liệu hiện có trên máy bạn.</p>
+      </div>
 
       <div class="split-2">
         <section class="panel" aria-labelledby="h-chart">

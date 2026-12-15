@@ -38,12 +38,30 @@
         <p class="meta-note" id="find-hint">Gõ ít nhất 2 ký tự.</p>
       </div>
 
+      <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+        <p class="state-title">Đang tìm trong danh mục màn của hệ thống…</p>
+        <p class="state-text">Gộp các trang khách được xem với menu của vai trò đang đăng nhập rồi so khớp từ khoá.</p>
+      </div>
+      <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Không có trang nào khớp với từ khoá bạn gõ</p>
+        <p class="state-text">Danh mục vẫn nạp đủ nhưng không tên trang hay mô tả nào chứa từ khoá này. Rút gọn từ khoá, bỏ dấu, hoặc mở danh mục toàn bộ màn để bấm tới nơi bạn cần.</p>
+      </div>
+      <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Không đọc được danh sách trang</p>
+        <p class="state-text" id="e404-state-error">Menu của shell.js chưa nạp nên hệ thống chỉ liệt kê được nhóm trang khách.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+      <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title" id="e404-success-title">Tìm thấy các trang khớp với từ khoá</p>
+        <p class="state-text">Bấm vào một kết quả bên dưới để mở đúng trang bạn cần thay vì quay lại đường dẫn hỏng.</p>
+      </div>
+
       <div class="state" id="search-state">
         <p class="state-title">Gợi ý nhanh</p>
         <p class="state-text">Những trang hay được mở gần đây.</p>
       </div>
 
-      <ul class="link-list" id="results"></ul>
+      <ul class="link-list" id="results" data-state-host></ul>
 
       <div class="row-actions err-actions">
         <a class="btn btn-primary btn-sm" href="../index.html">Về trang chủ</a>

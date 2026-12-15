@@ -4,6 +4,38 @@
 (() => {
   const el = (id) => document.getElementById(id);
 
+  /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
+  const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+  const stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  const stateErrorText = document.getElementById('admin-recycle-state-error');
+
+  function showState(kind, detail) {
+    stateBoxes.forEach((box) => {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (kind === 'error' && stateErrorText && detail) stateErrorText.textContent = detail;
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: () => showState(''),
+    flash(kind, detail) {
+      showState(kind, detail);
+      setTimeout(() => showState(''), 4000);
+    },
+  };
+
+  stateBoxes.forEach((box) => {
+    const retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', () => window.location.reload());
+  });
+
+  const demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some((box) => box.getAttribute('data-page-state') === demoState)) {
+    showState(demoState);
+  }
+
   const TABS = { pending: 'Đang chờ', approved: 'Đã duyệt', rejected: 'Từ chối', archived: 'Lưu trữ' };
   const TAB_LABEL = { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Đã từ chối', archived: 'Lưu trữ' };
   const DAY = 86400000;
@@ -396,6 +428,7 @@
           link: 'admin-recycle-management.html',
         });
         GLShell.toast('Đã duyệt “' + titleOf(row) + '” và thông báo cho người gửi.');
+        window.GLPageState.flash('success');
         render();
       });
       acts.appendChild(ok);
@@ -618,11 +651,10 @@
 
   function render() {
     const tips = GLStore.list('recycleTips');
+    showState('');
     if (!tips.length) {
-      emptyCell(7);
-      GLShell.stateBox(el('rc-rows').children[0], 'empty', 'Cẩm nang chưa có hướng dẫn nào',
-        'Kho recycleTips trống nên hàng đợi kiểm duyệt không có gì để duyệt. Nạp lại dữ liệu mẫu để xem luồng đầy đủ.',
-        { label: 'Nạp lại dữ liệu mẫu', onClick: function () { start(true); } });
+      el('rc-rows').innerHTML = '';
+      showState('empty');
       el('rc-line').textContent = 'Chưa có hướng dẫn tái chế nào trong hệ thống.';
       el('rc-count').textContent = '0 mục.';
       renderPreview(tips);
@@ -714,6 +746,7 @@
   function start(fresh) {
     const shell = document.querySelector('.app-shell');
     shell.setAttribute('aria-busy', 'true');
+    showState('loading');
     el('rc-rows').innerHTML = '<tr><td colspan="7"><div class="skeleton-card">'
       + '<div class="sk sk-line"></div><div class="sk sk-line sk-w60"></div>'
       + '<div class="sk sk-line"></div><div class="sk sk-line sk-w30"></div></div></td></tr>';
@@ -724,17 +757,24 @@
         shell.removeAttribute('aria-busy');
         applyQuery();
         render();
-        if (fresh) GLShell.toast('Đã nạp lại bộ dữ liệu mẫu.');
+        if (fresh) {
+          GLShell.toast('Đã nạp lại bộ dữ liệu mẫu.');
+          window.GLPageState.flash('success');
+        }
       })
       .catch(function (error) {
         shell.removeAttribute('aria-busy');
-        const cell = emptyCell(7);
-        GLShell.stateBox(cell, 'error', 'Không tải được hàng đợi kiểm duyệt',
-          'db.json không phản hồi hoặc LocalStorage bị chặn. ' + (error && error.message ? error.message : 'Lỗi không xác định.'),
-          { label: 'Thử lại', onClick: function () { start(false); } });
+        el('rc-rows').innerHTML = '';
+        showState('error', 'db.json không phản hồi hoặc LocalStorage bị chặn. '
+          + (error && error.message ? error.message : 'Bấm Thử lại để nạp lại trang.'));
         GLShell.toast('Lỗi tải danh sách chờ duyệt.', 'err');
       });
   }
+
+  const restoreBtn = document.querySelector('[data-state-restore]');
+  if (restoreBtn) restoreBtn.addEventListener('click', function () {
+    start(true);
+  });
 
   function applyQuery() {
     const params = new URLSearchParams(window.location.search);

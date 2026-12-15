@@ -934,6 +934,13 @@
     grid-auto-columns: max-content;
     overflow-x: auto;
     gap: 22px;
+    /* Lưới chỉ còn một cột: thiếu dòng này thì dải menu max-content đẩy cả
+       trang ngang tới 849px ở màn 375px thay vì cuộn trong chính nó. */
+    min-width: 0;
+  }
+
+  .app-main {
+    min-width: 0;
   }
 
   .side-list {
@@ -946,6 +953,14 @@
 
   .split-3 {
     grid-template-columns: 1fr;
+  }
+}
+
+/* 761–900px: tên dài 137px trong nút tài khoản làm header ứng dụng tràn ngang
+   trên máy tính bảng nên thu sớm như quy định ≤760px ở dưới. */
+@media (max-width: 900px) {
+  .menu-btn .who {
+    display: none;
   }
 }
 

@@ -67,6 +67,39 @@ const GreenLessonRecycleGame = (() => {
 
   const $ = (id) => document.getElementById(id);
 
+  /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
+  const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+  const stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  const stateErrorText = document.getElementById('game-state-error');
+  let storageBlocked = false;
+
+  function showState(kind, detail) {
+    stateBoxes.forEach((box) => {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (kind === 'error' && stateErrorText && detail) stateErrorText.textContent = detail;
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: () => showState(''),
+    flash(kind, detail) {
+      showState(kind, detail);
+      setTimeout(() => showState(''), 4000);
+    },
+  };
+
+  stateBoxes.forEach((box) => {
+    const retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', () => window.location.reload());
+  });
+
+  const demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some((box) => box.getAttribute('data-page-state') === demoState)) {
+    showState(demoState);
+  }
+
   function shuffle(list) {
     const copy = list.slice();
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -81,14 +114,21 @@ const GreenLessonRecycleGame = (() => {
       const raw = JSON.parse(localStorage.getItem(BOARD_KEY) || '[]');
       return Array.isArray(raw) ? raw : [];
     } catch (error) {
+      storageBlocked = true;
       return [];
     }
   }
 
   function saveBoard(rows) {
-    localStorage.setItem(BOARD_KEY, JSON.stringify(rows.slice(0, 10)));
+    try {
+      localStorage.setItem(BOARD_KEY, JSON.stringify(rows.slice(0, 10)));
+    } catch (error) {
+      showState('error', 'Trình duyệt chặn LocalStorage nên lượt chơi vừa kết thúc không lưu được vào bảng xếp hạng.');
+      return;
+    }
     renderBoard();
     renderBestChip();
+    window.GLPageState.flash('success');
   }
 
   function nextItem() {
@@ -427,6 +467,8 @@ const GreenLessonRecycleGame = (() => {
     });
     $('board-table').hidden = rows.length === 0;
     $('board-empty').hidden = rows.length > 0;
+    if (storageBlocked) showState('error', 'Trình duyệt chặn LocalStorage nên điểm chơi không lưu lại được sau khi tải trang.');
+    else showState(rows.length ? '' : 'empty');
   }
 
   function renderBestChip() {
@@ -486,6 +528,7 @@ const GreenLessonRecycleGame = (() => {
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    showState('loading');
     renderGuide();
     renderBoard();
     renderBestChip();

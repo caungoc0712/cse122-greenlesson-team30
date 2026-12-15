@@ -80,8 +80,26 @@
                 <button class="btn btn-primary btn-sm" type="button" data-go-quiz>Làm kiểm tra cuối chặng · 15 câu</button>
               </p>
             </article>
-            <div class="track-quiz" id="quiz-4" aria-live="polite"></div>
+            <div class="track-quiz" id="quiz-4" data-state-host aria-live="polite"></div>
           </div>
+        </div>
+
+        <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+          <p class="state-title">Đang dựng bộ 15 câu của chặng…</p>
+          <p class="state-text">Câu hỏi lấy từ js/modules/tracks.js; đáp án đúng được xáo vị trí mỗi lần làm.</p>
+        </div>
+        <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+          <p class="state-title">Chặng này chưa có câu hỏi</p>
+          <p class="state-text">Danh sách câu hỏi rỗng nên phần kiểm tra không hiển thị gì. Nội dung lý thuyết bên trên vẫn đọc bình thường.</p>
+        </div>
+        <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+          <p class="state-title">Không lưu được tiến độ làm bài</p>
+          <p class="state-text" id="track-state-error">Trình duyệt chặn bộ nhớ cục bộ nên kết quả chỉ giữ trong phiên này, sang trang khác sẽ mất.</p>
+          <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+        </div>
+        <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+          <p class="state-title">Đã hoàn thành chặng này</p>
+          <p class="state-text">Điểm và danh sách câu sai được ghi vào bộ nhớ trình duyệt rồi hiển lại ở thẻ chặng trên thanh điều hướng.</p>
         </div>
 
         <nav class="track-pager" aria-label="Chuyển chặng học">

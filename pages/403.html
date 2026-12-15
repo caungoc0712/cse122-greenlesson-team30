@@ -37,15 +37,32 @@
         <li><b>Quản trị viên</b> — tài khoản, duyệt nội dung, số liệu toàn hệ thống.</li>
       </ul>
 
-      <div class="state state-error" id="who-box">
+      <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+        <p class="state-title">Đang xác định tài khoản đang đăng nhập…</p>
+        <p class="state-text">Hệ thống đọc phiên trong bộ nhớ trình duyệt rồi so vai trò của bạn với vai trò mà mục vừa mở yêu cầu.</p>
+      </div>
+
+      <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Chưa có tài khoản nào để so quyền</p>
+        <p class="state-text">Máy này chưa ghi phiên đăng nhập nào nên hệ thống không có vai trò nào đối chiếu với yêu cầu của trang. Đăng nhập xong quay lại đây là bảng vai trò sẽ hiện rõ bạn thiếu quyền gì.</p>
+      </div>
+
+      <div class="state state-error" id="who-box" data-page-state="error" role="alert" aria-live="assertive">
         <p class="state-title" id="who-title">Chưa xác định được tài khoản</p>
         <p class="state-text" id="who-text">Đăng nhập bằng tài khoản phù hợp để mở mục này.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+
+      <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title" id="e403-success-title">Bạn đã ở đúng tài khoản có quyền mở mục này</p>
+        <p class="state-text" id="e403-success-text">Vai trò hiện tại khớp với yêu cầu của trang, hãy bấm "Tới bảng điều của tôi" để làm tiếp việc đang dở.</p>
       </div>
 
       <div class="row-actions err-actions">
         <a class="btn btn-primary btn-sm" href="login.html">Đăng nhập bằng tài khoản khác</a>
         <a class="btn btn-ghost btn-sm" id="home-btn" href="../index.html">Về trang chủ</a>
         <a class="btn btn-ghost btn-sm" id="dash-btn" href="student-dashboard.html">Tới bảng điều của tôi</a>
+        <button class="btn btn-ghost btn-sm" type="button" id="switch-role">Mở demo bằng tài khoản đủ quyền</button>
         <a class="btn btn-ghost btn-sm" href="mailto:2551261000@e.tlu.edu.vn">Báo quản trị viên</a>
       </div>
 

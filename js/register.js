@@ -19,6 +19,47 @@ const GreenLessonRegister = (() => {
   const strengthFill = document.getElementById('strength-fill');
   const strengthText = document.getElementById('strength-text');
 
+  /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
+  const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+  const stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  const stateErrorText = document.getElementById('register-state-error');
+
+  function showState(kind, detail) {
+    stateBoxes.forEach((box) => {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (kind === 'error' && stateErrorText && detail) stateErrorText.textContent = detail;
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: () => showState(''),
+    flash(kind, detail) {
+      showState(kind, detail);
+      setTimeout(() => showState(''), 4000);
+    },
+  };
+
+  stateBoxes.forEach((box) => {
+    const retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', () => window.location.reload());
+  });
+
+  const demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some((box) => box.getAttribute('data-page-state') === demoState)) {
+    showState(demoState);
+  }
+
+  fetch('../assets/data/db.json', { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((db) => {
+      if (!((db && db.users) || []).length) showState('empty');
+    })
+    .catch(() => {
+      showState('error', 'Trang không đọc được kho tài khoản demo ở assets/data/db.json.');
+    });
+
   function setError(input, errorEl, text) {
     errorEl.textContent = text;
     input.closest('.field').classList.toggle('has-error', Boolean(text));
@@ -29,6 +70,7 @@ const GreenLessonRegister = (() => {
     message.hidden = true;
     message.textContent = '';
     message.className = 'form-message';
+    showState('');
   }
 
   function showMessage(text, type) {
@@ -42,6 +84,7 @@ const GreenLessonRegister = (() => {
     submit.disabled = loading;
     submit.setAttribute('aria-busy', String(loading));
     submit.textContent = loading ? 'Đang tạo tài khoản…' : 'Tạo tài khoản';
+    if (loading) showState('loading');
   }
 
   function passwordScore(value) {
@@ -145,12 +188,15 @@ const GreenLessonRegister = (() => {
       sessionStorage.setItem(PREFILL_KEY, user.email);
       submit.textContent = 'Tạo tài khoản thành công';
       showMessage('Đã tạo tài khoản cho ' + user.name + '. Đang chuyển tới trang đăng nhập…', 'success');
+      showState('success');
       window.setTimeout(() => {
         window.location.href = 'login.html';
       }, 1200);
     } catch (error) {
-      showMessage(error && error.message ? error.message : 'Không tạo được tài khoản. Kiểm tra kết nối rồi thử lại.', 'error');
+      const reason = error && error.message ? error.message : 'Không tạo được tài khoản. Kiểm tra kết nối rồi thử lại.';
+      showMessage(reason, 'error');
       setLoading(false);
+      showState('error', reason);
       email.focus();
     }
   });
