@@ -74,7 +74,24 @@
 
               <p class="game-status" id="sim-status">Bấm <strong>Bắt đầu mô phỏng</strong> để nhận khay rác.</p>
 
-              <div class="game-tray" id="sim-tray" role="group" aria-label="Khay rác đang chờ phân loại"></div>
+              <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+                <p class="state-title">Đang tải thư viện món rác và ba thùng…</p>
+                <p class="state-text">Lấy danh mục chất thải đã duyệt từ kho demo của nhóm để dựng khay.</p>
+              </div>
+              <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+                <p class="state-title">Khay rác đang trống</p>
+                <p class="state-text">Chưa có món nào được mở vì bạn chưa bấm "Bắt đầu mô phỏng", hoặc vòng trước vừa phân loại xong.</p>
+              </div>
+              <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+                <p class="state-title">Không đọc được dữ liệu mô phỏng</p>
+                <p class="state-text">Trình duyệt chặn bộ nhớ cục bộ nên danh mục món rác và thùng phân loại không nạp được.</p>
+                <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+              </div>
+              <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+                <p class="state-title">Đã hoàn thành chặng mô phỏng</p>
+                <p class="state-text">Toàn bộ món trong khay đã được phân loại; xem bảng tổng kết bên dưới để biết món nào còn chọn sai.</p>
+              </div>
+              <div class="game-tray" id="sim-tray" data-state-host role="group" aria-label="Khay rác đang chờ phân loại"></div>
               <div class="game-bins sim-bins" id="sim-bins" role="group" aria-label="Ba thùng phân loại"></div>
               <div class="game-feedback" id="sim-feedback" aria-live="polite"></div>
               <div class="sim-summary state" id="sim-summary" hidden aria-live="polite"></div>

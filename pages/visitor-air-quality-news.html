@@ -87,7 +87,24 @@
               <button class="chip" type="button" data-level="nguyhai" aria-pressed="false">Nguy hại</button>
             </div>
 
-            <div id="news-list" class="news-grid" aria-live="polite" aria-busy="true"></div>
+            <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+              <p class="state-title">Đang tải danh sách bản tin…</p>
+              <p class="state-text">Đọc các điểm đo từ kho dữ liệu mẫu của nhóm rồi xếp theo thời gian.</p>
+            </div>
+            <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+              <p class="state-title">Không có bản tin khớp bộ lọc</p>
+              <p class="state-text">Khu vực, khoảng thời gian và mức AQI bạn chọn chưa intersect với điểm đo nào. Bấm "Xóa bộ lọc" để xem toàn bộ.</p>
+            </div>
+            <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+              <p class="state-title">Không đọc được dữ liệu cảm biến</p>
+              <p class="state-text">Trình duyệt chặn bộ nhớ cục bộ hoặc kho dữ liệu demo của nhóm chưa được nạp.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+            </div>
+            <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+              <p class="state-title">Đã hiển thị bản tin mới nhất</p>
+              <p class="state-text">Danh sách dưới đây gồm các điểm đo vừa tải, sắp từ bản tin cũ nhất tới bản tin mới nhất.</p>
+            </div>
+            <div id="news-list" class="news-grid" data-state-host aria-live="polite" aria-busy="true"></div>
             <div class="list-more" id="news-more"></div>
           </div>
         </section>

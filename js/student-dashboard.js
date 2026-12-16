@@ -160,9 +160,11 @@ const GreenLessonDashboard = (() => {
     ui.clear(lessonBox);
     ui.busy(lessonBox, false);
     if (!lessons.length) {
+      if (window.GLPageState) window.GLPageState.show('empty');
       ui.empty(lessonBox, 'Chưa có bài giảng đã xuất bản', 'Bài giảng Nháp chỉ hiển thị với quản trị viên.');
       return;
     }
+    if (window.GLPageState) window.GLPageState.clear();
     const done = doneLessons();
     lessons.forEach((lesson) => {
       const card = ui.el('article', 'lesson-card');
@@ -180,6 +182,7 @@ const GreenLessonDashboard = (() => {
   }
 
   async function load() {
+    if (window.GLPageState) window.GLPageState.show('loading');
     ui.loading(kpiBox, 3);
     ui.loading(bannerBox, 1, 'row');
     ui.loading(exerciseBox, 3, 'row');
@@ -193,7 +196,9 @@ const GreenLessonDashboard = (() => {
       renderKpi(data[1], data[2]);
       renderExercises(data[1], data[2]);
       renderLessons(data[3]);
+      if (data[3].length && window.GLPageState) window.GLPageState.flash('success');
     } catch (error) {
+      if (window.GLPageState) window.GLPageState.show('error');
       const message = error && error.message ? error.message : 'Không tải được dữ liệu học tập.';
       ui.error(exerciseBox, message, load);
       ui.error(lessonBox, message, load);
@@ -207,10 +212,45 @@ const GreenLessonDashboard = (() => {
       if (!window.confirm('Xóa số liệu và bản nháp SV1 đã tạo trên máy bạn?')) return;
       api.resetLocalData();
       load();
+      if (window.GLPageState) window.GLPageState.flash('success');
     });
   }
 
   load();
+
+  /* ----- bốn màn trạng thái của trang (xem docs/screen-list.md, mục trạng thái) ----- */
+  var stateHost = document.querySelector('[data-state-host]');
+  var stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  var DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+
+
+  function showState(kind) {
+    stateBoxes.forEach(function (box) {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (stateHost) stateHost.hidden = Boolean(kind);
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: function () { showState(''); },
+    flash: function (kind) {
+      showState(kind);
+      setTimeout(showState.bind(null, ''), 2500);
+    },
+  };
+
+  stateBoxes.forEach(function (box) {
+    var retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', function () { window.location.reload(); });
+  });
+
+  var demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some(function (b) { return b.getAttribute('data-page-state') === demoState; })) {
+    showState(demoState);
+  }
+
   return { reload: load };
 })();
 
