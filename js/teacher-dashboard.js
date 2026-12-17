@@ -155,8 +155,8 @@
     const body = el('queue-body');
     const top = pending.slice(0, 5);
     if (!top.length) {
-      body.innerHTML = '';
-      GLShell.stateBox(body, 'success',
+      body.innerHTML = '<tr><td colspan="5"><div></div></td></tr>';
+      GLShell.stateBox(body.querySelector('div'), 'success',
         'Đã chấm hết bài',
         'Hàng đợi trống. Bài nộp mới sẽ xuất hiện ở đây sau khi sinh viên gửi.',
         { label: 'Mở màn chấm bài', onClick: () => { window.location.href = GLShell.root + 'pages/teacher-grading.html'; } });
@@ -310,28 +310,85 @@
         : 'Chưa trạm nào vượt ngưỡng. Danh sách hiển thị 4 trạm có số liệu gần nhất.') + '</p>';
   }
 
-  /* ---------- điều phối 4 trạng thái ---------- */
+  /* ---------- điều phối 4 trạng thái cấp trang ---------- */
 
-  function showState(kind, title, text, action) {
-    el('kpi-block').hidden = true;
-    GLShell.stateBox(el('kpi-state'), kind, title, text, action);
+  const stateHost = document.querySelector('[data-state-host]');
+  const pageStateBoxes = Array.from(document.querySelectorAll('[data-page-state]'));
+  const previewState = new URLSearchParams(location.search).get('state');
+  let demoState = pageStateBoxes.some(box => box.dataset.pageState === previewState) ? previewState : '';
+  let currentState = '';
+  let flashTimer;
+
+  function showPageState(kind) {
+    clearTimeout(flashTimer);
+    currentState = kind;
+    const active = demoState || kind;
+    pageStateBoxes.forEach(box => { box.hidden = box.dataset.pageState !== active; });
+    stateHost.hidden = Boolean(active);
+    stateHost.setAttribute('aria-busy', String(active === 'loading'));
   }
 
-  function render() {
+  // Khi giảng viên thao tác, thoát chế độ xem trước và dùng lại trạng thái thật.
+  if (demoState) {
+    const exitPreview = function (event) {
+      if (!demoState || !event.target.closest('button, a, input, select')) return;
+      main.removeEventListener('click', exitPreview, true);
+      main.removeEventListener('input', exitPreview, true);
+      demoState = '';
+      const url = new URL(location.href);
+      url.searchParams.delete('state');
+      history.replaceState(null, '', url);
+      showPageState(currentState);
+    };
+    const main = document.querySelector('.app-main');
+    main.addEventListener('click', exitPreview, true);
+    main.addEventListener('input', exitPreview, true);
+  }
+
+  window.GLPageState = {
+    show: showPageState,
+    clear: function () { showPageState(''); },
+    flash: function (kind) {
+      const previous = currentState;
+      showPageState(kind);
+      flashTimer = setTimeout(() => showPageState(previous), 2500);
+    },
+  };
+
+  document.querySelector('[data-state-retry]').addEventListener('click', () => render());
+  document.querySelector('[data-state-reload]').addEventListener('click', () => showPageState(''));
+
+  // Chỉ bù các danh sách trống, không đặt lại toàn bộ dữ liệu người dùng trong GLStore.
+  el('restore-sample').addEventListener('click', async function () {
+    showPageState('loading');
+    try {
+      const response = await fetch(GLShell.root + 'assets/data/db.json');
+      if (!response.ok) throw new Error('Không tải được dữ liệu mẫu.');
+      const sample = await response.json();
+      await GLStore.load();
+      for (const key of ['lessons', 'sensors', 'readings', 'submissions']) {
+        if (!GLStore.list(key).length && Array.isArray(sample[key])) GLStore.replace(key, sample[key]);
+      }
+      render(true);
+    } catch (error) {
+      showPageState('error');
+      el('greeting-sub').textContent = error.message;
+    }
+  });
+
+  function render(refreshed = false) {
     const user = GLShell.user();
     el('greeting').textContent = 'Chào ' + (user ? user.name : 'thầy cô');
     el('greeting-sub').textContent = 'Bảng tóm tắt lớp hôm nay · mọi số liệu là dữ liệu demo lưu trên máy bạn.';
 
     if (!window.GLStore) {
-      showState('error', 'Không đọc được dữ liệu', 'Tầng dữ liệu GLStore chưa nạp xong.',
-        { label: 'Thử lại', onClick: render });
+      showPageState('error');
+      el('greeting-sub').textContent = 'Không đọc được dữ liệu: tầng GLStore chưa nạp xong.';
       return;
     }
 
-    el('kpi-state').className = 'state state-loading';
-    el('kpi-state').removeAttribute('aria-busy');
-    GLShell.skeleton(el('kpi-state'), 3);
-    el('kpi-state').setAttribute('aria-busy', 'true');
+    showPageState('loading');
+    GLShell.skeleton(el('kpi-state').querySelector('.skeleton-slot'), 3);
 
     GLStore.load()
       .then(function (db) {
@@ -343,33 +400,30 @@
         const pending = subs.filter((s) => s.status === 'Chờ chấm');
 
         if (!lessons.length && !subs.length && !stations.length) {
-          showState('empty', 'Lớp học còn trống',
-            'Chưa có bài giảng, bài nộp hay trạm nào trong dữ liệu demo.',
-            { label: 'Tạo bài giảng đầu tiên', onClick: () => { window.location.href = GLShell.root + 'pages/teacher-lesson-manage.html'; } });
+          showPageState('empty');
+          el('greeting-sub').textContent = 'Chưa có lớp, bài giảng, bài nộp hay trạm nào trong dữ liệu demo.';
           return;
         }
 
-        showState('success', '', '', null);
-        el('kpi-state').hidden = true;
-        el('kpi-state').removeAttribute('aria-busy');
-        el('kpi-block').hidden = false;
+        showPageState('');
         renderKpi(lessons, subs, stations, pending);
         renderQueue(pending);
         renderProgress(lessons, subs);
         renderChart(subs);
         renderAlerts(stations);
+        if (refreshed) {
+          GLShell.toast('Đã làm mới số liệu.');
+          window.GLPageState.flash('success');
+        }
       })
       .catch(function (error) {
-        showState('error', 'Không tải được dữ liệu lớp',
-          (error && error.message ? error.message : 'Lỗi không xác định') + ' – kiểm tra server tĩnh đang chạy.',
-          { label: 'Thử lại', onClick: render });
+        showPageState('error');
+        el('greeting-sub').textContent = 'Không đọc được số liệu lớp – '
+          + (error && error.message ? error.message : 'lỗi không xác định') + '.';
       });
   }
 
-  el('refresh').addEventListener('click', function () {
-    render();
-    GLShell.toast('Đã làm mới số liệu.');
-  });
+  el('refresh').addEventListener('click', () => render(true));
 
   GLShell.init({ role: 'teacher', active: 'teacher-dashboard' });
   render();

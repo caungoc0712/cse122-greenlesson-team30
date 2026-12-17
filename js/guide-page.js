@@ -77,6 +77,7 @@ const GreenLessonGuidePage = (() => {
     const items = tips.filter(matches);
     if (count) count.textContent = items.length + '/' + tips.length + ' loại chất thải đã duyệt';
     if (!items.length) {
+      if (window.GLPageState && tips.length) window.GLPageState.show('empty');
       ui.empty(list, 'Không tìm thấy loại chất thải phù hợp', 'Thử từ khóa khác như "nhựa", "pin", "giấy" hoặc "thủy tinh".', {
         actionLabel: 'Xóa từ khóa',
         onAction() {
@@ -88,18 +89,22 @@ const GreenLessonGuidePage = (() => {
       });
       return;
     }
+    if (window.GLPageState) window.GLPageState.clear();
     ui.clear(list);
     ui.busy(list, false);
     items.forEach((tip, index) => list.appendChild(tipCard(tip, index)));
   }
 
   async function load() {
+    if (window.GLPageState) window.GLPageState.show('loading');
     ui.loading(list, 6);
     try {
       tips = await api.getTips();
       renderChips();
       render();
+      if (tips.length && window.GLPageState) window.GLPageState.flash('success');
     } catch (error) {
+      if (window.GLPageState) window.GLPageState.show('error');
       ui.error(list, error && error.message ? error.message : 'Không đọc được cẩm nang tái chế.', load);
     }
   }
@@ -143,6 +148,40 @@ const GreenLessonGuidePage = (() => {
   }
 
   load();
+
+  /* ----- bốn màn trạng thái của trang (xem docs/screen-list.md, mục trạng thái) ----- */
+  var stateHost = document.querySelector('[data-state-host]');
+  var stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  var DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+
+
+  function showState(kind) {
+    stateBoxes.forEach(function (box) {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (stateHost) stateHost.hidden = Boolean(kind);
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: function () { showState(''); },
+    flash: function (kind) {
+      showState(kind);
+      setTimeout(showState.bind(null, ''), 2500);
+    },
+  };
+
+  stateBoxes.forEach(function (box) {
+    var retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', function () { window.location.reload(); });
+  });
+
+  var demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some(function (b) { return b.getAttribute('data-page-state') === demoState; })) {
+    showState(demoState);
+  }
+
   return { reload: load };
 })();
 

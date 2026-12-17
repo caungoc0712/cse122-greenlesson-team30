@@ -48,7 +48,24 @@
               <button class="btn btn-primary btn-sm" type="submit">Tìm</button>
             </form>
             <div class="filter-bar" id="guide-chips" role="group" aria-label="Gợi ý từ khóa nhanh"></div>
-            <div id="guide-list" class="guide-grid" aria-live="polite" aria-busy="true"></div>
+            <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+              <p class="state-title">Đang tải cẩm nang tái chế…</p>
+              <p class="state-text">Đọc các loại chất thải đã được quản trị viên duyệt từ kho demo của nhóm.</p>
+            </div>
+            <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+              <p class="state-title">Không tìm thấy loại chất thải phù hợp</p>
+              <p class="state-text">Từ khóa bạn gõ chưa khớp tên, mô tả hay bước nào. Thử "nhựa", "pin", "giấy" hoặc "thủy tinh".</p>
+            </div>
+            <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+              <p class="state-title">Không đọc được cẩm nang tái chế</p>
+              <p class="state-text">Trình duyệt chặn bộ nhớ cục bộ nên danh sách mẹo tái chế không nạp được.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+            </div>
+            <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+              <p class="state-title">Đã mở đủ danh mục cẩm nang</p>
+              <p class="state-text">Mỗi thẻ bên dưới có nút "Quy trình" để xem từng bước xử lý loại chất thải đó.</p>
+            </div>
+            <div id="guide-list" class="guide-grid" data-state-host aria-live="polite" aria-busy="true"></div>
           </div>
         </section>
 

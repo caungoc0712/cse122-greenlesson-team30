@@ -273,6 +273,7 @@ const GreenLessonView = (() => {
   }
 
   async function load() {
+    if (window.GLPageState) window.GLPageState.show('loading');
     ui.loading(bodyBox, 4);
     if (quizBox) ui.loading(quizBox, 2, 'row');
     try {
@@ -289,7 +290,14 @@ const GreenLessonView = (() => {
       renderQuiz();
       renderSwitch(data[1]);
       syncDoneButton();
+      if (!lesson.sections.length) {
+        if (window.GLPageState) window.GLPageState.show('empty');
+      } else if (window.GLPageState) {
+        // Khối success của trang dành riêng cho nút "Đánh dấu hoàn thành" để câu chữ khớp hành động.
+        window.GLPageState.clear();
+      }
     } catch (error) {
+      if (window.GLPageState) window.GLPageState.show('error');
       ui.error(bodyBox, error && error.message ? error.message : 'Không tải được bài giảng.', load);
       if (quizBox) ui.clear(quizBox);
     }
@@ -302,10 +310,45 @@ const GreenLessonView = (() => {
       else map[lessonId] = { at: new Date().toISOString(), userId: user.id };
       writeJson(DONE_KEY, map);
       syncDoneButton();
+      if (window.GLPageState) window.GLPageState.flash('success');
     });
   }
 
   load();
+
+  /* ----- bốn màn trạng thái của trang (xem docs/screen-list.md, mục trạng thái) ----- */
+  var stateHost = document.querySelector('[data-state-host]');
+  var stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  var DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+
+
+  function showState(kind) {
+    stateBoxes.forEach(function (box) {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (stateHost) stateHost.hidden = Boolean(kind);
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: function () { showState(''); },
+    flash: function (kind) {
+      showState(kind);
+      setTimeout(showState.bind(null, ''), 2500);
+    },
+  };
+
+  stateBoxes.forEach(function (box) {
+    var retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', function () { window.location.reload(); });
+  });
+
+  var demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some(function (b) { return b.getAttribute('data-page-state') === demoState; })) {
+    showState(demoState);
+  }
+
   return { reload: load };
 })();
 

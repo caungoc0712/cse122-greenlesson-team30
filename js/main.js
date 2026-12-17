@@ -517,9 +517,11 @@ const GreenLessonHome = (() => {
     });
     if (!visible.length) {
       const label = (LEVEL_LABELS[level] || '').toLowerCase();
+      if (window.GLPageState) window.GLPageState.show('empty');
       showState(list, 'Không có thành phố ở mức ' + label, 'Chọn "Tất cả" để xem đủ top 5 hoặc đổi bộ lọc khác.');
       return;
     }
+    if (window.GLPageState) window.GLPageState.clear();
     renderNews(visible, list);
   }
 
@@ -533,11 +535,47 @@ const GreenLessonHome = (() => {
     });
   }
 
+  /* ----- bốn màn trạng thái của trang (xem docs/screen-list.md, mục trạng thái) ----- */
+  var stateHost = document.querySelector('[data-state-host]');
+  var stateBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-page-state]'));
+  var DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
+    ? new URLSearchParams(window.location.search).get('state') : '';
+
+
+  function showState(kind) {
+    stateBoxes.forEach(function (box) {
+      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+    });
+    if (stateHost) stateHost.hidden = Boolean(kind);
+  }
+
+  window.GLPageState = {
+    show: showState,
+    clear: function () { showState(''); },
+    flash: function (kind) {
+      showState(kind);
+      setTimeout(showState.bind(null, ''), 2500);
+    },
+  };
+
+  stateBoxes.forEach(bindStateRetry);
+
+  function bindStateRetry(box) {
+    var retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', function () { window.location.reload(); });
+  }
+
+  var demoState = new URLSearchParams(window.location.search).get('state');
+  if (demoState && stateBoxes.some(function (b) { return b.getAttribute('data-page-state') === demoState; })) {
+    showState(demoState);
+  }
+
   async function loadNews(options = {}) {
     const list = document.getElementById('news-list');
     if (!list || newsLoading) return;
     if (newsRefreshTimer) window.clearTimeout(newsRefreshTimer);
     newsLoading = true;
+    if (window.GLPageState) window.GLPageState.show('loading');
     if (!newsItems.length) showLoading(list, 5);
     setNewsLoading(true);
     try {
@@ -545,6 +583,7 @@ const GreenLessonHome = (() => {
       newsItems = payload.items;
       newsMeta = payload.meta;
       if (!newsItems.length) {
+        if (window.GLPageState) window.GLPageState.show('empty');
         showState(list, 'Chưa có số liệu', 'Nguồn hiện chưa trả dữ liệu hợp lệ để xếp hạng thành phố.');
         showHourlyState('Nguồn hiện chưa trả chuỗi AQI theo giờ hợp lệ.');
         return;
@@ -553,6 +592,7 @@ const GreenLessonHome = (() => {
       renderNewsMeta(newsMeta);
       renderHourlyView();
       lastNewsLoad = Date.now();
+      if (window.GLPageState) window.GLPageState.flash('success');
     } catch (error) {
       if (newsItems.length && newsMeta) {
         newsMeta = {
@@ -564,6 +604,7 @@ const GreenLessonHome = (() => {
         filterNews(newsLevel);
         renderNewsMeta(newsMeta);
       } else {
+        if (window.GLPageState) window.GLPageState.show('error');
         showState(
           list,
           'Không tải được dữ liệu',
@@ -626,6 +667,7 @@ const GreenLessonHome = (() => {
     try {
       const items = await window.GreenLessonAPI.getTips();
       if (!items.length) {
+        // Khối cẩm nang nằm ngoài vùng dữ liệu chính của trang nên dựng trạng thái trực tiếp.
         showState(list, 'Chưa có cẩm nang', 'Quản trị viên chưa duyệt hướng dẫn tái chế nào.');
         return;
       }
@@ -642,6 +684,7 @@ const GreenLessonHome = (() => {
     bindFilter();
     bindNewsRefresh();
     bindHourlyView();
+    bindStateRetry();
     loadNews();
     loadTips();
   }

@@ -31,11 +31,32 @@
         </div>
       </div>
 
-      <div class="state state-loading" id="kpi-state" aria-live="polite">
+      <div class="state state-loading" id="kpi-state" data-page-state="loading" aria-live="polite">
         <p class="state-title">Đang tải số liệu…</p>
+        <p class="state-text">Đọc bài giảng, bài nộp và cấu hình trạm từ kho demo của nhóm.</p>
+        <div class="skeleton-slot" aria-hidden="true"></div>
       </div>
 
-      <div id="kpi-block" hidden>
+      <div class="state state-empty" id="kpi-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Chưa được gán lớp nào</p>
+        <p class="state-text">Tài khoản của thầy cô chưa có lớp, bài giảng, bài nộp hay trạm quan trắc nào trong dữ liệu demo.</p>
+        <a class="btn btn-ghost btn-sm" href="teacher-lesson-manage.html">Soạn bài giảng đầu tiên</a>
+        <button class="btn btn-ghost btn-sm" type="button" id="restore-sample">Khôi phục dữ liệu mẫu</button>
+      </div>
+
+      <div class="state state-error" id="kpi-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Không đọc được số liệu lớp</p>
+        <p class="state-text">Trình duyệt chặn bộ nhớ cục bộ hoặc kho demo chưa nạp được. Bảng KPI, hàng đợi chấm bài và biểu đồ đều đang tạm ẩn.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+
+      <div class="state state-success" id="kpi-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Đã cập nhật số liệu lớp học</p>
+        <p class="state-text">Bốn thẻ chỉ số, hàng đợi chờ chấm và tiến độ lớp vừa được tính lại từ dữ liệu trên máy bạn.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-reload>Về bảng điều</button>
+      </div>
+
+      <div id="kpi-block" data-state-host hidden>
         <section class="stat-grid" aria-label="Chỉ số tổng quan">
           <article class="stat">
             <p class="stat-k">Bài giảng</p>

@@ -28,7 +28,7 @@
         <div class="page-actions">
           <div class="field field-search">
             <label for="gr-status">Xem</label>
-            <select id="gr-status">
+            <select id="gr-status" disabled>
               <option value="Chờ chấm">Bài chờ chấm</option>
               <option value="Đã chấm">Bài đã chấm</option>
               <option value="all">Tất cả bài nộp</option>
@@ -37,9 +37,31 @@
         </div>
       </div>
 
-      <div class="state state-loading" id="gr-state"><p class="state-title">Đang tải bài nộp…</p></div>
+      <div class="state state-loading" id="gr-state" data-page-state="loading" aria-live="polite">
+        <p class="state-title">Đang tải bài nộp…</p>
+        <p class="state-text">Đọc hàng đợi bài nộp và điểm đã cho từ kho demo trên máy bạn.</p>
+        <div class="skeleton-slot" aria-hidden="true"></div>
+      </div>
 
-      <div class="split-2" id="gr-body" hidden>
+      <div class="state state-empty" id="gr-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Chưa có bài nộp nào</p>
+        <p class="state-text">Bài nộp sẽ xuất hiện trong hàng đợi khi sinh viên gửi bài.</p>
+        <button class="btn btn-ghost btn-sm" type="button" id="gr-empty-action">Soạn bài tập</button>
+      </div>
+
+      <div class="state state-error" id="gr-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Không tải được danh sách bài nộp</p>
+        <p class="state-text">Kiểm tra quyền truy cập bộ nhớ của trình duyệt rồi tải lại hàng đợi chấm bài.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+
+      <div class="state state-success" id="gr-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Đã lưu điểm cho bài nộp</p>
+        <p class="state-text">Điểm và nhận xét vừa ghi vào hồ sơ sinh viên trên máy bạn, kèm một thông báo điểm ở màn Thông báo.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-back>Về hàng đợi chấm bài</button>
+      </div>
+
+      <div id="gr-body" data-state-host hidden>
         <section class="panel" aria-labelledby="h-queue">
           <div class="panel-head">
             <h2 class="panel-title" id="h-queue">Hàng đợi bài nộp</h2>
