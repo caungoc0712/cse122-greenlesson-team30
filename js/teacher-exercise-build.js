@@ -140,7 +140,16 @@
 
   /* ---------- kiểm dữ liệu ---------- */
 
+  let invalidField = null;
+
+  function clearErrors() {
+    invalidField = null;
+    el('builder').querySelectorAll('[aria-invalid]').forEach((field) => field.removeAttribute('aria-invalid'));
+    el('builder').querySelectorAll('.field-error').forEach((box) => { box.textContent = ''; });
+  }
+
   function validate() {
+    clearErrors();
     const title = el('b-title').value.trim();
     const okTitle = GLShell.fieldError(el('b-title'), el('e-title'),
       !title ? 'Tiêu đề bài tập không được để trống.'
@@ -152,7 +161,8 @@
         : new Date(due).getTime() < new Date(new Date().toDateString()).getTime() ? 'Hạn nộp đã qua, hãy chọn ngày khác.' : '');
 
     const missing = steps.findIndex((s) => !s.prompt.trim());
-    const okSteps = GLShell.fieldError(el('b-title'), el('e-steps'),
+    const stepField = missing >= 0 ? el('pr-' + steps[missing].uid) : el('add-step');
+    const okSteps = GLShell.fieldError(stepField, el('e-steps'),
       !steps.length ? 'Bài cần ít nhất một bước.'
         : missing >= 0 ? 'Bước ' + (missing + 1) + ' còn thiếu câu hỏi.' : '');
 
@@ -168,7 +178,13 @@
 
   function save(status) {
     if (!validate()) {
-      GLShell.toast('Chưa lưu được: còn trường chưa hợp lệ.', 'err');
+      invalidField = el('builder').querySelector('[aria-invalid="true"]');
+      const error = el('build-error');
+      error.querySelector('.state-title').textContent = 'Chưa lưu được bài tập';
+      error.querySelector('.state-text').textContent = Array.from(el('builder').querySelectorAll('.field-error'))
+        .map((box) => box.textContent).filter(Boolean).join(' ');
+      showPageState('error');
+      error.querySelector('[data-state-retry]').focus();
       return;
     }
     const payload = {
@@ -207,6 +223,7 @@
     el('saved-at').textContent = 'Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN');
     el('archive-ex').hidden = false;
     fillPicker();
+    window.GLPageState.flash('success');
   }
 
   function resetForm() {
@@ -219,7 +236,7 @@
     el('b-solution').value = '';
     el('b-due').value = defaultDue();
     el('b-topic').value = 'Ô nhiễm không khí';
-    ['e-title', 'e-due', 'e-rubric', 'e-steps'].forEach((id) => { el(id).textContent = ''; });
+    clearErrors();
     el('saved-at').textContent = 'Chưa lưu';
     el('archive-ex').hidden = true;
     el('pick-existing').value = '';
@@ -236,6 +253,7 @@
   }
 
   function loadInto(ex) {
+    clearErrors();
     editingId = ex.id;
     el('b-title').value = ex.title || '';
     el('b-scenario').value = ex.scenario || ex.summary || '';
@@ -265,43 +283,100 @@
     el('pick-existing').innerHTML = '<option value="">— Chọn bài —</option>'
       + rows.map((r) => '<option value="' + r.id + '">' + escapeHtml(r.title) + ' · ' + escapeHtml(r.status || 'Nháp') + '</option>').join('');
     if (editingId) el('pick-existing').value = editingId;
+    el('picker-count').textContent = rows.length
+      ? rows.length + ' bài trong danh sách bên trái'
+      : 'Danh sách bên trái chưa có bài nào';
   }
+
+  /* ---------- bốn màn trạng thái cấp trang ---------- */
+
+  const stateHost = document.querySelector('[data-state-host]');
+  const pageStateBoxes = Array.from(document.querySelectorAll('[data-page-state]'));
+  const previewState = new URLSearchParams(location.search).get('state');
+  let demoState = pageStateBoxes.some(box => box.dataset.pageState === previewState) ? previewState : '';
+  let currentState = '';
+  let flashTimer;
+
+  function showPageState(kind) {
+    clearTimeout(flashTimer);
+    currentState = kind;
+    const active = demoState || kind;
+    pageStateBoxes.forEach(box => { box.hidden = box.dataset.pageState !== active; });
+    stateHost.hidden = Boolean(active);
+    stateHost.setAttribute('aria-busy', String(active === 'loading'));
+    stateHost.classList.toggle('split-2', !active);
+  }
+
+  // Khi giảng viên thao tác, thoát chế độ xem trước và dùng lại trạng thái thật.
+  if (demoState) {
+    const exitPreview = function (event) {
+      if (!demoState || !event.target.closest('button, a, input, select')) return;
+      main.removeEventListener('click', exitPreview, true);
+      main.removeEventListener('input', exitPreview, true);
+      demoState = '';
+      const url = new URL(location.href);
+      url.searchParams.delete('state');
+      history.replaceState(null, '', url);
+      showPageState(currentState);
+    };
+    const main = document.querySelector('.app-main');
+    main.addEventListener('click', exitPreview, true);
+    main.addEventListener('input', exitPreview, true);
+  }
+
+  window.GLPageState = {
+    show: showPageState,
+    clear: function () { showPageState(''); },
+    flash: function (kind) {
+      const previous = currentState;
+      showPageState(kind);
+      flashTimer = setTimeout(() => showPageState(previous), 4000);
+    },
+  };
+
+  pageStateBoxes.forEach(function (box) {
+    var retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', function () {
+      if (!invalidField) return boot();
+      showPageState('');
+      invalidField.focus();
+      invalidField = null;
+    });
+    var newBtn = box.querySelector('[data-state-new]');
+    if (newBtn) newBtn.addEventListener('click', function () { resetForm(); showPageState(''); GLShell.toast('Đã sẵn sàng một bài tập mới.'); });
+    var back = box.querySelector('[data-state-back]');
+    if (back) back.addEventListener('click', function () { window.location.href = window.location.pathname; });
+  });
 
   /* ---------- khởi động ---------- */
 
   function boot() {
-    el('builder').hidden = true;
-    el('build-state').hidden = false;
-    GLShell.skeleton(el('build-state'), 4);
-    el('build-state').setAttribute('aria-busy', 'true');
+    showPageState('loading');
+    GLShell.skeleton(el('build-state').querySelector('.skeleton-slot'), 4);
 
     if (!window.GLStore) {
-      el('builder').hidden = true;
-      GLShell.stateBox(el('build-state'), 'error', 'Không đọc được dữ liệu',
-        'Tầng dữ liệu GLStore chưa nạp xong.', { label: 'Thử lại', onClick: boot });
+      showPageState('error');
+      el('build-sub').textContent = 'Không đọc được dữ liệu: tầng GLStore chưa nạp xong.';
       return;
     }
     GLStore.load()
       .then(function (db) {
         if (!db || !Array.isArray(db.exercisesFull)) throw new Error('Thiếu danh sách exercisesFull');
-        el('build-state').removeAttribute('aria-busy');
-        el('build-state').hidden = true;
-        el('builder').hidden = false;
         fillPicker();
-        const first = db.exercisesFull[0];
-        if (first) {
-          loadInto(first);
-          el('build-sub').textContent = 'Đang mở “' + first.title + '”. Bấm “＋ Bài mới” để dựng bài khác.';
-        } else {
-          resetForm();
-          GLShell.stateBox(el('pv-steps'), 'empty', 'Chưa có bài tập nào trong dữ liệu demo',
-            'Dựng bước đầu tiên rồi bấm Lưu nháp.', null);
+        if (!db.exercisesFull.length) {
+          showPageState('empty');
+          el('build-sub').textContent = 'Danh sách bài tập đang trống. Soạn bài đầu tiên để sinh viên có bài làm.';
+          return;
         }
+        const first = db.exercisesFull[0];
+        showPageState('');
+        loadInto(first);
+        el('build-sub').textContent = 'Đang mở “' + first.title + '”. Bấm “＋ Bài mới” để dựng bài khác.';
       })
       .catch(function (error) {
-        GLShell.stateBox(el('build-state'), 'error', 'Không tải được bài tập mẫu',
-          (error && error.message ? error.message : 'Lỗi không xác định') + ' – chắc rằng server tĩnh đang chạy.',
-          { label: 'Thử lại', onClick: boot });
+        showPageState('error');
+        el('build-sub').textContent = 'Không tải được bài tập mẫu – '
+          + (error && error.message ? error.message : 'lỗi không xác định') + '.';
       });
   }
 
@@ -311,6 +386,7 @@
   });
   el('reset-form').addEventListener('click', function () {
     resetForm();
+    showPageState('');
     GLShell.toast('Đã sẵn sàng một bài tập mới.');
   });
   el('save-draft').addEventListener('click', function () { save('Nháp'); });
@@ -322,11 +398,13 @@
     setPublished('Lưu trữ');
     GLShell.toast('Đã lưu trữ bài này.', 'warn');
     fillPicker();
+    window.GLPageState.flash('success');
   });
   el('pick-existing').addEventListener('change', function () {
     const ex = GLStore.find('exercisesFull', this.value);
     if (ex) {
       loadInto(ex);
+      showPageState('');
       GLShell.toast('Đang mở “' + ex.title + '”.');
     }
   });

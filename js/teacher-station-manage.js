@@ -58,6 +58,67 @@
     });
   }
 
+  /* ---------- bốn màn trạng thái cấp trang ---------- */
+
+  const stateHost = document.querySelector('[data-state-host]');
+  const pageStateBoxes = Array.from(document.querySelectorAll('[data-page-state]'));
+  const previewState = new URLSearchParams(location.search).get('state');
+  let demoState = pageStateBoxes.some(box => box.dataset.pageState === previewState) ? previewState : '';
+  let currentState = '';
+  let flashTimer;
+
+  function showPageState(kind) {
+    clearTimeout(flashTimer);
+    currentState = kind;
+    const active = demoState || kind;
+    pageStateBoxes.forEach(box => { box.hidden = box.dataset.pageState !== active; });
+    stateHost.hidden = Boolean(active);
+    stateHost.setAttribute('aria-busy', String(active === 'loading'));
+    el('station-detail').hidden = Boolean(active) && active !== 'success';
+  }
+
+  // Khi giảng viên thao tác, thoát chế độ xem trước và dùng lại trạng thái thật.
+  if (demoState) {
+    const exitPreview = function (event) {
+      if (!demoState || !event.target.closest('button, a, input, select')) return;
+      main.removeEventListener('click', exitPreview, true);
+      main.removeEventListener('input', exitPreview, true);
+      demoState = '';
+      const url = new URL(location.href);
+      url.searchParams.delete('state');
+      history.replaceState(null, '', url);
+      showPageState(currentState);
+    };
+    const main = document.querySelector('.app-main');
+    main.addEventListener('click', exitPreview, true);
+    main.addEventListener('input', exitPreview, true);
+  }
+
+  window.GLPageState = {
+    show: showPageState,
+    clear: function () { showPageState(''); },
+    flash: function (kind) {
+      const previous = currentState;
+      showPageState(kind);
+      flashTimer = setTimeout(() => showPageState(previous), 4000);
+    },
+  };
+
+  pageStateBoxes.forEach(function (box) {
+    var retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', boot);
+    var add = box.querySelector('[data-state-add]');
+    if (add) add.addEventListener('click', addStation);
+    const clear = box.querySelector('[data-state-clear]');
+    if (clear) clear.addEventListener('click', function () {
+      term = el('st-search').value = '';
+      activeFilter = el('st-active').value = 'all';
+      renderTable();
+    });
+    var back = box.querySelector('[data-state-back]');
+    if (back) back.addEventListener('click', function () { window.location.href = window.location.pathname; });
+  });
+
   /* ---------- bảng ---------- */
 
   function renderTable() {
@@ -66,28 +127,26 @@
     el('station-summary').textContent = all.length + ' trạm · ' + on + ' đang bật · ngưỡng chỉnh được cho từng trạm.';
 
     const rows = visible();
-    const wrap = el('st-wrap');
-    const box = el('st-state');
     el('table-count').textContent = rows.length + '/' + all.length + ' trạm';
 
     if (!rows.length) {
-      wrap.hidden = true;
-      box.hidden = false;
+      showPageState('empty');
+      el('st-empty').querySelector('[data-state-clear]').hidden = !all.length;
+      el('st-empty').querySelector('[data-state-add]').hidden = Boolean(all.length);
       if (!all.length) {
-        GLShell.stateBox(box, 'empty', 'Chưa cấu hình trạm nào',
-          'Danh sách trạm rỗng. Thêm trạm đầu tiên để lớp có số liệu theo dõi.',
-          { label: '＋ Thêm trạm', onClick: addStation });
+        el('st-empty').querySelector('.state-title').textContent = 'Chưa có trạm quan trắc nào';
+        el('st-empty').querySelector('.state-text').textContent =
+          'Danh sách trạm đang trống. Thêm trạm đầu tiên để lớp có số liệu theo dõi.';
       } else {
-        GLShell.stateBox(box, 'empty', 'Không trạm nào khớp bộ lọc',
-          'Đang có ' + all.length + ' trạm nhưng bị ẩn vì tìm kiếm hoặc lọc.',
-          { label: 'Xoá bộ lọc', onClick: function () { term = ''; activeFilter = 'all'; el('st-search').value = ''; el('st-active').value = 'all'; renderTable(); } });
+        el('st-empty').querySelector('.state-title').textContent = 'Không trạm nào khớp bộ lọc';
+        el('st-empty').querySelector('.state-text').textContent =
+          'Đang có ' + all.length + ' trạm nhưng bị ẩn vì tìm kiếm hoặc lọc trạng thái. Xoá bộ lọc để xem lại.';
       }
       el('st-foot').textContent = '—';
       return;
     }
 
-    box.hidden = true;
-    wrap.hidden = false;
+    showPageState('');
     el('st-body').innerHTML = rows.map(function (s) {
       const last = latest(s.id);
       const over = last && s.threshold != null && last.aqi > s.threshold;
@@ -100,6 +159,7 @@
         + '<td class="num">' + (s.threshold == null ? '—' : s.threshold) + '</td>'
         + '<td class="num"><span class="dot-row"><span class="reading-dot ' + dotClass(last, s, archived) + '" aria-hidden="true"></span>'
         + (last ? 'AQI ' + last.aqi + ' · ' + fmtHour(last.recordedAt) : 'chưa có số liệu') + '</span></td>'
+        + '<td><span class="' + (archived ? 'tag tag-off' : 'tag') + '">' + (archived ? 'Lưu trữ' : 'Đang hoạt động') + '</span></td>'
         + '<td><span class="switch"><input type="checkbox" data-toggle="' + s.id + '"' + (s.active !== false && !archived ? ' checked' : '')
         + ' aria-label="Bật hoặc tắt trạm ' + escapeHtml(s.name) + '" /><span class="switch-track" aria-hidden="true"></span></span></td>'
         + (over ? '<td><span class="tag tag-bad">Vượt ngưỡng</span></td>' : '')
@@ -123,6 +183,7 @@
         GLShell.toast('Trạm “' + st.name + '” đã ' + (input.checked ? 'bật thu số liệu.' : 'tắt tạm thời.'), input.checked ? '' : 'warn');
         renderTable();
         renderDetail();
+        window.GLPageState.flash('success');
       });
     });
   }
@@ -201,6 +262,7 @@
       saveStation(s.id, { active: this.checked });
       GLShell.toast('Trạm “' + s.name + '” ' + (this.checked ? 'đã bật.' : 'đã tắt.'), this.checked ? '' : 'warn');
       renderTable();
+      window.GLPageState.flash('success');
     });
     el('d-save').addEventListener('click', function () { saveConfig(s); });
     el('d-check').addEventListener('click', function () { checkConnection(s); });
@@ -240,6 +302,7 @@
     GLShell.toast('Đã lưu cấu hình trạm “' + s.name + '”.');
     renderTable();
     renderDetail();
+    window.GLPageState.flash('success');
   }
 
   function toggleArchive(s) {
@@ -253,6 +316,7 @@
       next === 'Lưu trữ' ? 'warn' : '');
     renderTable();
     renderDetail();
+    window.GLPageState.flash('success');
   }
 
   /* ---------- kiểm tra kết nối giả lập ---------- */
@@ -280,6 +344,7 @@
         'Độ trễ ' + latency + ' ms · vừa nhận AQI ' + fresh.aqi + ', PM2.5 ' + fresh.pm25 + ' µg/m³.',
         { label: 'Kiểm tra lại', onClick: function () { checkConnection(s); } });
       GLShell.toast('Kết nối OK (' + latency + ' ms).');
+      window.GLPageState.flash('success');
     }, 800);
   }
 
@@ -299,6 +364,8 @@
   /* ---------- thêm trạm ---------- */
 
   function addStation() {
+    term = el('st-search').value = '';
+    activeFilter = el('st-active').value = 'all';
     const created = GLStore.create('sensors', {
       name: 'Trạm mới ' + (GLStore.list('sensors').length + 1),
       location: 'Việt Nam',
@@ -311,6 +378,7 @@
     GLShell.toast('Đã thêm trạm nháp – điền khu vực rồi Lưu cấu hình.');
     renderTable();
     renderDetail();
+    window.GLPageState.flash('success');
     el('h-detail').scrollIntoView({ block: 'nearest' });
   }
 
@@ -322,28 +390,25 @@
   /* ---------- khởi động ---------- */
 
   function boot() {
-    el('st-wrap').hidden = true;
-    el('st-state').hidden = false;
-    GLShell.skeleton(el('st-state'), 4);
-    el('st-state').setAttribute('aria-busy', 'true');
+    showPageState('loading');
+    GLShell.skeleton(el('st-state').querySelector('.skeleton-slot'), 4);
 
     if (!window.GLStore) {
-      GLShell.stateBox(el('st-state'), 'error', 'Không đọc được dữ liệu',
-        'Tầng dữ liệu GLStore chưa nạp xong.', { label: 'Thử lại', onClick: boot });
+      showPageState('error');
+      el('station-summary').textContent = 'Không đọc được dữ liệu: tầng GLStore chưa nạp xong.';
       return;
     }
     GLStore.load()
       .then(function (db) {
         if (!db || !Array.isArray(db.sensors)) throw new Error('Thiếu danh sách sensors');
-        el('st-state').removeAttribute('aria-busy');
         selectedId = (stations()[0] || {}).id || null;
         renderTable();
         renderDetail();
       })
       .catch(function (error) {
-        GLShell.stateBox(el('st-state'), 'error', 'Không tải được cấu hình trạm',
-          (error && error.message ? error.message : 'Lỗi không xác định') + ' – chắc rằng server tĩnh đang chạy.',
-          { label: 'Thử lại', onClick: boot });
+        showPageState('error');
+        el('station-summary').textContent = 'Không tải được cấu hình trạm – '
+          + (error && error.message ? error.message : 'lỗi không xác định') + '.';
       });
   }
 
@@ -373,6 +438,7 @@
     renderDetail();
     const note = el('d-status');
     if (note) note.textContent = 'Ngưỡng mới có hiệu lực từ ' + new Date().toLocaleTimeString('vi-VN') + '.';
+    window.GLPageState.flash('success');
   });
 
   GLShell.init({ role: 'teacher', active: 'teacher-station-manage' });
