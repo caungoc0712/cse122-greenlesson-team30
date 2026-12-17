@@ -182,12 +182,19 @@
 
   /* ---------- hành động trạng thái ---------- */
 
+  // Bản chi tiết và bản tóm tắt dùng chung mã. Dữ liệu cũ có thể chỉ có một bản.
+  function updateLesson(id, changes) {
+    const patch = { ...changes, updatedAt: new Date().toISOString() };
+    for (const collection of ['lessonsFull', 'lessons']) {
+      if (GLStore.find(collection, id)) GLStore.update(collection, id, patch);
+    }
+  }
+
   function doToggle(id) {
     const row = findLesson(id);
     if (!row) return;
     const next = row.status === 'Đã xuất bản' ? 'Nháp' : 'Đã xuất bản';
-    GLStore.update('lessonsFull', id, { status: next, updatedAt: new Date().toISOString() });
-    if (!GLStore.find('lessonsFull', id)) GLStore.update('lessons', id, { status: next, updatedAt: new Date().toISOString() });
+    updateLesson(id, { status: next });
     GLShell.toast(next === 'Đã xuất bản' ? 'Đã xuất bản “' + row.title + '”.' : 'Đã ngừng xuất bản “' + row.title + '”.');
     render();
     window.GLPageState.flash('success');
@@ -196,8 +203,7 @@
   function doArchive(id) {
     const row = findLesson(id);
     if (!row) return;
-    GLStore.archive('lessonsFull', id);
-    if (!GLStore.find('lessonsFull', id)) GLStore.archive('lessons', id);
+    updateLesson(id, { status: 'Lưu trữ' });
     GLShell.toast('Đã lưu trữ “' + row.title + '” – vẫn khôi phục được.', 'warn');
     render();
     window.GLPageState.flash('success');
@@ -206,8 +212,7 @@
   function doRestore(id) {
     const row = findLesson(id);
     if (!row) return;
-    const target = GLStore.find('lessonsFull', id) ? 'lessonsFull' : 'lessons';
-    GLStore.update(target, id, { status: 'Nháp', updatedAt: new Date().toISOString() });
+    updateLesson(id, { status: 'Nháp' });
     GLShell.toast('Đã khôi phục “' + row.title + '” về Nháp.');
     render();
     window.GLPageState.flash('success');
@@ -293,20 +298,15 @@
       status: el('f-status').value,
       summary: el('f-summary').value.trim(),
       outline: outline,
-      updatedAt: new Date().toISOString(),
     };
     if (editingId) {
-      const target = GLStore.find('lessonsFull', editingId) ? 'lessonsFull' : 'lessons';
-      GLStore.update(target, editingId, payload);
-      const mirror = target === 'lessonsFull' ? 'lessons' : 'lessonsFull';
-      if (GLStore.find(mirror, editingId)) GLStore.update(mirror, editingId, payload);
+      updateLesson(editingId, payload);
       el('form-status').textContent = 'Đã cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN') + '.';
       GLShell.toast('Đã lưu thay đổi cho “' + payload.title + '”.');
     } else {
-      const created = GLStore.create('lessonsFull', Object.assign({ body: [], quiz: [] }, payload));
-      GLStore.create('lessons', {
-        title: created.title, topic: payload.topic, summary: payload.summary, status: payload.status,
-      });
+      const updatedAt = new Date().toISOString();
+      const created = GLStore.create('lessonsFull', { ...payload, updatedAt, body: [], quiz: [] });
+      GLStore.create('lessons', { id: created.id, ...payload, updatedAt });
       el('form-status').textContent = 'Đã tạo bài mới.';
       GLShell.toast('Đã tạo “' + payload.title + '” (' + payload.status.toLowerCase() + ').');
     }
