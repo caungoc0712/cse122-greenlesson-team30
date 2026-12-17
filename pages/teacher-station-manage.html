@@ -50,9 +50,32 @@
           </div>
         </div>
 
-        <div class="state state-loading" id="st-state"><p class="state-title">Đang tải…</p></div>
+        <div class="state state-loading" id="st-state" data-page-state="loading" aria-live="polite">
+          <p class="state-title">Đang tải cấu hình trạm…</p>
+          <p class="state-text">Đọc danh sách trạm và ngưỡng AQI từ kho demo trên máy bạn.</p>
+          <div class="skeleton-slot" aria-hidden="true"></div>
+        </div>
 
-        <div class="table-wrap" id="st-wrap" hidden>
+        <div class="state state-empty" id="st-empty" data-page-state="empty" aria-live="polite" hidden>
+          <p class="state-title">Chưa có trạm quan trắc nào</p>
+          <p class="state-text">Danh sách trạm đang trống nên lớp chưa có số liệu để theo dõi. Thêm trạm đầu tiên rồi đặt ngưỡng nhắc lớp.</p>
+          <button class="btn btn-ghost btn-sm" type="button" data-state-add>＋ Thêm trạm</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-state-clear hidden>Xoá bộ lọc</button>
+        </div>
+
+        <div class="state state-error" id="st-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+          <p class="state-title">Không đọc được danh sách trạm</p>
+          <p class="state-text">Trình duyệt chặn bộ nhớ cục bộ hoặc kho demo chưa nạp được, nên không lấy nổi danh sách trạm.</p>
+          <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Nạp lại dữ liệu</button>
+        </div>
+
+        <div class="state state-success" id="st-success" data-page-state="success" aria-live="polite" hidden>
+          <p class="state-title">Đã lưu cấu hình trạm</p>
+          <p class="state-text">Ngưỡng, khu vực và trạng thái hoạt động của trạm vừa được cập nhật trên máy bạn.</p>
+          <button class="btn btn-ghost btn-sm" type="button" data-state-back>Về bảng danh sách trạm</button>
+        </div>
+
+        <div class="table-wrap" id="st-wrap" data-state-host hidden>
           <table class="data-table">
             <caption>Bấm vào một dòng để xem số liệu gần nhất và kiểm tra kết nối.</caption>
             <thead>
@@ -62,6 +85,7 @@
                 <th scope="col">Model</th>
                 <th scope="col" class="num">Ngưỡng AQI</th>
                 <th scope="col" class="num">Đọc được gần nhất</th>
+                <th scope="col">Trạng thái</th>
                 <th scope="col">Hoạt động</th>
               </tr>
             </thead>
@@ -71,7 +95,7 @@
         <p class="panel-foot" id="st-foot">—</p>
       </section>
 
-      <section class="panel" aria-labelledby="h-detail">
+      <section class="panel" id="station-detail" aria-labelledby="h-detail" hidden>
         <div class="panel-head">
           <h2 class="panel-title" id="h-detail">Cấu hình trạm</h2>
           <span class="meta-note" id="detail-name">Chưa chọn trạm</span>

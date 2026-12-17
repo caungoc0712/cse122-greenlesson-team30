@@ -66,41 +66,91 @@
       .sort(function (a, b) { return String(submittedAt(b)) < String(submittedAt(a)) ? -1 : 1; });
   }
 
+  /* ---------- bốn màn trạng thái cấp trang ---------- */
+
+  const stateHost = document.querySelector('[data-state-host]');
+  const pageStateBoxes = Array.from(document.querySelectorAll('[data-page-state]'));
+  const previewState = new URLSearchParams(location.search).get('state');
+  let demoState = pageStateBoxes.some(box => box.dataset.pageState === previewState) ? previewState : '';
+  let currentState = '';
+  let flashTimer;
+
+  function showPageState(kind) {
+    clearTimeout(flashTimer);
+    currentState = kind;
+    const active = demoState || kind;
+    pageStateBoxes.forEach(box => { box.hidden = box.dataset.pageState !== active; });
+    stateHost.hidden = Boolean(active);
+    stateHost.setAttribute('aria-busy', String(active === 'loading'));
+    stateHost.classList.toggle('split-2', !active);
+  }
+
+  // Khi giảng viên thao tác, thoát chế độ xem trước và dùng lại trạng thái thật.
+  if (demoState) {
+    const exitPreview = function (event) {
+      if (!demoState || !event.target.closest('button, a, input, select')) return;
+      main.removeEventListener('click', exitPreview, true);
+      main.removeEventListener('input', exitPreview, true);
+      demoState = '';
+      const url = new URL(location.href);
+      url.searchParams.delete('state');
+      history.replaceState(null, '', url);
+      showPageState(currentState);
+    };
+    const main = document.querySelector('.app-main');
+    main.addEventListener('click', exitPreview, true);
+    main.addEventListener('input', exitPreview, true);
+  }
+
+  window.GLPageState = {
+    show: showPageState,
+    clear: function () { showPageState(''); },
+    flash: function (kind) {
+      const previous = currentState;
+      showPageState(kind);
+      flashTimer = setTimeout(() => showPageState(previous), 4000);
+    },
+  };
+
+  pageStateBoxes.forEach(function (box) {
+    var retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', function () { window.location.href = window.location.pathname; });
+    var back = box.querySelector('[data-state-back]');
+    if (back) back.addEventListener('click', function () { window.location.href = window.location.pathname; });
+  });
+
   /* ---------- hàng đợi ---------- */
 
   function renderQueue() {
     const all = GLStore.list('submissions');
     const pending = all.filter((s) => s.status === 'Chờ chấm').length;
     el('queue-summary').textContent = all.length + ' lượt nộp · còn ' + pending + ' bài chờ chấm.';
-    if (!all.length) {
-      el('queue-count').textContent = '0 bài';
-      el('queue-list').innerHTML = '';
-      GLShell.stateBox(el('queue-list'), 'empty', 'Chưa có bài nộp nào',
-        'Sinh viên chưa gửi bài nào cho lớp. Mở màn Bài tập để nộp thử một bài demo rồi quay lại chấm.',
-        { label: 'Màn bài tập sinh viên', onClick: () => { window.location.href = GLShell.root + 'pages/student-exercise-do.html'; } });
-      return;
-    }
     const rows = queue();
+    if (!rows.some((s) => s.id === selectedId)) selectedId = (rows[0] || {}).id || null;
     el('queue-count').textContent = rows.length + ' bài trong “'
       + (statusFilter === 'all' ? 'tất cả' : statusFilter.toLowerCase()) + '”';
 
     const list = el('queue-list');
     if (!rows.length) {
       list.innerHTML = '';
-      GLShell.stateBox(list, 'empty',
-        pending ? 'Không có bài nào ở lọc này' : 'Hàng đợi đã chấm hết',
-        pending ? 'Thử chuyển sang “Bài đã chấm” để xem lại điểm đã cho.'
-          : 'Toàn bộ bài nộp đã có điểm. Bài mới sẽ xuất hiện sau khi sinh viên gửi.',
-        { label: 'Xem tất cả bài nộp', onClick: function () { statusFilter = 'all'; el('gr-status').value = 'all'; render(); } });
+      if (all.length) {
+        const empty = el('gr-empty');
+        empty.querySelector('.state-title').textContent = statusFilter === 'Chờ chấm'
+          ? 'Không còn bài chờ chấm' : 'Chưa có bài nào được chấm';
+        empty.querySelector('.state-text').textContent = 'Chọn “Tất cả bài nộp” để xem lại ' + all.length + ' bài của lớp.';
+        el('gr-empty-action').textContent = 'Xem tất cả bài nộp';
+      }
+      showPageState('empty');
       return;
     }
+    showPageState('');
     list.innerHTML = rows.map(function (s) {
       const done = s.status === 'Đã chấm';
       return '<li><button class="queue-item' + (s.id === selectedId ? ' is-active' : '') + '" type="button" data-pick="' + s.id + '">'
         + '<span class="queue-title">' + escapeHtml(studentName(s.userId)) + '</span>'
         + '<span class="queue-sub">' + escapeHtml(exerciseTitle(s.exerciseId)) + ' · ' + fmtDate(submittedAt(s)) + '</span>'
         + '<span class="row-actions"><span class="' + (done ? 'tag' : 'tag tag-warn') + '">'
-        + (done ? 'Đã chấm ' + (s.score == null ? '—' : s.score + '/10') : 'Chờ chấm') + '</span></div>'
+        + (done ? 'Đã chấm ' + (s.score == null ? '—' : s.score + '/10') : 'Chờ chấm') + '</span></span>'
         + '</button></li>';
     }).join('');
     list.querySelectorAll('[data-pick]').forEach(function (btn) {
@@ -254,6 +304,11 @@
       link: 'student-exercise-do.html',
     });
     render();
+    el('gr-success').querySelector('.state-title').textContent = asReturn ? 'Đã trả lại bài' : 'Đã lưu điểm cho bài nộp';
+    el('gr-success').querySelector('.state-text').textContent = asReturn
+      ? 'Bài đã được trả lại để sinh viên sửa và nộp lại.'
+      : 'Đã lưu điểm, nhận xét và gửi thông báo điểm cho sinh viên.';
+    window.GLPageState.flash('success');
   }
 
   /* ---------- điều phối ---------- */
@@ -264,14 +319,12 @@
   }
 
   function boot() {
-    el('gr-body').hidden = true;
-    el('gr-state').hidden = false;
-    GLShell.skeleton(el('gr-state'), 4);
-    el('gr-state').setAttribute('aria-busy', 'true');
+    showPageState('loading');
+    GLShell.skeleton(el('gr-state').querySelector('.skeleton-slot'), 4);
 
     if (!window.GLStore) {
-      GLShell.stateBox(el('gr-state'), 'error', 'Không đọc được dữ liệu',
-        'Tầng dữ liệu GLStore chưa nạp xong.', { label: 'Thử lại', onClick: boot });
+      showPageState('error');
+      el('queue-summary').textContent = 'Không đọc được dữ liệu: tầng GLStore chưa nạp xong.';
       return;
     }
     GLStore.load()
@@ -279,24 +332,42 @@
         if (!db || !Array.isArray(db.submissions)) throw new Error('Thiếu danh sách submissions');
         ensureSeedFields();
         const wanted = new URLSearchParams(window.location.search).get('sub');
-        selectedId = wanted && GLStore.find('submissions', wanted) ? wanted
-          : (queue()[0] || {}).id || null;
-        el('gr-state').removeAttribute('aria-busy');
-        el('gr-state').hidden = true;
-        el('gr-body').hidden = false;
+        if (wanted !== null) {
+          const sub = wanted && GLStore.find('submissions', wanted);
+          if (!sub) {
+            el('queue-summary').textContent = 'Liên kết bài nộp không hợp lệ.';
+            el('gr-error').querySelector('.state-title').textContent = 'Không tìm thấy bài nộp';
+            el('gr-error').querySelector('.state-text').textContent = 'Bài nộp không tồn tại. Bấm “Thử lại” để mở lại hàng đợi.';
+            showPageState('error');
+            return;
+          }
+          selectedId = sub.id;
+          if (sub.status !== statusFilter) {
+            statusFilter = 'all';
+            el('gr-status').value = statusFilter;
+          }
+        }
+        el('gr-status').disabled = false;
         render();
       })
       .catch(function (error) {
-        GLShell.stateBox(el('gr-state'), 'error', 'Không tải được hàng đợi chấm bài',
-          (error && error.message ? error.message : 'Lỗi không xác định') + ' – chắc rằng server tĩnh đang chạy.',
-          { label: 'Thử lại', onClick: boot });
+        showPageState('error');
+        el('queue-summary').textContent = 'Không tải được hàng đợi chấm bài – '
+          + (error && error.message ? error.message : 'lỗi không xác định') + '.';
       });
   }
 
   el('gr-status').addEventListener('change', function () {
     statusFilter = this.value;
-    const rows = queue();
-    if (!rows.some((s) => s.id === selectedId)) selectedId = (rows[0] || {}).id || null;
+    render();
+  });
+  el('gr-empty-action').addEventListener('click', function () {
+    if (!GLStore.list('submissions').length || queue().length) {
+      window.location.href = 'teacher-exercise-build.html';
+      return;
+    }
+    statusFilter = 'all';
+    el('gr-status').value = statusFilter;
     render();
   });
 

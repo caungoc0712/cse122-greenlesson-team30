@@ -29,14 +29,37 @@
           <div class="field field-search">
             <label for="pick-existing">Mở bài đang có để sửa</label>
             <select id="pick-existing" class="picker-input"></select>
+            <p class="hint meta-note" id="picker-count">Danh sách bên trái chưa có bài nào</p>
           </div>
           <button class="btn btn-primary btn-sm" type="button" id="reset-form">＋ Bài mới</button>
         </div>
       </div>
 
-      <div class="state state-loading" id="build-state"><p class="state-title">Đang tải mẫu bài tập…</p></div>
+      <div class="state state-loading" id="build-state" data-page-state="loading" aria-live="polite">
+        <p class="state-title">Đang tải mẫu bài tập…</p>
+        <p class="state-text">Đọc danh sách bài tập nhiều bước từ kho demo lưu trên máy bạn.</p>
+        <div class="skeleton-slot" aria-hidden="true"></div>
+      </div>
 
-      <div class="split-2" id="builder" hidden>
+      <div class="state state-empty" id="build-empty" data-page-state="empty" aria-live="polite" hidden>
+        <p class="state-title">Chưa có bài tập nào trong danh sách</p>
+        <p class="state-text">Ô chọn phía trên đang trống vì dữ liệu demo chưa có bài nào. Dựng một bài mới rồi bấm Lưu nháp để bài xuất hiện lại ở đây.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-new>＋ Soạn bài tập đầu tiên</button>
+      </div>
+
+      <div class="state state-error" id="build-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+        <p class="state-title">Không đọc được danh sách bài tập</p>
+        <p class="state-text">Trình duyệt chặn bộ nhớ cục bộ hoặc kho demo chưa nạp, nên form dựng bài bị ẩn.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+      </div>
+
+      <div class="state state-success" id="build-success" data-page-state="success" aria-live="polite" hidden>
+        <p class="state-title">Đã lưu bài tập</p>
+        <p class="state-text">Bài vừa được ghi vào danh sách trên máy bạn và đã chọn sẵn trong ô mở bài đang có để sửa.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-state-back>Về form dựng bài</button>
+      </div>
+
+      <div id="builder" data-state-host hidden>
         <section class="panel" aria-labelledby="h-form">
           <div class="panel-head">
             <h2 class="panel-title" id="h-form">Thông tin bài tập</h2>

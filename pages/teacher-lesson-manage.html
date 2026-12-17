@@ -55,9 +55,34 @@
           <button class="btn-icon" type="button" id="ls-clear">Xoá bộ lọc</button>
         </div>
 
-        <div id="list-state" class="state state-loading"><p class="state-title">Đang tải…</p></div>
+        <div id="list-state" class="state state-loading" data-page-state="loading" aria-live="polite">
+          <p class="state-title">Đang tải danh sách bài giảng…</p>
+          <p class="state-text">Đọc bài giảng từ kho demo lưu trên máy bạn.</p>
+          <div class="skeleton-slot" aria-hidden="true"></div>
+        </div>
 
-        <div class="table-wrap" id="table-wrap" hidden>
+        <div id="list-empty" class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+          <p class="state-title">Không bài nào khớp bộ lọc</p>
+          <p class="state-text">Bỏ bớt chip trạng thái, chọn lại chủ đề hoặc xoá từ khoá tìm kiếm để xem đủ danh sách.</p>
+          <div class="row-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-state-new>Tạo bài giảng mới</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-state-clear>Xoá toàn bộ bộ lọc</button>
+          </div>
+        </div>
+
+        <div id="list-error" class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+          <p class="state-title">Không đọc được danh sách bài giảng</p>
+          <p class="state-text">Trình duyệt chặn bộ nhớ cục bộ hoặc kho demo chưa nạp. Bảng bài giảng đang tạm ẩn.</p>
+          <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Nạp lại dữ liệu</button>
+        </div>
+
+        <div id="list-success" class="state state-success" data-page-state="success" aria-live="polite" hidden>
+          <p class="state-title">Đã lưu bài giảng</p>
+          <p class="state-text">Bảng phía dưới vừa được dựng lại theo bản ghi mới nhất trên máy bạn.</p>
+          <button class="btn btn-ghost btn-sm" type="button" data-state-back>Về danh sách bài giảng</button>
+        </div>
+
+        <div class="table-wrap" id="table-wrap" data-state-host hidden>
           <table class="data-table">
             <caption>Bấm "Sửa" để mở form, "Lưu trữ" là xoá mềm và vẫn khôi phục được.</caption>
             <thead>

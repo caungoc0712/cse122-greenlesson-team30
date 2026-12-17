@@ -45,14 +45,68 @@
     });
   }
 
+  /* ---------- bốn màn trạng thái cấp trang ---------- */
+
+  const stateHost = document.querySelector('[data-state-host]');
+  const pageStateBoxes = Array.from(document.querySelectorAll('[data-page-state]'));
+  const previewState = new URLSearchParams(location.search).get('state');
+  let demoState = pageStateBoxes.some(box => box.dataset.pageState === previewState) ? previewState : '';
+  let currentState = '';
+  let flashTimer;
+
+  function showPageState(kind) {
+    clearTimeout(flashTimer);
+    currentState = kind;
+    const active = demoState || kind;
+    pageStateBoxes.forEach(box => { box.hidden = box.dataset.pageState !== active; });
+    stateHost.hidden = Boolean(active);
+    stateHost.setAttribute('aria-busy', String(active === 'loading'));
+  }
+
+  // Khi giảng viên thao tác, thoát chế độ xem trước và dùng lại trạng thái thật.
+  if (demoState) {
+    const exitPreview = function (event) {
+      if (!demoState || !event.target.closest('button, a, input, select')) return;
+      main.removeEventListener('click', exitPreview, true);
+      main.removeEventListener('input', exitPreview, true);
+      demoState = '';
+      const url = new URL(location.href);
+      url.searchParams.delete('state');
+      history.replaceState(null, '', url);
+      showPageState(currentState);
+    };
+    const main = document.querySelector('.app-main');
+    main.addEventListener('click', exitPreview, true);
+    main.addEventListener('input', exitPreview, true);
+  }
+
+  window.GLPageState = {
+    show: showPageState,
+    clear: function () { showPageState(''); },
+    flash: function (kind) {
+      const previous = currentState;
+      showPageState(kind);
+      flashTimer = setTimeout(() => showPageState(previous), 4000);
+    },
+  };
+
+  pageStateBoxes.forEach(function (box) {
+    var retry = box.querySelector('[data-state-retry]');
+    if (retry) retry.addEventListener('click', boot);
+    var clearBtn = box.querySelector('[data-state-clear]');
+    if (clearBtn) clearBtn.addEventListener('click', clearFilters);
+    var newBtn = box.querySelector('[data-state-new]');
+    if (newBtn) newBtn.addEventListener('click', openCreate);
+    var back = box.querySelector('[data-state-back]');
+    if (back) back.addEventListener('click', function () { window.location.href = window.location.pathname; });
+  });
+
   /* ---------- bảng ---------- */
 
   function render() {
     const rows = visible();
     const all = lessonsAll();
     const body = el('ls-body');
-    const wrap = el('table-wrap');
-    const stateBox = el('list-state');
 
     el('list-summary').textContent = all.length + ' bài giảng · '
       + all.filter((r) => r.status === 'Đã xuất bản').length + ' đã xuất bản · '
@@ -61,24 +115,23 @@
     fillTopics(all);
 
     if (!rows.length) {
-      wrap.hidden = true;
-      stateBox.hidden = false;
+      showPageState('empty');
+      el('list-empty').querySelector('[data-state-clear]').hidden = !all.length;
       if (!all.length) {
-        GLShell.stateBox(stateBox, 'empty', 'Chưa có bài giảng nào',
-          'Dữ liệu demo đang trống. Tạo bài đầu tiên để có nội dung cho sinh viên đọc.',
-          { label: '＋ Tạo bài giảng', onClick: openCreate });
+        el('list-empty').querySelector('.state-title').textContent = 'Chưa có bài giảng nào';
+        el('list-empty').querySelector('.state-text').textContent =
+          'Dữ liệu demo đang trống. Tạo bài đầu tiên để có nội dung cho sinh viên đọc.';
         el('ls-foot').textContent = '—';
       } else {
-        GLShell.stateBox(stateBox, 'empty', 'Không bài nào khớp bộ lọc',
-          'Đang có ' + all.length + ' bài nhưng bị ẩn vì lọc. Bỏ lọc để xem lại.',
-          { label: 'Xoá bộ lọc', onClick: clearFilters });
+        el('list-empty').querySelector('.state-title').textContent = 'Không bài nào khớp bộ lọc';
+        el('list-empty').querySelector('.state-text').textContent =
+          'Đang có ' + all.length + ' bài nhưng bị ẩn vì lọc. Bỏ bớt chip trạng thái, chủ đề hoặc từ khoá để xem lại.';
         el('ls-foot').textContent = '0 kết quả trong tổng số ' + all.length + ' bài.';
       }
       return;
     }
 
-    stateBox.hidden = true;
-    wrap.hidden = false;
+    showPageState('');
     body.innerHTML = rows.map(function (row) {
       const archived = row.status === 'Lưu trữ';
       const published = row.status === 'Đã xuất bản';
@@ -137,6 +190,7 @@
     if (!GLStore.find('lessonsFull', id)) GLStore.update('lessons', id, { status: next, updatedAt: new Date().toISOString() });
     GLShell.toast(next === 'Đã xuất bản' ? 'Đã xuất bản “' + row.title + '”.' : 'Đã ngừng xuất bản “' + row.title + '”.');
     render();
+    window.GLPageState.flash('success');
   }
 
   function doArchive(id) {
@@ -146,6 +200,7 @@
     if (!GLStore.find('lessonsFull', id)) GLStore.archive('lessons', id);
     GLShell.toast('Đã lưu trữ “' + row.title + '” – vẫn khôi phục được.', 'warn');
     render();
+    window.GLPageState.flash('success');
   }
 
   function doRestore(id) {
@@ -155,6 +210,7 @@
     GLStore.update(target, id, { status: 'Nháp', updatedAt: new Date().toISOString() });
     GLShell.toast('Đã khôi phục “' + row.title + '” về Nháp.');
     render();
+    window.GLPageState.flash('success');
   }
 
   function findLesson(id) {
@@ -257,6 +313,7 @@
     el('form-panel').hidden = true;
     editingId = null;
     render();
+    window.GLPageState.flash('success');
   }
 
   /* ---------- bộ lọc ---------- */
@@ -315,27 +372,23 @@
   /* ---------- khởi động với 4 trạng thái ---------- */
 
   function boot() {
-    el('table-wrap').hidden = true;
-    el('list-state').hidden = false;
-    GLShell.skeleton(el('list-state'), 4);
-    el('list-state').setAttribute('aria-busy', 'true');
+    showPageState('loading');
+    GLShell.skeleton(el('list-state').querySelector('.skeleton-slot'), 4);
 
     if (!window.GLStore) {
-      el('table-wrap').hidden = true;
-      GLShell.stateBox(el('list-state'), 'error', 'Không đọc được dữ liệu',
-        'Tầng dữ liệu GLStore chưa nạp xong.', { label: 'Thử lại', onClick: boot });
+      showPageState('error');
+      el('list-summary').textContent = 'Không đọc được dữ liệu: tầng GLStore chưa nạp xong.';
       return;
     }
     GLStore.load()
       .then(function (db) {
         if (!db || !Array.isArray(db.lessonsFull)) throw new Error('Thiếu danh sách lessonsFull');
-        el('list-state').removeAttribute('aria-busy');
         render();
       })
       .catch(function (error) {
-        GLShell.stateBox(el('list-state'), 'error', 'Không tải được danh sách bài giảng',
-          (error && error.message ? error.message : 'Lỗi không xác định') + ' – chắc rằng server tĩnh đang chạy.',
-          { label: 'Thử lại', onClick: boot });
+        showPageState('error');
+        el('list-summary').textContent = 'Không tải được danh sách bài giảng – '
+          + (error && error.message ? error.message : 'lỗi không xác định') + '.';
       });
   }
 
