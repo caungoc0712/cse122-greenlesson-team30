@@ -11,7 +11,7 @@
 | Loại sản phẩm | Web frontend nhiều vai trò (nguyên mẫu), CRUD, responsive, tương tác JavaScript |
 | Dữ liệu | Mock API: JSON Server / LocalStorage, kèm `db.json` |
 | Kho mã nguồn | https://github.com/caungoc0712/cse122-greenlesson-team30 |
-| Thiết kế | https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-%E2%80%93-Wireframe |
+| Thiết kế | https://www.figma.com/design/LC1OOwj3gXjbOKtvvtlL51/GreenLesson-%E2%80%93-Wireframe |
 
 ## 2. Ngữ cảnh
 

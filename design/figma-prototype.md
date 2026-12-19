@@ -6,7 +6,7 @@ Thứ tự làm: mục 1 (10 phút) → mục 2 (5 phút) → mục 3 (nối the
 
 ## 1. Chuẩn bị frame (làm một lần)
 
-1. Vào file Figma của nhóm: `https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-–-Wireframe`.
+1. Vào file Figma của nhóm: `https://www.figma.com/design/LC1OOwj3gXjbOKtvvtlL51/GreenLesson-–-Wireframe`.
 2. Tạo các page theo `design/figma-link.txt` (nếu chưa có): `01 · Sitemap`, `02 · Desktop nghiệp vụ`, `03 · Desktop bổ trợ`, `04 · Di động`, `05 · Trợ lý Xanh`, `06 · Desktop dùng chung`, `07 · Luồng prototype`.
 3. Kéo từng tệp SVG vào đúng page. Figma thường nhập SVG thành **group**: bấm chuột phải → **Frame selection** (Ctrl+Alt+G) để bọc thành Frame, đặt kích thước **1440×1024** (mobile 375×812), đổi tên frame **đúng bằng tên tệp** (ví dụ `06-student-sensor-dashboard`) để khớp bảng nối bên dưới.
 4. Đặt frame 06 cạnh 06b, frame 17 cạnh 17b trong cùng page để dễ nối.
