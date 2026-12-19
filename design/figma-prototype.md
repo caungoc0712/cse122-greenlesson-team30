@@ -1,13 +1,15 @@
 # Dựng Figma Prototype (bấm được) cho GreenLesson
 
+> **Tình trạng 18/12/2026:** luồng prototype **không thuộc phạm vi nộp** của đồ án — nhóm nộp 40 frame tĩnh trên 6 page như `design/figma-link.txt`. Tài liệu này giữ lại làm tham khảo (sơ đồ luồng và bảng nối mô tả đúng điều hướng của web thật) và có thể dùng khi quay video OBS ở Mốc 4; không cần tạo page `07 · Luồng prototype`.
+
 Tài liệu này biến bộ khung SVG (`design/wireframes/`) thành **prototype bấm được như link mẫu**, thay vì chỉ là file design tĩnh. Figma dùng **cùng một file** cho Design và Prototype: sau khi có frame, chỉ cần chuyển sang tab **Prototype** và kéo mũi tên nối các nút. Không có cách nào nạp sẵn interaction từ ngoài vào Figma, nên phần nối tay là bắt buộc — tài liệu này ghi sẵn nối cái gì với cái gì để làm nhanh.
 
 Thứ tự làm: mục 1 (10 phút) → mục 2 (5 phút) → mục 3 (nối theo bảng, 45–70 phút) → mục 4 nếu muốn menu tài khoản bật ra như web thật.
 
 ## 1. Chuẩn bị frame (làm một lần)
 
-1. Vào file Figma của nhóm: `https://www.figma.com/design/YxtRG4xEu3lX9QEk8YzP8X/GreenLesson-–-Wireframe`.
-2. Tạo các page theo `design/figma-link.txt` (nếu chưa có): `01 · Sitemap`, `02 · Desktop nghiệp vụ`, `03 · Desktop bổ trợ`, `04 · Di động`, `05 · Trợ lý Xanh`, `06 · Desktop dùng chung`, `07 · Luồng prototype`.
+1. Vào file Figma của nhóm: `https://www.figma.com/design/LC1OOwj3gXjbOKtvvtlL51/GreenLesson-–-Wireframe`.
+2. Tạo các page theo `design/figma-link.txt` (nếu chưa có): `01 · Sitemap`, `02 · Desktop nghiệp vụ`, `03 · Desktop bổ trợ`, `04 · Di động`, `05 · Trợ lý Xanh`, `06 · Desktop dùng chung`.
 3. Kéo từng tệp SVG vào đúng page. Figma thường nhập SVG thành **group**: bấm chuột phải → **Frame selection** (Ctrl+Alt+G) để bọc thành Frame, đặt kích thước **1440×1024** (mobile 375×812), đổi tên frame **đúng bằng tên tệp** (ví dụ `06-student-sensor-dashboard`) để khớp bảng nối bên dưới.
 4. Đặt frame 06 cạnh 06b, frame 17 cạnh 17b trong cùng page để dễ nối.
 5. Ở khung hình chính (canvas), bật **Presentation view** với scaling **Fit** để khi bấm Play vừa màn hình.
