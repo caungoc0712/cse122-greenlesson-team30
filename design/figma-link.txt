@@ -3,7 +3,7 @@
 Link (quyền xem: Anyone with the link – Can view):
 https://www.figma.com/design/LC1OOwj3gXjbOKtvvtlL51/GreenLesson-%E2%80%93-Wireframe
 
-## Phạm vi đã thiết kế (Mốc 1)
+## Phạm vi đã thiết kế (Mốc 1–2)
 
 - 01 frame sitemap toàn hệ thống: 24 màn = 16 màn nghiệp vụ theo 4 vai trò + 8 màn dùng chung
 - 16 wireframe desktop (1440px) cho màn hình nghiệp vụ, mức low-fi:
@@ -33,10 +33,11 @@ https://www.figma.com/design/LC1OOwj3gXjbOKtvvtlL51/GreenLesson-%E2%80%93-Wirefr
 ## Trạng thái nhập vào Figma
 
 - **30 frame** đầu tiên đã nhập ngày 02/12, chia **5 page**: sitemap (1), desktop nghiệp vụ (16), desktop bổ trợ (5), di động (6), Trợ lý Xanh (2).
-- **8 frame** màn dùng chung thêm ngày 04/12: **chưa nhập vào Figma**. Tạo page mới `06 · Desktop dùng chung` rồi kéo 8 tệp `17-login.svg` … `24-404.svg` vào là đủ.
+- **8 frame** màn dùng chung thêm ngày 04/12: đã nhập đủ vào page `06 · Desktop dùng chung`; vì màn 17 tách hai bước nên page này có 9 frame.
+- **14/12/2026**: đối chiếu lại với file Figma mà nhóm đang dùng (`LC1OOwj3gXjbOKtvvtlL51`) — **40/40 frame đã nhập xong, chia 6 page** (sitemap 1, desktop nghiệp vụ 17, desktop bổ trợ 5, di động 6, Trợ lý Xanh 2, desktop dùng chung 9). Riêng `00-prototype-flow.svg` thống nhất không nhập vì luồng prototype bị bỏ khỏi phạm vi nộp.
 - **05/12**: 3 tệp đã nhập cần thay bằng bản mới — `06-student-sensor-dashboard.svg`, `17-login.svg` và sitemap `00-sitemap.svg` (xóa frame cũ, nhập lại). Hai tệp mới cần thêm: `06b-student-sensor-dashboard-gv.svg` (đặt cạnh 06 trong page desktop nghiệp vụ) và `17b-login-dang-nhap.svg` (đặt cạnh 17 trong page desktop dùng chung).
 
-Tổng sau khi nhập đủ: **41 frame / 7 page** (đối chiếu 1–1 với `design/wireframes/`):
+Tổng đã nhập vào Figma: **40 frame / 6 page**. Bộ `design/wireframes/` có 41 tệp; riêng `00-prototype-flow.svg` không nhập thành frame (xem ghi chú ngày 14/12 ở trên):
 
 | Page | Số frame | Gồm |
 |---|---|---|
@@ -46,18 +47,19 @@ Tổng sau khi nhập đủ: **41 frame / 7 page** (đối chiếu 1–1 với `
 | `04 · Di động` | 6 | mobile-01-index, mobile-02-sensor-dashboard, mobile-03-grading, mobile-04-user-management, mobile-06-track-page, mobile-07-recycle-game |
 | `05 · Trợ lý Xanh` | 2 | shared-01-assistant-widget (1440px), mobile-05-assistant-widget (375px) |
 | `06 · Desktop dùng chung` | 9 | 17-login, 17b-login-dang-nhap, 18-register, 19-forgot-password, 20-profile, 21-settings, 22-notifications, 23-403, 24-404 — màn 17–24 trong bảng kiểm kê (17 tách thành 2 bước nên thành 9 frame) |
-| `07 · Luồng prototype` | 1 | 00-prototype-flow — sơ đồ 5 luồng bấm được, dùng khi nối interaction trong tab Prototype (xem `design/figma-prototype.md`) |
+| `07 · Luồng prototype` | không nhập | 00-prototype-flow — sơ đồ 5 luồng bấm được, giữ trong repo làm tài liệu tham khảo khi quay video OBS (xem `design/figma-prototype.md`) |
 
 Lưu ý khi làm Mốc 2–3: Figma giữ bản copy sau khi nhập, nên sửa SVG trong `design/wireframes/` sẽ không tự cập nhật frame đã nhập — phải xóa frame cũ và nhập lại tệp mới.
 
 ## Nguồn wireframe
 
-- Bộ khung SVG (kéo thả vào Figma): design/wireframes/ (00-sitemap + 00-prototype-flow + 01–16 desktop + 06b + 17–24 desktop dùng chung + 17b + track-01…track-04 + game-01 + 7 mobile + shared-01 trợ lý = 41 tệp)
+- Bộ khung SVG (kéo thả vào Figma): design/wireframes/ (00-sitemap + 00-prototype-flow + 01–16 desktop + 06b + 17–24 desktop dùng chung + 17b + track-01…track-04 + game-01 + 7 mobile + shared-01 trợ lý = 41 tệp, trong đó 40 tệp đã thành frame, `00-prototype-flow.svg` để tham khảo)
 - Bảng nối prototype và hướng dẫn dựng interaction: design/figma-prototype.md
 - Sinh lại bằng: node design/generate-wireframes.mjs
 
 ## Cập nhật lần cuối
 
+18/12/2026 — đổi link sang file nhóm đang dùng; đối chiếu lại số khung: 40 frame / 6 page đã nhập đủ, 8 frame màn dùng chung ghi "chưa nhập" nay đã nhập; `00-prototype-flow.svg` giữ làm tài liệu, không thành frame.
 05/12/2026 — vẽ lại theo bản demo: sidebar/menu đúng nhãn app, màn 06 tách sinh viên (chỉ xem) và 06b (giảng viên/quản trị có form), đăng nhập tách 17 (chọn vai trò) và 17b (nhập tài khoản); thêm khung `00-prototype-flow` để dựng prototype bấm được; tổng bộ wireframe là 41 tệp. Cần thay trong Figma: 00-sitemap, 06-student-sensor-dashboard, 17-login; thêm mới: 06b-student-sensor-dashboard-gv, 17b-login-dang-nhap, 00-prototype-flow.
 04/12/2026 — thêm 8 frame desktop cho màn dùng chung 17–24, tổng bộ wireframe là 38 tệp; 8 frame này còn chờ nhập vào Figma page `06 · Desktop dùng chung`.
 02/12/2026 — nhập đủ 30 frame vào Figma, chia 5 page như bảng trên.
