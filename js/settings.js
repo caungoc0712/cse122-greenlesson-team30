@@ -148,6 +148,13 @@
   /* ---------- dữ liệu trên máy ---------- */
   const TRACK_KEY = 'greenlesson-track-progress-v1';
   const BOARD_KEY = 'greenlesson-recycle-game-board-v1';
+  // Tên khoá phải khớp js/store.js dòng 5 và js/api.js dòng 3-5, nếu thiếu nút xoá sẽ để sót bản ghi nghiệp vụ.
+  const BUSINESS_KEYS = [
+    'greenlesson-store-v1',           // bài giảng, trạm, số liệu, bài nộp, hướng dẫn tái chế do GLStore quản lý
+    'greenlesson-db-v1',              // bản sao db.json mà js/api.js nạp xuống máy
+    'greenlesson-air-quality-v1',     // kết quả quan trắc đã được đệm lại
+    'greenlesson-registered-users',   // tài khoản tạo từ màn Đăng ký
+  ];
 
   function summarise() {
     const profile = read(keys.PROFILE_KEY, {});
@@ -181,10 +188,11 @@
     const box = el('wipe-error');
     if (this.dataset.armed !== '1') {
       this.dataset.armed = '1';
-      box.textContent = 'Bấm lần nữa để xác nhận xoá hồ sơ, cài đặt, tiến độ và bảng điểm trên máy này.';
+      box.textContent = 'Bấm lần nữa để xác nhận xoá hồ sơ, thiết lập, tiến độ, bảng điểm, mọi bản ghi nghiệp vụ bạn đã tạo và tài khoản tự đăng ký trên máy này.';
       return;
     }
-    [keys.PROFILE_KEY, keys.SETTINGS_KEY, TRACK_KEY, BOARD_KEY].forEach(function (k) { localStorage.removeItem(k); });
+    [keys.PROFILE_KEY, keys.SETTINGS_KEY, TRACK_KEY, BOARD_KEY].concat(BUSINESS_KEYS)
+      .forEach(function (k) { localStorage.removeItem(k); });
     delete this.dataset.armed;
     box.textContent = '';
     state = Object.assign({}, DEFAULTS, { notify: Object.assign({}, DEFAULTS.notify) });
@@ -192,7 +200,7 @@
     // Không gọi apply() ở đây vì apply() ghi lại chính bản thiết lập vừa xoá.
     summarise();
     toast('Đã xoá dữ liệu demo trên máy này.');
-    window.GLPageState.flash('success', 'Hồ sơ, thiết lập, tiến độ và bảng điểm demo đã bị xoá khỏi máy này. Các nhóm thiết lập đang hiển thị giá trị mặc định.');
+    window.GLPageState.flash('success', 'Đã xoá hồ sơ, thiết lập, tiến độ, bảng điểm, các bản ghi nghiệp vụ tự tạo và tài khoản đăng ký mới trên máy này; dữ liệu sẽ quay về bản mẫu khi mở lại từng màn. Phiên đăng nhập hiện tại vẫn giữ để bạn không bị đẩy về trang Đăng nhập giữa buổi demo.');
   });
 
   GLShell.init({ role: 'shared', active: 'settings' });
