@@ -1,60 +1,178 @@
+/*
+ * Mô hình mô phỏng chỉ số môi trường trên trang chủ GreenLesson.
+ * Input  : N = công suất nhà máy, X = lưu lượng xe, R = độ che phủ rừng (cùng thang 0–100).
+ * Output : AQI + mã màu theo VN_AQI (QĐ 1459/QĐ-TCMT), PM2.5 (µg/m³), COD theo QCVN 08:2023/BTNMT.
+ */
 const GreenLessonModel = (() => {
+  // ---------- 1. Hằng số đầu vào / ngưỡng ----------
   const PRESETS = {
     balanced: { factory: 40, cars: 50, forest: 45 },
     polluted: { factory: 88, cars: 82, forest: 22 },
     solution: { factory: 32, cars: 42, forest: 78 },
   };
-  const LEVEL_KEYS = ['tot', 'tb', 'kem', 'xau', 'nguyhai'];
-  const BADGE_KEYS = ['badge-tot', 'badge-tb', 'badge-kem', 'badge-xau', 'badge-nguyhai'];
+  const AQI_FLOOR = 0;      // Thang VN_AQI bắt đầu từ 0.
+  const AQI_CEIL = 500;     // Thang VN_AQI chốt ở 500 (QĐ 1459/QĐ-TCMT).
+  const COD_FLOOR = 0;      // COD không âm.
+  const COD_CEIL = 60;      // Trần hiển thị cho nước hữu cơ bẩn nặng, trên ngưỡng D rất xa.
+  const AQI_LIMIT = 100;    // Ngưỡng "an toàn" dùng riêng cho đồ thị rừng → AQI.
+  const MAX_TERM = 90;      // 0,9 × 100: số hạng lớn nhất, làm mẫu chung cho 3 thanh phân tách.
   const FACTORY_CLASSES = ['factory-low', 'factory-mid', 'factory-high'];
   const CARS_CLASSES = ['cars-low', 'cars-mid', 'cars-high'];
   const FOREST_CLASSES = ['forest-low', 'forest-mid', 'forest-high'];
+  const CURVE_W = 300;
+  const CURVE_H = 132;
+  const PAD_X = 12;
+  const PAD_Y = 12;
+
+  // ---------- 2. Bảng phân loại theo chuẩn ----------
+  // VN_AQI, 6 mức: max là cận trên inclusive; range để in ra giao diện.
+  const AQI_BANDS = [
+    { key: 'tot', max: 50, label: 'Tốt', range: '0–50', color: '#16a34a',
+      advice: 'không khí sạch, an toàn cho mọi hoạt động ngoài trời.' },
+    { key: 'tb', max: 100, label: 'Trung bình', range: '51–100', color: '#eab308',
+      advice: 'chấp nhận được; người nhạy cảm nên theo dõi khi hoạt động kéo dài ngoài trời.' },
+    { key: 'kem', max: 150, label: 'Kém', range: '101–150', color: '#f97316',
+      advice: 'nhóm nhạy cảm (trẻ em, người cao tuổi, bệnh hô hấp) nên rút ngắn thời gian ngoài trời.' },
+    { key: 'xau', max: 200, label: 'Xấu', range: '151–200', color: '#dc2626',
+      advice: 'cả cộng đồng bắt đầu bị ảnh hưởng; nên đeo khẩu trang đạt chuẩn khi ra ngoài.' },
+    { key: 'ratxau', max: 300, label: 'Rất xấu', range: '201–300', color: '#7c3aed',
+      advice: 'hạn chế ra ngoài, đóng cửa sổ và dùng máy lọc không khí.' },
+    { key: 'nguyhai', max: Infinity, label: 'Nguy hại', range: '>300', color: '#7c2d12',
+      advice: 'ở trong nhà, tránh mọi hoạt động ngoài trời và theo dõi sức khỏe.' },
+  ];
+  // COD theo Bảng 2/Bảng 3 QCVN 08:2023/BTNMT (sông và hồ cùng ngưỡng COD), diễn giải ở mục 2.1.
+  const COD_BANDS = [
+    { key: 'a', max: 10, label: 'Mức A', range: '≤ 10',
+      advice: 'nước tốt, còn dùng cho cấp nước sinh hoạt, bơi lội sau khi xử lý phù hợp.' },
+    { key: 'b', max: 15, label: 'Mức B', range: '10–15',
+      advice: 'nước trung bình, dùng cho sản xuất công nghiệp và nông nghiệp sau khi xử lý.' },
+    { key: 'c', max: 20, label: 'Mức C', range: '15–20',
+      advice: 'nước xấu, oxy hòa tan giảm mạnh, chỉ còn dùng cho sản xuất công nghiệp sau xử lý.' },
+    { key: 'd', max: Infinity, label: 'Mức D', range: '> 20',
+      advice: 'nước rất xấu, thủy sinh bị đe dọa, chỉ phù hợp giao thông thủy và mục đích yêu cầu thấp.' },
+  ];
+  const LEVEL_KEYS = AQI_BANDS.map((band) => 'level-' + band.key);
+  const BADGE_KEYS = AQI_BANDS.map((band) => 'badge-' + band.key);
+  const COD_KEYS = COD_BANDS.map((band) => 'cod-' + band.key);
 
   const state = { factory: 40, cars: 50, forest: 45 };
   let activeSpot = null;
 
+  // ---------- 3. Tiện ích số học / định dạng ----------
+  /** Giữ một giá trị trong đoạn [min; max]. */
   function clamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
   }
 
-  function compute() {
-    const aqi = Math.round(clamp(15 + 0.9 * state.factory + 0.6 * state.cars - 0.4 * state.forest, 10, 320));
-    const pm25 = Math.round(6 + aqi * 0.27);
-    const cod = Math.round(clamp(18 + 0.22 * state.factory + 0.08 * state.cars - 0.05 * state.forest, 5, 120));
-    return { aqi, pm25, cod, level: window.GreenLessonAPI.classifyAqi(aqi) };
+  /** Làm tròn về 1 chữ số thập phân (giá trị số, chưa định dạng). */
+  function round1(value) {
+    return Math.round(value * 10) / 10;
   }
 
+  /** Số thập phân kiểu Việt: dấu phẩy, luôn hiện 1 chữ số. */
+  function dec1(value) {
+    return value.toFixed(1).replace('.', ',');
+  }
+
+  /** Dấu trừ trong văn bản dùng minus (−) cho rõ, không dùng gạch nối. */
+  function minus(value) {
+    return String(value).replace('-', '−');
+  }
+
+  /** Tìm mức phân loại chứa giá trị: mức đầu tiên có max >= value. */
+  function bandOf(bands, value) {
+    return bands.find((band) => value <= band.max) || bands[bands.length - 1];
+  }
+
+  // ---------- 4. Logic mô phỏng ----------
+  /** AQI thô (số thực, chưa kẹp): 15 + 0,9·N + 0,6·X − 0,4·R. */
+  function aqiRaw(n, x, r) {
+    return 15 + 0.9 * n + 0.6 * x - 0.4 * r;
+  }
+
+  /** Bụi mịn suy ra từ AQI — tính trên AQI số thực sau khi kẹp, chỉ làm tròn khi hiển thị. */
+  function pm25FromAqi(aqi) {
+    return 6 + 0.27 * aqi;
+  }
+
+  /** COD thô (số thực, chưa kẹp): 18 + 0,22·N + 0,08·X − 0,05·R. */
+  function codRaw(n, x, r) {
+    return 18 + 0.22 * n + 0.08 * x - 0.05 * r;
+  }
+
+  /** Chạy cả chuỗi raw → clamp → làm tròn → phân hạng; mọi hàm vẽ dùng kết quả này. */
+  function compute() {
+    const n = state.factory;
+    const x = state.cars;
+    const r = state.forest;
+    const aqiRawValue = aqiRaw(n, x, r);
+    const aqiValue = clamp(aqiRawValue, AQI_FLOOR, AQI_CEIL);
+    const codRawValue = codRaw(n, x, r);
+    const codValue = clamp(codRawValue, COD_FLOOR, COD_CEIL);
+    const aqi = Math.round(aqiValue);
+    const cod = round1(codValue);
+    return {
+      aqi,
+      aqiValue,
+      aqiRaw: aqiRawValue,
+      aqiClamped: aqiRawValue !== aqiValue,
+      pm25: round1(pm25FromAqi(aqiValue)),
+      cod,
+      codRaw: codRawValue,
+      codClamped: codRawValue !== codValue,
+      aqiBand: bandOf(AQI_BANDS, aqi),
+      codBand: bandOf(COD_BANDS, cod),
+    };
+  }
+
+  /** AQI hiển thị nếu chỉ thay độ che phủ rừng, giữ nguyên N và X — dùng cho đồ thị. */
+  function aqiAtForest(forest) {
+    return Math.round(clamp(aqiRaw(state.factory, state.cars, forest), AQI_FLOOR, AQI_CEIL));
+  }
+
+  // ---------- 5. Vẽ ----------
+  /** Gắn một class duy nhất trong nhóm class loại trừ lẫn nhau trên #scene-tilt. */
   function setSceneClass(list, next) {
     const tilt = document.getElementById('scene-tilt');
     list.forEach((name) => tilt.classList.remove(name));
     tilt.classList.add(next);
   }
 
+  /** Chia 3 nấc thấp / giữa / cao cho khói, xe và cây. */
   function bucket(value, low, high) {
     if (value < low) return 'low';
     if (value < high) return 'mid';
     return 'high';
   }
 
+  /** Khung cảnh đổi theo mức AQI và từng nguồn thải. */
   function renderScene() {
-    const { level } = compute();
+    const { aqiBand } = compute();
     const tilt = document.getElementById('scene-tilt');
-    LEVEL_KEYS.forEach((key) => tilt.classList.remove('level-' + key));
-    tilt.classList.add('level-' + level.key);
+    LEVEL_KEYS.forEach((key) => tilt.classList.remove(key));
+    tilt.classList.add('level-' + aqiBand.key);
     setSceneClass(FACTORY_CLASSES, 'factory-' + bucket(state.factory, 35, 70));
     setSceneClass(CARS_CLASSES, 'cars-' + bucket(state.cars, 30, 65));
     setSceneClass(FOREST_CLASSES, 'forest-' + bucket(state.forest, 35, 65));
   }
 
+  /** Bảng số to: AQI + nhãn màu, PM2.5, COD + mức QCVN, hai dòng khuyến nghị. */
   function renderReadout() {
-    const { aqi, pm25, cod, level } = compute();
-    document.getElementById('model-aqi').textContent = String(aqi);
-    document.getElementById('model-pm25').textContent = pm25 + ' µg/m³';
-    document.getElementById('model-cod').textContent = cod + ' mg/L';
+    const m = compute();
+    document.getElementById('model-aqi').textContent = String(m.aqi);
+    document.getElementById('model-pm25').textContent = dec1(m.pm25) + ' µg/m³';
+    document.getElementById('model-cod').textContent = dec1(m.cod) + ' mg/L';
     const badge = document.getElementById('model-badge');
     BADGE_KEYS.forEach((name) => badge.classList.remove(name));
-    badge.classList.add('badge-' + level.key);
-    badge.textContent = level.label;
+    badge.classList.add('badge-' + m.aqiBand.key);
+    badge.textContent = m.aqiBand.label;
+    const codBand = document.getElementById('model-cod-band');
+    COD_KEYS.forEach((name) => codBand.classList.remove(name));
+    codBand.classList.add('cod-' + m.codBand.key);
+    codBand.textContent = m.codBand.label;
+    setText('model-advice', 'AQI ' + m.aqiBand.range + ' — ' + m.aqiBand.advice);
+    setText('model-water-advice', 'COD ' + m.codBand.range + ' mg/L — ' + m.codBand.advice);
+    markScale(m.aqiBand.key);
   }
 
   function renderOutputs() {
@@ -66,34 +184,142 @@ const GreenLessonModel = (() => {
     document.getElementById('slider-forest').value = String(state.forest);
   }
 
+  /** Vẽ một thanh so sánh độ lớn số hạng: độ rộng tỉ đối trên MAX_TERM, nhãn có dấu. */
+  function setTermBar(barId, valId, points) {
+    const bar = document.getElementById(barId);
+    const val = document.getElementById(valId);
+    if (!bar || !val) return;
+    bar.style.width = Math.round((Math.abs(points) / MAX_TERM) * 100) + '%';
+    val.textContent = points === 0 ? '0' : (points < 0 ? '−' : '+') + Math.round(Math.abs(points));
+  }
+
+  /** Ba số hạng của công thức AQI đặt cạnh nhau để thấy rừng chỉ bù được một phần. */
+  function renderBreakdown() {
+    setTermBar('bd-factory', 'bd-factory-val', 0.9 * state.factory);
+    setTermBar('bd-cars', 'bd-cars-val', 0.6 * state.cars);
+    setTermBar('bd-forest', 'bd-forest-val', -0.4 * state.forest);
+  }
+
+  /** Ghi text an toàn: phần tử có thể chưa tồn tại trên trang khác dùng chung tệp này. */
+  function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  /** In đúng phép tính đang chạy, có kèm bước kẹp và bước làm tròn. */
+  function renderFormula() {
+    const m = compute();
+    setText('sub-n', 'N = ' + state.factory);
+    setText('sub-x', 'X = ' + state.cars);
+    setText('sub-r', 'R = ' + state.forest);
+    setText('f-aqi-raw', minus(dec1(m.aqiRaw)));
+    setText('f-aqi', m.aqiClamped
+      ? m.aqi + ' (kẹp từ ' + minus(dec1(m.aqiRaw)) + ')'
+      : String(m.aqi));
+    setText('f-aqi-used', dec1(m.aqiValue));
+    setText('f-pm', dec1(m.pm25));
+    setText('f-cod-raw', dec1(m.codRaw));
+    setText('f-cod', m.codClamped ? dec1(m.cod) + ' (kẹp từ ' + minus(dec1(m.codRaw)) + ')' : dec1(m.cod));
+  }
+
+  /** Dựng thang 6 mức VN_AQI một lần, không vẽ lại mỗi lần kéo thanh trượt. */
+  function buildScale() {
+    const list = document.getElementById('aqi-scale');
+    if (!list || list.childElementCount) return;
+    AQI_BANDS.forEach((band) => {
+      const row = document.createElement('li');
+      const dot = document.createElement('i');
+      const label = document.createElement('span');
+      const range = document.createElement('small');
+      dot.style.background = band.color;
+      label.textContent = band.label;
+      range.textContent = band.range;
+      row.append(dot, label, range);
+      row.dataset.key = band.key;
+      list.append(row);
+    });
+  }
+
+  /** Tô đậm mức đang áp dụng trên thang VN_AQI. */
+  function markScale(key) {
+    const list = document.getElementById('aqi-scale');
+    if (!list) return;
+    Array.from(list.children).forEach((row) => {
+      const active = row.dataset.key === key;
+      row.classList.toggle('is-active', active);
+      row.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+  }
+
+  /** Đồ thị AQI theo độ che phủ rừng + dòng kết luận "cần bao nhiêu % rừng". */
+  function renderCurve() {
+    const line = document.getElementById('curve-line');
+    const dot = document.getElementById('curve-dot');
+    const guide = document.getElementById('curve-guide');
+    const needText = document.getElementById('curve-need');
+    const capText = document.getElementById('curve-cap-text');
+    if (!line || !dot || !needText || !capText) return;
+    const series = [];
+    for (let forest = 0; forest <= 100; forest += 4) series.push({ forest, aqi: aqiAtForest(forest) });
+    const top = series.reduce((max, p) => Math.max(max, p.aqi), 0);
+    const bottom = series.reduce((min, p) => Math.min(min, p.aqi), 999);
+    const yMax = Math.max(top, AQI_LIMIT) + 10;
+    const yMin = Math.max(0, Math.min(bottom, AQI_LIMIT) - 10);
+    const px = (forest) => PAD_X + (forest / 100) * (CURVE_W - PAD_X * 2);
+    const py = (aqi) => CURVE_H - PAD_Y - ((aqi - yMin) / (yMax - yMin || 1)) * (CURVE_H - PAD_Y * 2);
+    line.setAttribute('points', series.map((p) => px(p.forest).toFixed(1) + ',' + py(p.aqi).toFixed(1)).join(' '));
+    dot.setAttribute('cx', px(state.forest).toFixed(1));
+    dot.setAttribute('cy', py(aqiAtForest(state.forest)).toFixed(1));
+    if (guide) {
+      const gy = py(AQI_LIMIT).toFixed(1);
+      guide.setAttribute('y1', gy);
+      guide.setAttribute('y2', gy);
+      const label = document.getElementById('curve-guide-text');
+      if (label) label.setAttribute('y', (Number(gy) - 4).toFixed(1));
+    }
+    // Rừng kéo AQI xuống 0,4 điểm/1% phủ nên cần (AQI_raw @ R=0 − 100) / 0,4 % rừng.
+    const need = Math.ceil((aqiRaw(state.factory, state.cars, 0) - AQI_LIMIT) / 0.4);
+    if (need <= 0) {
+      needText.textContent = 'Đã dưới ' + AQI_LIMIT;
+      capText.textContent = 'rồi — nhà máy và xe đang để thấp, trồng thêm rừng chỉ làm không khí tốt hơn.';
+    } else if (need > 100) {
+      needText.textContent = 'Rừng hết mức';
+      capText.textContent = 'Phủ rừng 100% vẫn còn trên ' + AQI_LIMIT + ' — buộc phải giảm nhà máy hoặc xe.';
+    } else {
+      needText.textContent = need + '%';
+      capText.textContent = 'độ che phủ rừng trở lên để AQI xuống dưới ' + AQI_LIMIT + '.';
+    }
+  }
+
+  /** Nội dung popup cho từng điểm + trên mô hình, số lấy từ mô hình đang chạy. */
   function spotContent(name) {
-    const { aqi, pm25, cod, level } = compute();
+    const m = compute();
     const factoryShare = Math.round((0.9 * state.factory) / (0.9 * state.factory + 0.6 * state.cars + 1) * 100);
     if (name === 'factory') {
       return [
         'Nhà máy và khí thải',
         'Nhà máy đóng góp khoảng ' + factoryShare + '% chỉ số AQI ước tính. Công suất hiện tại ' + state.factory + '%.',
-        'AQI tổng: ' + aqi + ' · ' + level.label,
+        'AQI tổng: ' + m.aqi + ' · ' + m.aqiBand.label,
       ];
     }
     if (name === 'sensor') {
       return [
         'Trạm cảm biến',
         'Trạm đo AQI, PM2.5 và COD theo giờ, gửi số liệu lên hệ thống để phân hạng và cảnh báo.',
-        'Đang đọc: AQI ' + aqi + ' · PM2.5 ' + pm25 + ' µg/m³',
+        'Đang đọc: AQI ' + m.aqi + ' · PM2.5 ' + dec1(m.pm25) + ' µg/m³',
       ];
     }
     if (name === 'river') {
       return [
         'Dòng sông',
         'Nước thải công nghiệp và sinh hoạt làm tăng nhu cầu oxy hóa (COD).',
-        'COD ước tính: ' + cod + ' mg/L',
+        'COD ước tính: ' + dec1(m.cod) + ' mg/L — ' + m.codBand.label,
       ];
     }
     return [
       'Rừng và cây xanh',
       'Cây xanh hấp thụ bụi mịn, giảm nhiệt độ và giữ đất. Độ che phủ hiện tại ' + state.forest + '%.',
-      'Giảm khoảng ' + Math.round(state.forest * 0.4) + ' µg bụi mỗi ngày',
+      'Giảm khoảng ' + Math.round(state.forest * 0.4) + ' điểm AQI so với để trống',
     ];
   }
 
@@ -114,13 +340,18 @@ const GreenLessonModel = (() => {
     document.querySelectorAll('.hotspot').forEach((button) => button.classList.remove('is-active'));
   }
 
+  /** Một lần kéo thanh trượt = vẽ lại toàn bộ bảng số, khung cảnh, công thức, đồ thị. */
   function render() {
     renderOutputs();
     renderScene();
     renderReadout();
+    renderBreakdown();
+    renderFormula();
+    renderCurve();
     if (activeSpot) showSpot(activeSpot);
   }
 
+  // ---------- 6. Xử lý tương tác ----------
   function bindSliders() {
     const map = { factory: 'slider-factory', cars: 'slider-cars', forest: 'slider-forest' };
     Object.keys(map).forEach((key) => {
@@ -183,6 +414,7 @@ const GreenLessonModel = (() => {
 
   function init() {
     if (!document.getElementById('model-scene')) return;
+    buildScale();
     bindSliders();
     bindTabs();
     bindHotspots();
