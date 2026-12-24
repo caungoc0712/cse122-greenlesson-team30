@@ -280,10 +280,62 @@
                 <span class="badge badge-tb" id="model-badge">Trung bình</span>
               </div>
               <ul class="readout-metrics">
-                <li>PM2.5 <strong id="model-pm25">23 µg/m³</strong></li>
-                <li>COD <strong id="model-cod">33 mg/L</strong></li>
+                <li>PM2.5 <strong id="model-pm25">23,0 µg/m³</strong></li>
+                <li>COD <strong id="model-cod">28,6 mg/L</strong> <span class="cod-band cod-d" id="model-cod-band">Mức D</span></li>
               </ul>
+              <p class="advice-line"><b>Không khí</b><span id="model-advice">AQI 51–100 — chấp nhận được; người nhạy cảm nên theo dõi khi hoạt động kéo dài ngoài trời.</span></p>
+              <p class="advice-line"><b>Nước mặt</b><span id="model-water-advice">COD &gt; 20 mg/L — nước rất xấu, thủy sinh bị đe dọa, chỉ phù hợp giao thông thủy và mục đích yêu cầu thấp.</span></p>
             </div>
+            <div class="model-breakdown" aria-live="polite">
+              <p class="breakdown-title">Vì sao ra con số đó</p>
+              <ul class="breakdown-rows">
+                <li>
+                  <span class="bd-name">Nhà máy</span>
+                  <span class="bd-track"><i class="bd-fill bd-emit" id="bd-factory"></i></span>
+                  <strong class="bd-val" id="bd-factory-val">+36</strong>
+                </li>
+                <li>
+                  <span class="bd-name">Xe cộ</span>
+                  <span class="bd-track"><i class="bd-fill bd-emit" id="bd-cars"></i></span>
+                  <strong class="bd-val" id="bd-cars-val">+30</strong>
+                </li>
+                <li>
+                  <span class="bd-name">Rừng bù lại</span>
+                  <span class="bd-track"><i class="bd-fill bd-keep" id="bd-forest"></i></span>
+                  <strong class="bd-val" id="bd-forest-val">−18</strong>
+                </li>
+              </ul>
+              <p class="breakdown-base">Mốc nền 15. Cả ba thanh dùng chung một thang, nên so sánh được độ lớn giữa các nguồn.</p>
+            </div>
+            <details class="model-formula" open>
+              <summary>Phép tính đằng sau — tự thay số khi kéo thanh trượt</summary>
+              <p class="formula-sub">
+                <span>Đang thay số:</span>
+                <b id="sub-n">N = 40</b>
+                <b id="sub-x">X = 50</b>
+                <b id="sub-r">R = 45</b>
+              </p>
+              <ul>
+                <li><span>AQI thô</span><code>15 + 0,9·N + 0,6·X − 0,4·R = <b id="f-aqi-raw">63,0</b></code></li>
+                <li><span>Kẹp 0–500</span><code>rồi làm tròn → AQI <b id="f-aqi">63</b></code></li>
+                <li><span>PM2.5</span><code>6 + 0,27 × <b id="f-aqi-used">63,0</b> = <b id="f-pm">23,0</b> µg/m³</code></li>
+                <li><span>COD</span><code>18 + 0,22·N + 0,08·X − 0,05·R = <b id="f-cod-raw">28,6</b> → kẹp 0–60 = <b id="f-cod">28,6</b> mg/L</code></li>
+              </ul>
+              <p class="formula-key">PM2.5 tính từ AQI số thực, trước khi làm tròn. AQI phân mức theo VN_AQI (QĐ 1459/QĐ-TCMT), COD theo QCVN 08:2023/BTNMT.</p>
+              <ul class="aqi-scale" id="aqi-scale" aria-label="Thang VN_AQI theo Quyết định 1459/QĐ-TCMT"></ul>
+              <p class="model-caveat"><b>Ghi chú khoa học.</b> Đây là mô hình hồi quy mô phỏng tác động vĩ mô: hệ số 0,9 · 0,6 · 0,4 do nhóm tự chọn cho dễ quan sát, không phải phương trình chuẩn của quy chuẩn nào. Ngoài thực tế người ta đo PM2.5 (µg/m³) trước rồi nội suy ngược ra AQI theo bảng breakpoints — tức chiều tính ngược với mô hình ở đây. Cũng vì hệ số đó, AQI cao nhất mô hình chạm tới là 165 (mức Xấu) và COD thấp nhất là 13 mg/L (mức B).</p>
+            </details>
+            <figure class="model-curve">
+              <figcaption>Rừng kéo AQI đi đâu</figcaption>
+              <svg id="curve-svg" viewBox="0 0 300 132" role="img" aria-label="Đồ thị AQI ước tính theo độ che phủ rừng khi giữ nguyên nhà máy và xe cộ">
+                <line class="curve-guide" id="curve-guide" x1="12" x2="288" y1="0" y2="0" />
+                <text class="curve-guide-text" id="curve-guide-text" x="16" y="10">100</text>
+                <polyline class="curve-line" id="curve-line" />
+                <circle class="curve-dot" id="curve-dot" r="4.5" cx="0" cy="0" />
+              </svg>
+              <p class="curve-cap"><strong id="curve-need">Đã dưới 100</strong><span id="curve-cap-text">rồi — nhà máy và xe đang để thấp, trồng thêm rừng chỉ làm không khí tốt hơn.</span></p>
+              <p class="curve-axis">Ngang: độ che phủ rừng 0–100%. Dọc: AQI ước tính, nhà máy và xe giữ nguyên. Đường đứt là ngưỡng 100.</p>
+            </figure>
             <p class="model-note">Mô phỏng tham khảo theo mô hình đơn giản, không phải số liệu quan trắc.</p>
           </aside>
         </div>
