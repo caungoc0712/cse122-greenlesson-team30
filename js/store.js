@@ -4,16 +4,20 @@ const GLStore = (() => {
   // Key riêng: js/api.js ghi 'greenlesson-db-v1' bằng nội dung db.json mỗi lần tải trang, dùng chung sẽ mất dữ liệu đã sửa.
   const DB_KEY = 'greenlesson-store-v1';
   // Đổi SEED_TAG mỗi khi sửa dữ liệu mẫu trong db.json để máy đã xem bản cũ nhận bản mới.
-  const SEED_TAG = '2026-12-05a';
+  const SEED_TAG = '2026-12-26a';
   const SEED_PATH = (window.GLShell && window.GLShell.root ? window.GLShell.root : '') + 'assets/data/db.json';
 
   const EXTRA = {
     notifications: [
       { id: 'n1', type: 'diem', title: 'Bài “Đề xuất giải pháp tái chế” đã có điểm', body: 'Giảng viên chấm 8/10, kèm nhận xét về bước đề xuất.', time: '2026-12-03T09:20:00+07:00', read: false, link: 'student-exercise-do.html' },
-      { id: 'n2', type: 'canhbao', title: 'Cảnh báo AQI trạm Hà Nội vượt ngưỡng', body: 'Chỉ số 140 – mức Kém, đề nghị hạn chế hoạt động ngoài trời.', time: '2026-12-03T07:05:00+07:00', read: false, link: 'student-sensor-dashboard.html' },
+      { id: 'n2', type: 'canhbao', title: 'Cảnh báo AQI trạm Hà Nội vượt ngưỡng', body: 'Chỉ số 140 – mức Kém, đề nghị hạn chế hoạt động ngoài trời.', time: '2026-12-03T07:05:00+07:00', read: false, aqi: 140, link: 'student-sensor-dashboard.html' },
       { id: 'n3', type: 'baotap', title: 'Bài tập mới: Phân tích AQI 3 ngày', body: 'Hạn nộp 12/12/2026.', time: '2026-12-02T15:40:00+07:00', read: false, link: 'student-exercise-do.html' },
       { id: 'n4', type: 'hethong', title: 'Nhóm đã duyệt 3 hướng dẫn tái chế', body: 'Nhựa, giấy, pin & ắc quy hiển thị ở cẩm nang công khai.', time: '2026-12-01T11:00:00+07:00', read: true, link: 'admin-recycle-management.html' },
       { id: 'n5', type: 'diem', title: 'Kết quả kiểm tra chặng 2 đã lưu', body: 'Đạt – xem lại lời giải ở trang chặng.', time: '2026-11-30T20:15:00+07:00', read: true, link: 'visitor-track-water.html' },
+      // Truong aqi giup man 22 loc theo nguong chon o man 21: 96 thuoc Trung binh nen an khi nguong 100.
+      { id: 'n6', type: 'canhbao', title: 'AQI trạm Đà Nẵng ở mức Trung bình', body: 'Chỉ số 96 – chưa vượt ngưỡng Kém, không cần hạn chế hoạt động ngoài trời.', time: '2026-12-03T06:20:00+07:00', read: false, aqi: 96, link: 'student-sensor-dashboard.html' },
+      // Ban tong hop ca tuan: cong tac "Ban tin hang tuan" o man 21 giu lai dung muc nay, khong lien quan thong bao bai tap moi.
+      { id: 'n7', type: 'hethong', digest: true, title: 'Bản tin tuần 51: 2 bài mới và 1 kết quả', body: 'Tóm tắt những gì xảy ra với lớp trong tuần qua.', time: '2026-12-01T08:00:00+07:00', read: true, link: 'student-dashboard.html' },
     ],
     exercisesFull: [
       { id: 'e1', title: 'Phân tích AQI 3 ngày', steps: [

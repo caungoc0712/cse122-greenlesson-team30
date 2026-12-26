@@ -4,6 +4,9 @@
   const TYPE_LABEL = { diem: 'Điểm', canhbao: 'Cảnh báo AQI', baotap: 'Bài tập', hethong: 'Hệ thống' };
   let filter = 'all';
   let term = '';
+  // Ba cong tac loai thong bao o man 21 map voi kieu du lieu; nguong AQI loc rieng canh bao.
+  const MUTE_TYPE = { grade: 'diem', aqi: 'canhbao' };
+  let hiddenBy = { notify: 0, threshold: 0 };
 
   /* ----- bốn màn trạng thái cấp trang: loading / empty / error / success ----- */
   const DEMO_PIN = ['loading', 'empty', 'error', 'success'].indexOf(new URLSearchParams(window.location.search).get('state')) >= 0
@@ -37,8 +40,21 @@
     showState(demoState);
   }
 
+  function mutedBy(n, prefs) {
+    const off = Object.keys(MUTE_TYPE).filter(function (k) { return !prefs.notify[k] && MUTE_TYPE[k] === n.type; })[0];
+    if (off) return 'notify';
+    // Ban tin tuan la muc tong hop (digest: true) khong phai thong bao bai tap moi, nen khop voi congtac "Bao tuong hang tuan".
+    if (n.digest && !prefs.notify.weekly) return 'notify';
+    if (n.type === 'canhbao' && typeof n.aqi === 'number' && n.aqi <= Number(prefs.threshold)) return 'threshold';
+    return '';
+  }
+
   function visible() {
+    const prefs = GLShell.settings();
+    hiddenBy = { notify: 0, threshold: 0 };
     return GLStore.notifications().filter(function (n) {
+      const m = mutedBy(n, prefs);
+      if (m) { hiddenBy[m] += 1; return false; }
       const okType = filter === 'all' ? true : (filter === 'unread' ? !n.read : n.type === filter);
       const okTerm = !term || (n.title + ' ' + n.body).toLowerCase().indexOf(term) >= 0;
       return okType && okTerm;
@@ -57,7 +73,13 @@
     const rows = visible();
     const box = el('nf-list');
     const unread = GLStore.notifications().filter(function (n) { return !n.read; }).length;
-    el('unread-line').textContent = unread ? unread + ' mục chưa đọc.' : 'Không còn mục chưa đọc.';
+    const prefs = GLShell.settings();
+    const hidden = hiddenBy.notify + hiddenBy.threshold;
+    const why = hiddenBy.threshold && hiddenBy.notify
+      ? 'công tắc Thông báo và ngưỡng AQI ' + prefs.threshold
+      : (hiddenBy.threshold ? 'ngưỡng AQI ' + prefs.threshold : 'công tắc Thông báo');
+    el('unread-line').textContent = (unread ? unread + ' mục chưa đọc.' : 'Không còn mục chưa đọc.')
+      + (hidden ? ' ' + hidden + ' mục đang bị ẩn theo ' + why + '.' : '');
 
     if (!rows.length) {
       const cleared = GLStore.notifications().length === 0;
@@ -67,6 +89,14 @@
         return;
       }
       showState('');
+      if (hidden) {
+        GLShell.stateBox(box, 'empty', 'Hộp thư trống vì cài đặt',
+          'Cài đặt trên máy này đang tắt ' + hidden + ' mục'
+            + (hiddenBy.threshold ? ', trong đó có cảnh báo AQI không vượt ngưỡng ' + prefs.threshold : '')
+            + '. Bấm Mở Cài đặt để bật lại.',
+          { label: 'Mở Cài đặt', onClick: function () { window.location.href = GLShell.root + 'pages/settings.html'; } });
+        return;
+      }
       GLShell.stateBox(box, 'empty', 'Không có thông báo nào',
         filter === 'unread' ? 'Bạn đã đọc hết. Thử lọc “Tất cả” để xem mục cũ.' : 'Đổi bộ lọc hoặc thử từ khoá khác.',
         { label: 'Xem tất cả', onClick: function () { filter = 'all'; term = ''; el('nf-search').value = ''; syncTabs(); render(); } });

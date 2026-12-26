@@ -3,15 +3,13 @@
   const { read, save, keys, toast } = GLShell;
   const el = (id) => document.getElementById(id);
 
-  const DEFAULTS = {
-    theme: 'sang',
-    font: 'co-ban',
-    motion: false,
-    threshold: '100',
-    notify: { grade: true, aqi: true, weekly: false },
-    share: true,
-    board: true,
-  };
+  // Mac dinh nam o js/shell.js de moi man doc duoc; clone ngan state.notify ghi ngoi sang ban mac dinh.
+  function cloneDefaults() {
+    const d = GLShell.DEFAULT_SETTINGS;
+    return Object.assign({}, d, { notify: Object.assign({}, d.notify) });
+  }
+
+  const DEFAULTS = cloneDefaults();
 
   let state = Object.assign({}, DEFAULTS);
   let storageBlocked = false;
@@ -137,7 +135,7 @@
   bind('st-board', function (input) { state.board = input.checked; });
 
   el('restore').addEventListener('click', function () {
-    state = Object.assign({}, DEFAULTS, { notify: Object.assign({}, DEFAULTS.notify) });
+    state = cloneDefaults();
     fill();
     apply('Đã trả về cài đặt mặc định.');
     if (!storageBlocked) {
@@ -195,7 +193,7 @@
       .forEach(function (k) { localStorage.removeItem(k); });
     delete this.dataset.armed;
     box.textContent = '';
-    state = Object.assign({}, DEFAULTS, { notify: Object.assign({}, DEFAULTS.notify) });
+    state = cloneDefaults();
     fill();
     // Không gọi apply() ở đây vì apply() ghi lại chính bản thiết lập vừa xoá.
     summarise();
