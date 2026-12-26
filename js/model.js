@@ -57,6 +57,8 @@ const GreenLessonModel = (() => {
 
   const state = { factory: 40, cars: 50, forest: 45 };
   let activeSpot = null;
+  // Trùng với giá trị khởi tạo của state và tab "Hài hòa" đã gán is-active sẵn trong index.html.
+  let activePreset = 'balanced';
 
   // ---------- 3. Tiện ích số học / định dạng ----------
   /** Giữ một giá trị trong đoạn [min; max]. */
@@ -129,6 +131,21 @@ const GreenLessonModel = (() => {
   function aqiAtForest(forest) {
     return Math.round(clamp(aqiRaw(state.factory, state.cars, forest), AQI_FLOOR, AQI_CEIL));
   }
+
+  /** Kết quả của một bộ (N; X; R) bất kỳ — thẻ kịch bản và bảng độ nhạy dùng chung đường này. */
+  function outcome(n, x, r) {
+    const aqi = Math.round(clamp(aqiRaw(n, x, r), AQI_FLOOR, AQI_CEIL));
+    const cod = round1(clamp(codRaw(n, x, r), COD_FLOOR, COD_CEIL));
+    return { aqi: aqi, cod: cod, aqiBand: bandOf(AQI_BANDS, aqi), codBand: bandOf(COD_BANDS, cod) };
+  }
+
+  const SCENARIO_LABEL = { balanced: 'Hài hòa', polluted: 'Ô nhiễm', solution: 'Giải pháp' };
+  const SENS_STEP = 10;
+  const SENS_INPUTS = [
+    { key: 'factory', label: 'Công suất nhà máy' },
+    { key: 'cars', label: 'Lưu lượng xe' },
+    { key: 'forest', label: 'Độ che phủ rừng' },
+  ];
 
   // ---------- 5. Vẽ ----------
   /** Gắn một class duy nhất trong nhóm class loại trừ lẫn nhau trên #scene-tilt. */
@@ -341,6 +358,128 @@ const GreenLessonModel = (() => {
   }
 
   /** Một lần kéo thanh trượt = vẽ lại toàn bộ bảng số, khung cảnh, công thức, đồ thị. */
+  /** Dựng ba thẻ kịch bản một lần; số lấy từ outcome() nên không nhập tay. */
+  function buildScenarios() {
+    const row = document.getElementById('scenario-row');
+    if (!row || row.childElementCount) return;
+    Object.keys(PRESETS).forEach(function (key) {
+      const p = PRESETS[key];
+      const o = outcome(p.factory, p.cars, p.forest);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'scenario-card';
+      card.dataset.preset = key;
+      card.setAttribute('aria-pressed', 'false');
+      const name = document.createElement('span');
+      name.className = 'sc-name';
+      name.textContent = SCENARIO_LABEL[key] || key;
+      const aqi = document.createElement('strong');
+      aqi.className = 'sc-aqi';
+      aqi.textContent = String(o.aqi);
+      const band = document.createElement('span');
+      band.className = 'sc-band';
+      band.textContent = o.aqiBand.label;
+      band.style.background = o.aqiBand.color;
+      const cod = document.createElement('span');
+      cod.className = 'sc-cod';
+      cod.textContent = 'COD ' + dec1(o.cod) + ' mg/L — ' + o.codBand.label;
+      const mix = document.createElement('span');
+      mix.className = 'sc-mix';
+      mix.textContent = 'N ' + p.factory + ' · X ' + p.cars + ' · R ' + p.forest + ' %';
+      const delta = document.createElement('span');
+      delta.className = 'sc-delta';
+      delta.dataset.delta = key;
+      card.append(name, aqi, band, cod, mix, delta);
+      card.addEventListener('click', function () { applyPreset(key); });
+      row.append(card);
+    });
+  }
+
+  /** So mỗi thẻ kịch bản với kết quả đang hiển thị, đổi liên tục khi kéo thanh trượt. */
+  function renderScenarios() {
+    const row = document.getElementById('scenario-row');
+    if (!row) return;
+    const now = compute().aqi;
+    Array.from(row.querySelectorAll('.sc-delta')).forEach(function (cell) {
+      const key = cell.dataset.delta;
+      const p = PRESETS[key];
+      if (!p) return;
+      const diff = outcome(p.factory, p.cars, p.forest).aqi - now;
+      cell.textContent = activePreset === key ? 'đang áp dụng trên mô hình'
+        : (diff === 0 ? 'ngang mức hiện tại'
+          : (diff > 0 ? 'cao hơn ' + diff : 'thấp hơn ' + (-diff)) + ' AQI so với hiện tại');
+    });
+  }
+
+  /** Mỗi +10 % trên từng thanh trượt dịch AQI và COD bao nhiêu điểm. */
+  function renderSensitivity() {
+    const host = document.getElementById('sens-rows');
+    if (!host) return;
+    if (!host.childElementCount) {
+      SENS_INPUTS.forEach(function (item) {
+        const line = document.createElement('li');
+        line.className = 'sens-row';
+        const name = document.createElement('span');
+        name.className = 'sens-name';
+        name.textContent = item.label;
+        const aqi = document.createElement('span');
+        aqi.className = 'sens-val';
+        aqi.dataset.sens = 'aqi-' + item.key;
+        const cod = document.createElement('span');
+        cod.className = 'sens-val';
+        cod.dataset.sens = 'cod-' + item.key;
+        line.append(name, aqi, cod);
+        host.append(line);
+      });
+    }
+    const base = outcome(state.factory, state.cars, state.forest);
+    SENS_INPUTS.forEach(function (item) {
+      const value = state[item.key];
+      const step = Math.min(100, value + SENS_STEP) - value;
+      const next = { factory: state.factory, cars: state.cars, forest: state.forest };
+      next[item.key] = value + step;
+      const after = outcome(next.factory, next.cars, next.forest);
+      fillSens(host.querySelector('[data-sens="aqi-' + item.key + '"]'), 'AQI ',
+        step === 0 ? null : after.aqi - base.aqi, step);
+      fillSens(host.querySelector('[data-sens="cod-' + item.key + '"]'), 'COD ',
+        step === 0 ? null : round1(after.cod - base.cod), step);
+    });
+  }
+
+  function fillSens(cell, prefix, delta, step) {
+    if (!cell) return;
+    cell.classList.toggle('sens-up', delta !== null && delta > 0);
+    cell.classList.toggle('sens-down', delta !== null && delta < 0);
+    const shown = delta === null ? null
+      : (delta === 0 ? '0,0' : (delta > 0 ? '+' : '−') + dec1(Math.abs(delta)));
+    cell.textContent = shown === null
+      ? prefix + 'đã ở 100 %'
+      : prefix + shown + ' khi +' + step + ' %';
+  }
+
+  /** Đồng bộ trạng thái chọn giữa tab gọn ở cột phải và thẻ kịch bản ở hàng dưới. */
+  function syncPresets() {
+    document.querySelectorAll('.model-controls .tab').forEach(function (tab) {
+      const active = tab.dataset.preset === activePreset;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.scenario-card').forEach(function (card) {
+      const active = card.dataset.preset === activePreset;
+      card.classList.toggle('is-active', active);
+      card.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function applyPreset(key) {
+    const preset = PRESETS[key];
+    if (!preset) return;
+    activePreset = key;
+    Object.assign(state, preset);
+    syncPresets();
+    render();
+  }
+
   function render() {
     renderOutputs();
     renderScene();
@@ -348,6 +487,8 @@ const GreenLessonModel = (() => {
     renderBreakdown();
     renderFormula();
     renderCurve();
+    renderScenarios();
+    renderSensitivity();
     if (activeSpot) showSpot(activeSpot);
   }
 
@@ -357,25 +498,16 @@ const GreenLessonModel = (() => {
     Object.keys(map).forEach((key) => {
       document.getElementById(map[key]).addEventListener('input', (event) => {
         state[key] = Number(event.target.value);
+        activePreset = null;
+        syncPresets();
         render();
       });
     });
   }
 
   function bindTabs() {
-    const tabs = Array.from(document.querySelectorAll('.tab'));
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const preset = PRESETS[tab.dataset.preset];
-        if (!preset) return;
-        Object.assign(state, preset);
-        tabs.forEach((item) => {
-          const active = item === tab;
-          item.classList.toggle('is-active', active);
-          item.setAttribute('aria-selected', String(active));
-        });
-        render();
-      });
+    Array.from(document.querySelectorAll('.model-controls .tab')).forEach(function (tab) {
+      tab.addEventListener('click', function () { applyPreset(tab.dataset.preset); });
     });
   }
 
@@ -415,6 +547,9 @@ const GreenLessonModel = (() => {
   function init() {
     if (!document.getElementById('model-scene')) return;
     buildScale();
+    buildScenarios();
+    // Thẻ đang chọn phải sáng ngay lần đầu mở trang, không đợi đến lúc bấm.
+    syncPresets();
     bindSliders();
     bindTabs();
     bindHotspots();

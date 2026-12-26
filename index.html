@@ -245,6 +245,10 @@
               <p class="scene-info-title" id="scene-info-title">Chọn một điểm + trên mô hình</p>
               <p class="scene-info-text" id="scene-info-text">Mỗi điểm cho biết nguồn phát thải hoặc thành phần môi trường đang bị ảnh hưởng.</p>
             </div>
+            <div class="scale-strip">
+              <p class="scale-title">Thang VN_AQI — bậc đang áp dụng được viền đậm</p>
+              <ul class="aqi-scale is-strip" id="aqi-scale" aria-label="Thang VN_AQI theo Quyết định 1459/QĐ-TCMT"></ul>
+            </div>
           </div>
           <aside class="model-controls" aria-label="Điều khiển mô hình">
             <div class="segmented" role="tablist" aria-label="Kịch bản mô phỏng">
@@ -307,6 +311,18 @@
               </ul>
               <p class="breakdown-base">Mốc nền 15. Cả ba thanh dùng chung một thang, nên so sánh được độ lớn giữa các nguồn.</p>
             </div>
+            <p class="model-note">Mô phỏng tham khảo theo mô hình đơn giản, không phải số liệu quan trắc.</p>
+          </aside>
+        </div>
+        <div class="model-scenarios">
+          <div class="scenarios-head">
+            <p class="scenarios-title">Ba kịch bản, cùng một bộ hệ số</p>
+            <p class="scenarios-hint">Bấm một thẻ để áp lên mô hình — các số dưới đây tính bằng đúng phép tính đang chạy.</p>
+          </div>
+          <div class="scenario-row" id="scenario-row"></div>
+        </div>
+        <div class="model-evidence">
+          <div class="evidence-main">
             <details class="model-formula" open>
               <summary>Phép tính đằng sau — tự thay số khi kéo thanh trượt</summary>
               <p class="formula-sub">
@@ -322,9 +338,10 @@
                 <li><span>COD</span><code>18 + 0,22·N + 0,08·X − 0,05·R = <b id="f-cod-raw">28,6</b> → kẹp 0–60 = <b id="f-cod">28,6</b> mg/L</code></li>
               </ul>
               <p class="formula-key">PM2.5 tính từ AQI số thực, trước khi làm tròn. AQI phân mức theo VN_AQI (QĐ 1459/QĐ-TCMT), COD theo QCVN 08:2023/BTNMT.</p>
-              <ul class="aqi-scale" id="aqi-scale" aria-label="Thang VN_AQI theo Quyết định 1459/QĐ-TCMT"></ul>
               <p class="model-caveat"><b>Ghi chú khoa học.</b> Đây là mô hình hồi quy mô phỏng tác động vĩ mô: hệ số 0,9 · 0,6 · 0,4 do nhóm tự chọn cho dễ quan sát, không phải phương trình chuẩn của quy chuẩn nào. Ngoài thực tế người ta đo PM2.5 (µg/m³) trước rồi nội suy ngược ra AQI theo bảng breakpoints — tức chiều tính ngược với mô hình ở đây. Cũng vì hệ số đó, AQI cao nhất mô hình chạm tới là 165 (mức Xấu) và COD thấp nhất là 13 mg/L (mức B).</p>
             </details>
+          </div>
+          <div class="evidence-side">
             <figure class="model-curve">
               <figcaption>Rừng kéo AQI đi đâu</figcaption>
               <svg id="curve-svg" viewBox="0 0 300 132" role="img" aria-label="Đồ thị AQI ước tính theo độ che phủ rừng khi giữ nguyên nhà máy và xe cộ">
@@ -336,8 +353,12 @@
               <p class="curve-cap"><strong id="curve-need">Đã dưới 100</strong><span id="curve-cap-text">rồi — nhà máy và xe đang để thấp, trồng thêm rừng chỉ làm không khí tốt hơn.</span></p>
               <p class="curve-axis">Ngang: độ che phủ rừng 0–100%. Dọc: AQI ước tính, nhà máy và xe giữ nguyên. Đường đứt là ngưỡng 100.</p>
             </figure>
-            <p class="model-note">Mô phỏng tham khảo theo mô hình đơn giản, không phải số liệu quan trắc.</p>
-          </aside>
+            <div class="sensitivity" aria-live="polite">
+              <p class="sensitivity-title">Độ nhạy — mỗi +10 % trên thanh trượt</p>
+              <ul class="sens-rows" id="sens-rows"></ul>
+              <p class="sens-note">Lệch số tính tại vị trí thanh trượt hiện tại. Rừng mang hệ số nhỏ nhất (0,4) nên kéo AQI xuống chậm nhất.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

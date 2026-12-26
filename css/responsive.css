@@ -452,3 +452,20 @@
     text-align: center;
   }
 }
+
+@media (max-width: 900px) {
+  .model-evidence {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .scenario-row {
+    grid-template-columns: 1fr;
+  }
+
+  .sens-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
