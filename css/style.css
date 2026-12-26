@@ -3366,3 +3366,229 @@ a:hover {
   gap: 12px;
   margin-top: 18px;
 }
+
+/* ---------- Mô hình môi trường: hàng chú giải, hàng kịch bản, hàng bằng chứng ---------- */
+.scale-strip {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.scale-title,
+.scenarios-title,
+.sensitivity-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.aqi-scale.is-strip {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.model-scenarios {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px 18px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.scenarios-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.scenarios-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.scenario-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.scenario-card {
+  display: grid;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--green-50);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.scenario-card:hover {
+  border-color: var(--green-200);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.scenario-card:focus-visible {
+  outline: 2px solid var(--green-600);
+  outline-offset: 2px;
+}
+
+.scenario-card.is-active {
+  border-color: var(--green-600);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.sc-name {
+  color: var(--green-800);
+  font-weight: 700;
+}
+
+.sc-aqi {
+  color: var(--ink);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-band {
+  width: max-content;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.sc-cod,
+.sc-mix {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.sc-delta {
+  color: var(--green-700);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.model-evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.evidence-main,
+.evidence-side {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.model-evidence .model-formula {
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.9rem;
+}
+
+.model-evidence .model-formula li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+}
+
+.model-evidence .model-formula li span {
+  min-width: 0;
+}
+
+.model-evidence .model-formula code {
+  font-size: 0.86rem;
+}
+
+.model-evidence .model-curve {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+}
+
+.model-evidence .model-curve svg {
+  max-width: none;
+}
+
+.sensitivity {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+}
+
+.sens-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  list-style: none;
+}
+
+.sens-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--green-50);
+  font-size: 0.86rem;
+}
+
+.sens-name {
+  color: var(--green-800);
+  font-weight: 700;
+}
+
+.sens-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sens-up {
+  color: #b91c1c;
+}
+
+.sens-down {
+  color: var(--green-700);
+}
+
+.sens-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
