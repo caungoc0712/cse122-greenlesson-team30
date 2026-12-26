@@ -684,7 +684,8 @@ const GreenLessonHome = (() => {
     bindFilter();
     bindNewsRefresh();
     bindHourlyView();
-    bindStateRetry();
+    // bindStateRetry(box) da duoc goi qua stateBoxes.forEach o tren; goi khong tham so tai day lam
+    // box undefined, TypeError nan va loadNews()/loadTips() khong chay -> #news-list va #tips-list rong.
     loadNews();
     loadTips();
   }

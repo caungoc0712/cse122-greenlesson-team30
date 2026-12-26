@@ -4,6 +4,11 @@ const GLShell = (() => {
   const SESSION_KEY = 'greenlesson-session';
   const PROFILE_KEY = 'greenlesson-profile-v1';
   const SETTINGS_KEY = 'greenlesson-settings-v1';
+  // Nguon mac dinh duy nhat: man Cai dat hien dung gia tri nay, cac man khac doc qua GLShell.settings().
+  const DEFAULT_SETTINGS = {
+    theme: 'sang', font: 'co-ban', motion: false, threshold: '100',
+    notify: { grade: true, aqi: true, weekly: false }, share: true, board: true,
+  };
   const IN_PAGES = window.location.pathname.indexOf('/pages/') >= 0;
   const ROOT = IN_PAGES ? '../' : '';
 
@@ -188,10 +193,19 @@ const GLShell = (() => {
       '<a class="side-link" href="' + ROOT + 'index.html">Về trang chủ</a>';
   }
 
+  function settings() {
+    const saved = read(SETTINGS_KEY, {});
+    const out = Object.assign({}, DEFAULT_SETTINGS, saved);
+    out.notify = Object.assign({}, DEFAULT_SETTINGS.notify, saved.notify || {});
+    return out;
+  }
+
   function applySettings() {
-    const s = read(SETTINGS_KEY, {});
+    const s = settings();
     if (s.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     if (s.font && s.font !== 'co-ban') document.documentElement.setAttribute('data-font', s.font);
+    // css/app.css:854 chi khop [data-motion="off"] — thieu dong nay thi thiet lap chi chay tren man Cai dat.
+    if (s.motion) document.documentElement.setAttribute('data-motion', 'off');
   }
 
   // Màn chỉ dành cho một vai trò: chưa đăng nhập thì về login, sai vai trò thì sang 403.
@@ -286,6 +300,8 @@ const GLShell = (() => {
     accountMenu: accountMenu,
     bindMenu: bindMenu,
     applySettings: applySettings,
+    settings: settings,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     toast: toast,
     fieldError: fieldError,
     skeleton: skeleton,
