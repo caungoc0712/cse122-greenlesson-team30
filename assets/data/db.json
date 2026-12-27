@@ -1,20 +1,84 @@
 {
   "users": [
     { "id": "u1", "name": "Phạm Hải Đăng", "email": "2551261000@e.tlu.edu.vn", "role": "admin", "status": "Hoạt động" },
-    { "id": "u2", "name": "Nguyễn Văn Anh Tuấn", "email": "sv2@e.tlu.edu.vn", "role": "teacher", "status": "Hoạt động" },
-    { "id": "u3", "name": "Nguyễn Tuấn Việt", "email": "sv1@e.tlu.edu.vn", "role": "student", "status": "Hoạt động" }
+    { "id": "u2", "name": "Nguyễn Văn Anh Tuấn", "email": "sv2@e.tlu.edu.vn", "role": "teacher", "status": "Hoạt động", "className": "CSE122-K66" },
+    { "id": "u3", "name": "Nguyễn Tuấn Việt", "email": "sv1@e.tlu.edu.vn", "role": "student", "status": "Hoạt động", "className": "CSE122-K66" },
+    { "id": "u4", "name": "Nguyễn Minh Anh", "email": "minhanh@e.tlu.edu.vn", "role": "student", "status": "Hoạt động", "className": "CSE122-K66" },
+    { "id": "u5", "name": "Trần Thu Hà", "email": "thuha@e.tlu.edu.vn", "role": "student", "status": "Hoạt động", "className": "CSE122-K66" },
+    { "id": "u6", "name": "Lê Quốc Bảo", "email": "quocbao@e.tlu.edu.vn", "role": "student", "status": "Hoạt động", "className": "CSE122-K66" },
+    { "id": "u7", "name": "Phạm Ngọc Linh", "email": "ngoclinh@e.tlu.edu.vn", "role": "student", "status": "Hoạt động", "className": "CSE122-K66" },
+    { "id": "u8", "name": "Vũ Hoàng Nam", "email": "hoangnam@e.tlu.edu.vn", "role": "student", "status": "Hoạt động", "className": "CSE122-K66" }
   ],
   "lessons": [
-    { "id": "l1", "title": "Chỉ số AQI và phân hạng", "topic": "Ô nhiễm", "summary": "Ngưỡng AQI theo quy chuẩn và ý nghĩa từng dải màu.", "status": "Đã xuất bản" },
-    { "id": "l2", "title": "PM2.5: nguồn và tác động", "topic": "Ô nhiễm", "summary": "Bụi mịn ảnh hưởng hô hấp và tim mạch như thế nào.", "status": "Đã xuất bản" },
-    { "id": "l3", "title": "Chu trình tái chế nhựa", "topic": "Tái chế", "summary": "Từ thu gom đến hạt nhựa tái sinh.", "status": "Nháp" }
+    {
+      "id": "l1",
+      "title": "Chỉ số AQI và phân hạng",
+      "topic": "Ô nhiễm",
+      "summary": "Sáu mức phân hạng của GreenLesson và cách đọc chỉ số US AQI trên bản tin.",
+      "content": "Đọc chỉ số AQI, nhận diện nhóm nhạy cảm và lựa chọn biện pháp bảo vệ phù hợp.",
+      "status": "Đã xuất bản",
+      "authorId": "u2",
+      "updatedAt": "2026-12-04T09:15:00+07:00"
+    },
+    {
+      "id": "l2",
+      "title": "PM2.5: nguồn và tác động",
+      "topic": "Ô nhiễm",
+      "summary": "Bụi mịn ảnh hưởng hô hấp và tim mạch như thế nào.",
+      "content": "Phân biệt PM2.5 và PM10, xác định nguồn phát thải và phân tích tác động sức khỏe.",
+      "status": "Đã xuất bản",
+      "authorId": "u2",
+      "updatedAt": "2026-12-03T14:30:00+07:00"
+    },
+    {
+      "id": "l3",
+      "title": "Chu trình tái chế nhựa",
+      "topic": "Tái chế",
+      "summary": "Từ thu gom đến hạt nhựa tái sinh.",
+      "content": "Mô tả các bước phân loại, làm sạch, nghiền, tạo hạt và tái sử dụng nhựa.",
+      "status": "Nháp",
+      "authorId": "u2",
+      "updatedAt": "2026-12-04T16:20:00+07:00"
+    },
+    {
+      "id": "l4",
+      "title": "Hệ sinh thái rừng ngập mặn",
+      "topic": "Sinh thái",
+      "summary": "Vai trò của rừng ngập mặn với đa dạng sinh học và phòng hộ bờ biển.",
+      "content": "Phân tích chuỗi thức ăn, dịch vụ hệ sinh thái và các áp lực suy thoái.",
+      "status": "Lưu trữ",
+      "authorId": "u2",
+      "updatedAt": "2026-11-20T10:00:00+07:00"
+    },
+    {
+      "id": "l5",
+      "title": "Biến đổi khí hậu cơ bản",
+      "topic": "Khí hậu",
+      "summary": "Hiệu ứng nhà kính, phát thải và các hướng thích ứng.",
+      "content": "Nhận diện khí nhà kính chính và liên hệ phát thải với nhiệt độ trung bình toàn cầu.",
+      "status": "Nháp",
+      "authorId": "u2",
+      "updatedAt": "2026-12-02T08:45:00+07:00"
+    },
+    {
+      "id": "l6",
+      "title": "Đọc biểu đồ AQI theo giờ",
+      "topic": "Ô nhiễm",
+      "summary": "",
+      "content": "Chọn một trạm và đọc các điểm đo theo thứ tự thời gian. Ghi lại giờ có AQI cao nhất và thấp nhất. Nếu một giờ thiếu số liệu, hãy để trống ô đó. Giá trị 0 chỉ dùng khi trạm thực sự ghi nhận AQI bằng 0.",
+      "status": "Nháp",
+      "authorId": "u2",
+      "updatedAt": "2026-12-27T09:00:00+07:00"
+    }
   ],
   "sensors": [
-    { "id": "s1", "name": "Hà Nội", "location": "Việt Nam", "status": "Hoạt động" },
-    { "id": "s2", "name": "Hải Phòng", "location": "Việt Nam", "status": "Hoạt động" },
-    { "id": "s3", "name": "Đà Nẵng", "location": "Việt Nam", "status": "Hoạt động" },
-    { "id": "s4", "name": "TP. Hồ Chí Minh", "location": "Việt Nam", "status": "Hoạt động" },
-    { "id": "s5", "name": "Cần Thơ", "location": "Việt Nam", "status": "Hoạt động" }
+    { "id": "s1", "name": "Hà Nội", "location": "Việt Nam", "params": ["AQI", "PM2.5", "COD"], "status": "Hoạt động", "updatedAt": "2026-12-04T10:00:00+07:00" },
+    { "id": "s2", "name": "Hải Phòng", "location": "Việt Nam", "params": ["AQI", "PM2.5", "COD"], "status": "Hoạt động", "updatedAt": "2026-12-04T10:00:00+07:00" },
+    { "id": "s3", "name": "Đà Nẵng", "location": "Việt Nam", "params": ["AQI", "PM2.5", "COD"], "status": "Hoạt động", "updatedAt": "2026-12-04T10:00:00+07:00" },
+    { "id": "s4", "name": "TP. Hồ Chí Minh", "location": "Việt Nam", "params": ["AQI", "PM2.5", "COD"], "status": "Hoạt động", "updatedAt": "2026-12-04T10:00:00+07:00" },
+    { "id": "s5", "name": "Cần Thơ", "location": "Việt Nam", "params": ["AQI", "PM2.5", "COD"], "status": "Hoạt động", "updatedAt": "2026-12-04T10:00:00+07:00" },
+    { "id": "s6", "name": "Trạm thử nghiệm 2024", "location": "Hà Nội, Việt Nam", "params": ["AQI"], "status": "Lưu trữ", "updatedAt": "2026-11-18T15:30:00+07:00" },
+    { "id": "s7", "name": "Huế", "location": "Việt Nam", "params": ["AQI", "PM2.5", "COD"], "status": "Hoạt động", "updatedAt": "2026-12-27T09:30:00+07:00" }
   ],
   "readings": [
     { "id": "r1", "sensorId": "s1", "aqi": 128, "pm25": 35, "cod": 28, "recordedAt": "2026-11-27T08:00:00+07:00" },
@@ -45,7 +109,14 @@
     { "id": "r26", "sensorId": "s4", "aqi": 126, "pm25": 34, "cod": 26, "recordedAt": "2026-12-04T09:00:00+07:00" },
     { "id": "r27", "sensorId": "s4", "aqi": 134, "pm25": 36, "cod": 27, "recordedAt": "2026-12-05T08:00:00+07:00" },
     { "id": "r28", "sensorId": "s5", "aqi": 52, "pm25": 12, "cod": 17, "recordedAt": "2026-12-04T07:00:00+07:00" },
-    { "id": "r29", "sensorId": "s5", "aqi": 47, "pm25": 11, "cod": 16, "recordedAt": "2026-12-05T07:00:00+07:00" }
+    { "id": "r29", "sensorId": "s5", "aqi": 47, "pm25": 11, "cod": 16, "recordedAt": "2026-12-05T07:00:00+07:00" },
+    { "id": "r30", "sensorId": "s1", "aqi": 134, "pm25": 38, "cod": 29, "recordedAt": "2026-12-04T10:00:00+07:00" },
+    { "id": "r31", "sensorId": "s2", "aqi": 92, "pm25": 21, "cod": 23, "recordedAt": "2026-12-04T10:00:00+07:00" },
+    { "id": "r32", "sensorId": "s3", "aqi": 78, "pm25": 19, "cod": 20, "recordedAt": "2026-12-04T10:00:00+07:00" },
+    { "id": "r33", "sensorId": "s4", "aqi": 118, "pm25": 32, "cod": 25, "recordedAt": "2026-12-04T10:00:00+07:00" },
+    { "id": "r34", "sensorId": "s5", "aqi": 67, "pm25": 16, "cod": 18, "recordedAt": "2026-12-04T10:00:00+07:00" },
+    { "id": "r35", "sensorId": "s1", "aqi": 201, "pm25": 135, "cod": 31, "recordedAt": "2026-12-04T11:00:00+07:00" },
+    { "id": "r36", "sensorId": "s1", "aqi": 301, "pm25": 255, "cod": 32, "recordedAt": "2026-12-04T12:00:00+07:00" }
   ],
   "recycleTips": [
     {
@@ -103,11 +174,93 @@
     }
   ],
   "exercises": [
-    { "id": "e1", "title": "Phân tích AQI 3 ngày", "summary": "Đọc chuỗi số liệu và đề xuất giải pháp.", "status": "Đang mở" },
-    { "id": "e2", "title": "Đề xuất giải pháp tái chế", "summary": "Chọn loại chất thải và xây quy trình xử lý.", "status": "Đang mở" }
+    {
+      "id": "e1",
+      "title": "Phân tích AQI 3 ngày",
+      "summary": "Đọc chuỗi số liệu và đề xuất giải pháp.",
+      "scenario": "AQI tại Hà Nội tăng liên tục trong ba ngày và vượt 150 vào giờ cao điểm.",
+      "steps": ["Mô tả xu hướng AQI", "Xác định nhóm chịu ảnh hưởng", "Đề xuất hai biện pháp giảm phơi nhiễm"],
+      "rubric": [{ "criterion": "Phân tích dữ liệu", "points": 4 }, { "criterion": "Lập luận", "points": 3 }, { "criterion": "Giải pháp", "points": 3 }],
+      "solutionSteps": ["So sánh AQI theo từng ngày", "Đối chiếu dải phân hạng", "Ưu tiên cảnh báo và giảm hoạt động ngoài trời"],
+      "dueAt": "2026-12-12T23:59:00+07:00",
+      "status": "Đã xuất bản",
+      "authorId": "u2",
+      "updatedAt": "2026-12-03T09:00:00+07:00"
+    },
+    {
+      "id": "e2",
+      "title": "Đề xuất giải pháp tái chế",
+      "summary": "Chọn loại chất thải và xây quy trình xử lý.",
+      "scenario": "Khu dân cư phát sinh nhiều chai nhựa và giấy nhưng chưa phân loại tại nguồn.",
+      "steps": ["Khảo sát dòng chất thải", "Thiết kế quy trình phân loại", "Đánh giá tính khả thi"],
+      "rubric": [{ "criterion": "Khảo sát", "points": 3 }, { "criterion": "Quy trình", "points": 4 }, { "criterion": "Khả thi", "points": 3 }],
+      "solutionSteps": ["Tách nhựa và giấy sạch", "Bố trí điểm thu gom", "Theo dõi khối lượng tái chế mỗi tuần"],
+      "dueAt": "2026-12-15T23:59:00+07:00",
+      "status": "Đã xuất bản",
+      "authorId": "u2",
+      "updatedAt": "2026-12-02T13:40:00+07:00"
+    },
+    {
+      "id": "e3",
+      "title": "Đánh giá chất lượng nước",
+      "summary": "Phân tích COD và đề xuất bước kiểm chứng.",
+      "scenario": "Một mẫu nước mặt có COD tăng sau mưa lớn nhưng chưa rõ nguồn phát sinh.",
+      "steps": ["Đọc kết quả COD", "Nêu giả thuyết nguồn ô nhiễm", "Đề xuất kế hoạch lấy mẫu lại"],
+      "rubric": [{ "criterion": "Đọc số liệu", "points": 3 }, { "criterion": "Giả thuyết", "points": 3 }, { "criterion": "Kế hoạch", "points": 4 }],
+      "solutionSteps": ["So sánh với mẫu nền", "Kiểm tra dòng chảy sau mưa", "Lấy mẫu lặp tại ba vị trí"],
+      "dueAt": "2026-12-20T23:59:00+07:00",
+      "status": "Nháp",
+      "authorId": "u2",
+      "updatedAt": "2026-12-04T15:10:00+07:00"
+    },
+    {
+      "id": "e4",
+      "title": "Kế hoạch giảm phát thải lớp học",
+      "summary": "Ước tính nguồn phát thải và lập kế hoạch hành động.",
+      "scenario": "Lớp học muốn giảm điện năng tiêu thụ và rác dùng một lần trong một tháng.",
+      "steps": ["Lập đường cơ sở", "Chọn hai chỉ số theo dõi", "Xây dựng kế hoạch bốn tuần"],
+      "rubric": [{ "criterion": "Đường cơ sở", "points": 3 }, { "criterion": "Chỉ số", "points": 3 }, { "criterion": "Kế hoạch", "points": 4 }],
+      "solutionSteps": ["Ghi điện năng và lượng rác hiện tại", "Đặt mục tiêu đo được", "Theo dõi và điều chỉnh mỗi tuần"],
+      "dueAt": "2026-12-18T23:59:00+07:00",
+      "status": "Đã xuất bản",
+      "authorId": "u2",
+      "updatedAt": "2026-12-01T10:30:00+07:00"
+    },
+    {
+      "id": "e5",
+      "title": "Phân hạng AQI tại các ngưỡng chuyển mức",
+      "summary": "Đối chiếu số đo với sáu mức AQI trên bảng điều khiển.",
+      "scenario": "Một trạm ghi nhận lần lượt các giá trị AQI 50, 51, 200, 201, 300 và 301. Lớp cần kiểm tra nhãn hiển thị của từng số đo.",
+      "steps": ["Ghép các số đo liên tiếp chênh nhau một điểm", "Ghi mức AQI cho từng số đo", "Giải thích vì sao 201 và 300 có cùng nhãn"],
+      "rubric": [{ "criterion": "Ghép đúng ba cặp", "points": 2 }, { "criterion": "Phân hạng sáu số đo", "points": 6 }, { "criterion": "Giải thích khoảng giá trị", "points": 2 }],
+      "solutionSteps": ["Ba cặp là 50 và 51, 200 và 201, 300 và 301.", "Theo thứ tự là Tốt, Trung bình, Xấu, Rất xấu, Rất xấu và Nguy hại.", "Khoảng Rất xấu bao gồm cả hai đầu mút 201 và 300."],
+      "dueAt": "2027-01-08T23:59:00+07:00",
+      "status": "Đã xuất bản",
+      "authorId": "u2",
+      "updatedAt": "2026-12-27T10:00:00+07:00"
+    },
+    {
+      "id": "e6",
+      "title": "Xử lý khoảng trống trong chuỗi số đo",
+      "summary": "Phân biệt dữ liệu bị thiếu với số đo bằng 0 khi tính trung bình.",
+      "scenario": "Trạm ghi AQI 80 lúc 7 giờ và 120 lúc 9 giờ. Lúc 8 giờ, đường truyền bị gián đoạn nên trạm chưa gửi kết quả.",
+      "steps": ["Lập bảng số đo từ 7 đến 9 giờ", "Tính trung bình các số đo hiện có", "Nêu ảnh hưởng nếu điền 0 vào ô trống"],
+      "rubric": [{ "criterion": "Đánh dấu giờ thiếu số liệu", "points": 3 }, { "criterion": "Tính đúng trung bình", "points": 3 }, { "criterion": "Giải thích sai lệch", "points": 4 }],
+      "solutionSteps": ["7 giờ: 80, 8 giờ: chưa có số liệu, 9 giờ: 120.", "Trung bình của hai số đo là (80 + 120) / 2 = 100.", "Thêm số 0 sẽ làm trung bình giảm xuống khoảng 66,7 dù trạm chỉ gửi hai số đo."],
+      "dueAt": "2027-01-12T23:59:00+07:00",
+      "status": "Nháp",
+      "authorId": "u2",
+      "updatedAt": "2026-12-27T10:15:00+07:00"
+    }
   ],
   "submissions": [
-    { "id": "sub1", "exerciseId": "e1", "userId": "u3", "status": "Chờ chấm", "score": null },
-    { "id": "sub2", "exerciseId": "e2", "userId": "u3", "status": "Đã chấm", "score": 8 }
+    { "id": "sub1", "exerciseId": "e1", "userId": "u3", "answers": ["AQI tăng mạnh vào giờ cao điểm.", "Nhóm nhạy cảm chịu rủi ro cao hơn.", "Giảm hoạt động ngoài trời và đeo khẩu trang phù hợp."], "submittedAt": "2026-12-04T08:12:00+07:00", "status": "Đang chờ", "score": null, "feedback": "", "graderId": null, "gradedAt": null },
+    { "id": "sub2", "exerciseId": "e2", "userId": "u3", "answers": ["Ưu tiên chai PET và giấy sạch.", "Đặt thùng riêng tại hành lang.", "Cân khối lượng mỗi tuần."], "submittedAt": "2026-12-02T09:30:00+07:00", "status": "Đã chấm", "score": 8, "feedback": "Quy trình rõ ràng; cần bổ sung đơn vị thu gom đầu ra.", "graderId": "u2", "gradedAt": "2026-12-03T14:00:00+07:00" },
+    { "id": "sub3", "exerciseId": "e1", "userId": "u4", "answers": ["Đỉnh AQI xuất hiện cuối ngày.", "Trẻ em và người có bệnh hô hấp cần thận trọng.", "Theo dõi cảnh báo và hạn chế di chuyển."], "submittedAt": "2026-12-04T09:45:00+07:00", "status": "Đang chờ", "score": null, "feedback": "", "graderId": null, "gradedAt": null },
+    { "id": "sub4", "exerciseId": "e2", "userId": "u5", "answers": ["Thu gom chung mọi vật liệu.", "Đưa tới điểm tập kết.", "Chưa có cách đánh giá."], "submittedAt": "2026-12-03T16:20:00+07:00", "status": "Bị trả lại", "score": null, "feedback": "Cần tách nhựa và giấy, đồng thời bổ sung tiêu chí đánh giá tính khả thi.", "graderId": "u2", "gradedAt": "2026-12-04T08:20:00+07:00" },
+    { "id": "sub5", "exerciseId": "e4", "userId": "u6", "answers": ["Đo điện năng và lượng rác một tuần.", "Theo dõi kWh và số chai nhựa.", "Thực hiện chiến dịch bốn tuần."], "submittedAt": "2026-12-04T10:20:00+07:00", "status": "Đang chờ", "score": null, "feedback": "", "graderId": null, "gradedAt": null },
+    { "id": "sub6", "exerciseId": "e1", "userId": "u7", "answers": ["So sánh theo giờ và theo ngày.", "Nêu đúng nhóm nhạy cảm.", "Đề xuất cảnh báo và giảm phơi nhiễm."], "submittedAt": "2026-12-01T11:05:00+07:00", "status": "Đã chấm", "score": 9, "feedback": "Phân tích tốt, giải pháp có thứ tự ưu tiên rõ.", "graderId": "u2", "gradedAt": "2026-12-02T15:40:00+07:00" },
+    { "id": "sub7", "exerciseId": "e2", "userId": "u8", "answers": ["Tách chai nhựa và giấy carton.", "Bố trí hai điểm thu gom.", "Theo dõi tỷ lệ phân loại đúng."], "submittedAt": "2026-12-04T11:05:00+07:00", "status": "Đang chờ", "score": null, "feedback": "", "graderId": null, "gradedAt": null },
+    { "id": "sub8", "exerciseId": "e4", "userId": "u4", "answers": ["Dùng hóa đơn điện làm đường cơ sở.", "Theo dõi kWh và số túi rác.", "Đánh giá vào cuối mỗi tuần."], "submittedAt": "2026-12-01T13:15:00+07:00", "status": "Đã chấm", "score": 7.5, "feedback": "Đúng hướng; cần nêu mục tiêu giảm cụ thể cho từng chỉ số.", "graderId": "u2", "gradedAt": "2026-12-02T10:25:00+07:00" }
   ]
 }

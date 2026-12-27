@@ -783,7 +783,7 @@ a:hover {
 }
 
 .hourly-band-nguyhai {
-  fill: #fae8ff;
+  fill: #f3d5d5;
 }
 
 .hourly-grid-line {
@@ -1307,6 +1307,10 @@ a:hover {
   fill: #7498bc;
 }
 
+.level-ratxau #river-water {
+  fill: #678bb0;
+}
+
 .level-nguyhai #river-water {
   fill: #5f80a4;
 }
@@ -1317,6 +1321,10 @@ a:hover {
 
 .level-xau #haze {
   opacity: 0.22;
+}
+
+.level-ratxau #haze {
+  opacity: 0.28;
 }
 
 .level-nguyhai #haze {
@@ -2299,7 +2307,7 @@ a:hover {
 
 .band-rail {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -2341,7 +2349,14 @@ a:hover {
 .seg-tb { background: #d9a406; color: #241a00; }
 .seg-kem { background: #ea751c; color: #2b1400; }
 .seg-xau { background: #dc2626; }
-.seg-nguyhai { background: #9333ea; }
+.seg-ratxau { background: #7c3aed; }
+.seg-nguyhai { background: #7c2d12; }
+
+@media (max-width: 680px) {
+  .band-rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 
 .band-marker {
   margin-top: 12px;
@@ -2683,7 +2698,7 @@ a:hover {
 .quiz-option.is-wrong {
   border-color: #dc2626;
   background: #fee2e2;
-  color: #7f1d1d;
+  color: #7c2d12;
   font-weight: 800;
   opacity: 1;
 }

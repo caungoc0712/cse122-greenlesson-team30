@@ -19,14 +19,37 @@ const GreenLessonAPI = (() => {
   const DB_URL = new URL('assets/data/db.json', SITE_ROOT).href;
   const AIR_CITIES_URL = new URL('assets/data/air-quality-cities.json', SITE_ROOT).href;
   const AIR_API_URL = new URL('api/air-quality', SITE_ROOT).href;
+  // Cùng một thang hiển thị cho dữ liệu trạm, mô hình và bản tin US AQI.
   const AQI_LEVELS = [
-    [50, 'Tốt', 'tot'],
-    [100, 'Trung bình', 'tb'],
-    [150, 'Không tốt cho nhóm nhạy cảm', 'kem'],
-    [200, 'Không tốt', 'xau'],
-    [300, 'Rất không tốt', 'ratxau'],
-    [Infinity, 'Nguy hại', 'nguyhai'],
-  ];
+    {
+      key: 'tot', label: 'Tốt', min: 0, max: 50, color: '#16a34a',
+      tip: 'Không khí sạch, an toàn cho mọi hoạt động ngoài trời.',
+    },
+    {
+      key: 'tb', label: 'Trung bình', min: 51, max: 100, color: '#eab308',
+      tip: 'Chất lượng không khí chấp nhận được, người nhạy cảm nên theo dõi khi hoạt động kéo dài.',
+    },
+    {
+      key: 'kem', label: 'Kém', min: 101, max: 150, color: '#f97316',
+      tip: 'Nhóm nhạy cảm nên rút ngắn thời gian hoạt động ngoài trời.',
+    },
+    {
+      key: 'xau', label: 'Xấu', min: 151, max: 200, color: '#dc2626',
+      tip: 'Mọi người nên hạn chế hoạt động gắng sức ngoài trời.',
+    },
+    {
+      key: 'ratxau', label: 'Rất xấu', min: 201, max: 300, color: '#7c3aed',
+      tip: 'Hạn chế ra ngoài, nhóm nhạy cảm nên ở trong nhà.',
+    },
+    {
+      key: 'nguyhai', label: 'Nguy hại', min: 301, max: 500, color: '#7f1d1d',
+      tip: 'Tránh hoạt động ngoài trời, đóng cửa và dùng máy lọc khí.',
+    },
+  ].map((level) => ({ ...level, tip: 'AQI ' + rangeLabel(level) + ': ' + level.tip }));
+
+  function rangeLabel(level) {
+    return level.min + '–' + level.max;
+  }
 
   let mode = null;
   let localDb = null;
@@ -37,12 +60,11 @@ const GreenLessonAPI = (() => {
   let airCityConfig = null;
 
   function classifyAqi(value) {
-    const n = Number(value);
-    if (!Number.isFinite(n) || n < 0) return { label: 'Không xác định', key: 'tb' };
-    for (const level of AQI_LEVELS) {
-      if (n <= level[0]) return { label: level[1], key: level[2] };
-    }
-    return { label: 'Không xác định', key: 'tb' };
+    const n = typeof value === 'string' ? Number(value.trim() || NaN) : value;
+    if (!Number.isFinite(n) || n < 0) return { label: 'Không xác định', key: 'unknown' };
+    const rounded = Math.round(n);
+    // Nguồn trực tuyến có thể trả về AQI vượt trần 500.
+    return AQI_LEVELS.find((level) => rounded <= level.max) || AQI_LEVELS[AQI_LEVELS.length - 1];
   }
 
   function finiteNumber(value, min, max) {
@@ -568,7 +590,7 @@ const GreenLessonAPI = (() => {
     return user;
   }
 
-  return { getAirQuality, getNews, getTips, classifyAqi, login, register };
+  return { getAirQuality, getNews, getTips, AQI_LEVELS, classifyAqi, rangeLabel, login, register };
 })();
 
 window.GreenLessonAPI = GreenLessonAPI;

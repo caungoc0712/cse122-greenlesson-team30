@@ -25,21 +25,7 @@ const GreenLessonModel = (() => {
   const PAD_Y = 12;
 
   // ---------- 2. Bảng phân loại theo chuẩn ----------
-  // VN_AQI, 6 mức: max là cận trên inclusive; range để in ra giao diện.
-  const AQI_BANDS = [
-    { key: 'tot', max: 50, label: 'Tốt', range: '0–50', color: '#16a34a',
-      advice: 'không khí sạch, an toàn cho mọi hoạt động ngoài trời.' },
-    { key: 'tb', max: 100, label: 'Trung bình', range: '51–100', color: '#eab308',
-      advice: 'chấp nhận được; người nhạy cảm nên theo dõi khi hoạt động kéo dài ngoài trời.' },
-    { key: 'kem', max: 150, label: 'Kém', range: '101–150', color: '#f97316',
-      advice: 'nhóm nhạy cảm (trẻ em, người cao tuổi, bệnh hô hấp) nên rút ngắn thời gian ngoài trời.' },
-    { key: 'xau', max: 200, label: 'Xấu', range: '151–200', color: '#dc2626',
-      advice: 'cả cộng đồng bắt đầu bị ảnh hưởng; nên đeo khẩu trang đạt chuẩn khi ra ngoài.' },
-    { key: 'ratxau', max: 300, label: 'Rất xấu', range: '201–300', color: '#7c3aed',
-      advice: 'hạn chế ra ngoài, đóng cửa sổ và dùng máy lọc không khí.' },
-    { key: 'nguyhai', max: Infinity, label: 'Nguy hại', range: '>300', color: '#7c2d12',
-      advice: 'ở trong nhà, tránh mọi hoạt động ngoài trời và theo dõi sức khỏe.' },
-  ];
+  const { AQI_LEVELS, classifyAqi, rangeLabel } = window.GreenLessonAPI;
   // COD theo Bảng 2/Bảng 3 QCVN 08:2023/BTNMT (sông và hồ cùng ngưỡng COD), diễn giải ở mục 2.1.
   const COD_BANDS = [
     { key: 'a', max: 10, label: 'Mức A', range: '≤ 10',
@@ -51,8 +37,8 @@ const GreenLessonModel = (() => {
     { key: 'd', max: Infinity, label: 'Mức D', range: '> 20',
       advice: 'nước rất xấu, thủy sinh bị đe dọa, chỉ phù hợp giao thông thủy và mục đích yêu cầu thấp.' },
   ];
-  const LEVEL_KEYS = AQI_BANDS.map((band) => 'level-' + band.key);
-  const BADGE_KEYS = AQI_BANDS.map((band) => 'badge-' + band.key);
+  const LEVEL_KEYS = AQI_LEVELS.map((band) => 'level-' + band.key);
+  const BADGE_KEYS = AQI_LEVELS.map((band) => 'badge-' + band.key);
   const COD_KEYS = COD_BANDS.map((band) => 'cod-' + band.key);
 
   const state = { factory: 40, cars: 50, forest: 45 };
@@ -122,7 +108,7 @@ const GreenLessonModel = (() => {
       cod,
       codRaw: codRawValue,
       codClamped: codRawValue !== codValue,
-      aqiBand: bandOf(AQI_BANDS, aqi),
+      aqiBand: classifyAqi(aqi),
       codBand: bandOf(COD_BANDS, cod),
     };
   }
@@ -136,7 +122,7 @@ const GreenLessonModel = (() => {
   function outcome(n, x, r) {
     const aqi = Math.round(clamp(aqiRaw(n, x, r), AQI_FLOOR, AQI_CEIL));
     const cod = round1(clamp(codRaw(n, x, r), COD_FLOOR, COD_CEIL));
-    return { aqi: aqi, cod: cod, aqiBand: bandOf(AQI_BANDS, aqi), codBand: bandOf(COD_BANDS, cod) };
+    return { aqi: aqi, cod: cod, aqiBand: classifyAqi(aqi), codBand: bandOf(COD_BANDS, cod) };
   }
 
   const SCENARIO_LABEL = { balanced: 'Hài hòa', polluted: 'Ô nhiễm', solution: 'Giải pháp' };
@@ -187,7 +173,7 @@ const GreenLessonModel = (() => {
     COD_KEYS.forEach((name) => codBand.classList.remove(name));
     codBand.classList.add('cod-' + m.codBand.key);
     codBand.textContent = m.codBand.label;
-    setText('model-advice', 'AQI ' + m.aqiBand.range + ' — ' + m.aqiBand.advice);
+    setText('model-advice', m.aqiBand.tip);
     setText('model-water-advice', 'COD ' + m.codBand.range + ' mg/L — ' + m.codBand.advice);
     markScale(m.aqiBand.key);
   }
@@ -243,14 +229,14 @@ const GreenLessonModel = (() => {
   function buildScale() {
     const list = document.getElementById('aqi-scale');
     if (!list || list.childElementCount) return;
-    AQI_BANDS.forEach((band) => {
+    AQI_LEVELS.forEach((band) => {
       const row = document.createElement('li');
       const dot = document.createElement('i');
       const label = document.createElement('span');
       const range = document.createElement('small');
       dot.style.background = band.color;
       label.textContent = band.label;
-      range.textContent = band.range;
+      range.textContent = rangeLabel(band);
       row.append(dot, label, range);
       row.dataset.key = band.key;
       list.append(row);

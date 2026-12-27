@@ -21,22 +21,7 @@ const GreenLessonHome = (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const NUMBER_FORMAT = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
   const FEASIBILITY_CLASS = { 'Cao': 'badge-tot', 'Trung bình': 'badge-tb', 'Thấp': 'badge-xau' };
-  const AQI_TIPS = {
-    tot: 'US AQI 0–50 · Không khí tốt.',
-    tb: 'US AQI 51–100 · Trung bình; nhóm nhạy cảm nên thận trọng khi vận động lâu ngoài trời.',
-    kem: 'US AQI 101–150 · Không tốt cho nhóm nhạy cảm.',
-    xau: 'US AQI 151–200 · Không tốt; mọi người nên giảm hoạt động ngoài trời kéo dài.',
-    ratxau: 'US AQI 201–300 · Rất không tốt; nên hạn chế ra ngoài.',
-    nguyhai: 'US AQI từ 301 · Nguy hại; tránh hoạt động ngoài trời nếu có thể.',
-  };
-  const LEVEL_LABELS = {
-    tot: 'Tốt',
-    tb: 'Trung bình',
-    kem: 'Không tốt cho nhóm nhạy cảm',
-    xau: 'Không tốt',
-    ratxau: 'Rất không tốt',
-    nguyhai: 'Nguy hại',
-  };
+  const { AQI_LEVELS } = window.GreenLessonAPI;
   let newsItems = [];
   let newsMeta = null;
   let newsLevel = 'all';
@@ -138,8 +123,8 @@ const GreenLessonHome = (() => {
       const badge = element('span', 'badge badge-' + item.level.key, item.level.label);
       badge.tabIndex = 0;
       badge.setAttribute('role', 'note');
-      badge.dataset.tip = AQI_TIPS[item.level.key] || '';
-      badge.setAttribute('aria-label', item.level.label + '. ' + (AQI_TIPS[item.level.key] || ''));
+      badge.dataset.tip = item.level.tip;
+      badge.setAttribute('aria-label', item.level.label + '. ' + item.level.tip);
       top.append(ident, badge);
 
       const value = element('div', 'news-value');
@@ -232,15 +217,9 @@ const GreenLessonHome = (() => {
       ),
     );
 
-    const bands = [
-      [0, 50, 'tot'],
-      [50, 100, 'tb'],
-      [100, 150, 'kem'],
-      [150, 200, 'xau'],
-      [200, 300, 'ratxau'],
-      [300, yMax, 'nguyhai'],
-    ];
-    bands.forEach(([from, to, key]) => {
+    AQI_LEVELS.forEach(({ min, max, key }, index) => {
+      const from = Math.max(0, min - 1);
+      const to = index === AQI_LEVELS.length - 1 ? yMax : max;
       if (from >= yMax || to <= from) return;
       const upper = Math.min(to, yMax);
       svg.append(svgElement('rect', {
@@ -253,7 +232,7 @@ const GreenLessonHome = (() => {
       }));
     });
 
-    const ticks = [0, 50, 100, 150, 200, 300, 500]
+    const ticks = [0, ...AQI_LEVELS.map((band) => band.max)]
       .filter((value) => value <= yMax);
     if (!ticks.includes(yMax)) ticks.push(yMax);
     ticks.forEach((value) => {
@@ -516,7 +495,7 @@ const GreenLessonHome = (() => {
       chip.setAttribute('aria-pressed', String(chip.dataset.level === level));
     });
     if (!visible.length) {
-      const label = (LEVEL_LABELS[level] || '').toLowerCase();
+      const label = (AQI_LEVELS.find((band) => band.key === level)?.label || '').toLowerCase();
       if (window.GLPageState) window.GLPageState.show('empty');
       showState(list, 'Không có thành phố ở mức ' + label, 'Chọn "Tất cả" để xem đủ top 5 hoặc đổi bộ lọc khác.');
       return;
@@ -528,6 +507,13 @@ const GreenLessonHome = (() => {
   function bindFilter() {
     const bar = document.getElementById('news-filter');
     if (!bar) return;
+    AQI_LEVELS.forEach((band) => {
+      const chip = element('button', 'chip', band.label);
+      chip.type = 'button';
+      chip.dataset.level = band.key;
+      chip.setAttribute('aria-pressed', 'false');
+      bar.appendChild(chip);
+    });
     bar.addEventListener('click', (event) => {
       const chip = event.target.closest('.chip');
       if (!chip) return;

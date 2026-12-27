@@ -47,6 +47,7 @@ const GreenLessonNewsPage = (() => {
       card.append(head, label, tip, meter);
       bands.appendChild(card);
     });
+    ui.busy(bands, false);
   }
 
   function visibleRows() {
@@ -74,7 +75,7 @@ const GreenLessonNewsPage = (() => {
     top.append(ident, badge);
 
     const value = ui.el('div', 'news-value');
-    value.append(ui.el('strong', 'aqi-value', String(row.aqi)), ui.el('span', 'aqi-unit', 'AQI'));
+    value.append(ui.el('strong', 'aqi-value', row.aqi === null ? '—' : String(row.aqi)), ui.el('span', 'aqi-unit', 'AQI'));
 
     const metrics = ui.el('div', 'news-metrics');
     if (row.pm25 !== null) metrics.append(ui.el('span', null, 'PM2.5 ' + row.pm25 + ' µg/m³'));
@@ -111,7 +112,7 @@ const GreenLessonNewsPage = (() => {
       shown = 0;
       if (count) count.textContent = '0 bản tin trong ' + span;
       renderMore(0);
-      if (window.GLPageState && rows.length) window.GLPageState.show('empty');
+      if (window.GLPageState) window.GLPageState.show('empty');
       ui.empty(list, 'Không có bản tin khớp bộ lọc', 'Thử đổi khu vực, khoảng thời gian hoặc bỏ lọc mức AQI.', {
         actionLabel: 'Xóa bộ lọc',
         onAction: resetFilters,
@@ -141,13 +142,13 @@ const GreenLessonNewsPage = (() => {
   async function load() {
     if (window.GLPageState) window.GLPageState.show('loading');
     ui.loading(list, 6);
-    if (bands) ui.loading(bands, 5, 'row');
+    if (bands) ui.loading(bands, aqi.LEVELS.length, 'row');
     try {
-      rows = await api.getReadings({ order: 'asc' });
+      rows = await api.getStationReadings({ order: 'asc' });
       renderBands();
       await fillAreas();
       render();
-      if (rows.length && window.GLPageState) window.GLPageState.flash('success');
+      if (visibleRows().length && window.GLPageState) window.GLPageState.flash('success');
     } catch (error) {
       if (window.GLPageState) window.GLPageState.show('error');
       ui.error(list, error && error.message ? error.message : 'Không đọc được dữ liệu cảm biến.', load);
@@ -185,6 +186,13 @@ const GreenLessonNewsPage = (() => {
   if (timeSelect) timeSelect.addEventListener('change', onFilterChange);
   if (resetBtn) resetBtn.addEventListener('click', resetFilters);
   if (levelBar) {
+    aqi.LEVELS.forEach((band) => {
+      const chip = ui.el('button', 'chip', band.label);
+      chip.type = 'button';
+      chip.dataset.level = band.key;
+      chip.setAttribute('aria-pressed', 'false');
+      levelBar.appendChild(chip);
+    });
     levelBar.addEventListener('click', (event) => {
       const chip = event.target.closest('.chip');
       if (!chip) return;
@@ -203,11 +211,14 @@ const GreenLessonNewsPage = (() => {
     ? new URLSearchParams(window.location.search).get('state') : '';
 
 
+  var stateTimer;
   function showState(kind) {
+    clearTimeout(stateTimer);
+    const state = DEMO_PIN || kind;
     stateBoxes.forEach(function (box) {
-      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+      box.hidden = box.getAttribute('data-page-state') !== state;
     });
-    if (stateHost) stateHost.hidden = Boolean(kind);
+    if (stateHost) stateHost.hidden = Boolean(state) && state !== 'success';
   }
 
   window.GLPageState = {
@@ -215,7 +226,7 @@ const GreenLessonNewsPage = (() => {
     clear: function () { showState(''); },
     flash: function (kind) {
       showState(kind);
-      setTimeout(showState.bind(null, ''), 2500);
+      stateTimer = setTimeout(showState.bind(null, ''), 2500);
     },
   };
 

@@ -127,7 +127,7 @@ const GreenLessonView = (() => {
         section.list.forEach((item) => list.appendChild(ui.el('li', null, item)));
         block.appendChild(list);
       }
-      if (section.id === 'nguong-aqi') block.appendChild(aqiTable());
+      if (section.hasAqiTable) block.appendChild(aqiTable());
       bodyBox.appendChild(block);
     });
     watchSections();
@@ -277,8 +277,9 @@ const GreenLessonView = (() => {
     ui.loading(bodyBox, 4);
     if (quizBox) ui.loading(quizBox, 2, 'row');
     try {
-      const data = await Promise.all([api.getLesson(lessonId), api.getLessons()]);
-      lesson = data[0];
+      const lessons = await api.getPublishedLessons();
+      lesson = lessons.find((row) => row.id === lessonId);
+      if (!lesson) throw new Error('Bài giảng chưa xuất bản hoặc đã lưu trữ.');
       if (titleBox) titleBox.textContent = lesson.title;
       if (metaBox) {
         metaBox.textContent = lesson.topic + ' · ' + (lesson.minutes || '—') + ' phút · ' +
@@ -288,7 +289,7 @@ const GreenLessonView = (() => {
       renderToc();
       renderBody();
       renderQuiz();
-      renderSwitch(data[1]);
+      renderSwitch(lessons);
       syncDoneButton();
       if (!lesson.sections.length) {
         if (window.GLPageState) window.GLPageState.show('empty');

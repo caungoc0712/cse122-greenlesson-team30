@@ -4,7 +4,7 @@ const GLStore = (() => {
   // Key riêng: js/api.js ghi 'greenlesson-db-v1' bằng nội dung db.json mỗi lần tải trang, dùng chung sẽ mất dữ liệu đã sửa.
   const DB_KEY = 'greenlesson-store-v1';
   // Đổi SEED_TAG mỗi khi sửa dữ liệu mẫu trong db.json để máy đã xem bản cũ nhận bản mới.
-  const SEED_TAG = '2026-12-26a';
+  const SEED_TAG = '2026-12-27a';
   const SEED_PATH = (window.GLShell && window.GLShell.root ? window.GLShell.root : '') + 'assets/data/db.json';
 
   const EXTRA = {
@@ -42,12 +42,12 @@ const GLStore = (() => {
       { id: 'l1', title: 'Chỉ số AQI và phân hạng', topic: 'Ô nhiễm không khí', minutes: 12, status: 'Đã xuất bản',
         outline: ['AQI tính từ gì', 'Ngưỡng 6 mức', 'PM2.5 khác PM10 thế nào', 'Đọc bản tin GreenLesson'],
         body: ['AQI (Air Quality Index) quy đổi nồng độ chất ô nhiễm về một thang điểm để ai cũng đọc được nhanh. Chỉ số càng cao, nguy cơ cho sức khỏe càng lớn.',
-          'Ở Việt Nam, QCVN 05:2023/BTNMT dùng thang 6 mức: Tốt (0–50), Trung bình (51–100), Kém (101–150), Xấu (151–200), Rất xấu (201–300), Nguy hại (301+).',
+          'Đối chiếu chỉ số với các khoảng dưới đây để đọc mức chất lượng không khí.',
           'PM2.5 chui sâu vào phế nang và theo máu đi khắp cơ thể, còn PM10 chủ yếu kích ứng đường hô hấp trên. Vì bụi mịn nguy hiểm hơn, AQI thường lấy giá trị bất lợi nhất trong các chất.',
           'Bản tin GreenLesson hiển thị chỉ số US AQI của 30 đô thị tham chiếu và chuỗi 12 giờ trước – 12 giờ tới. Đây là dữ liệu mô hình, không phải số đo từ trạm mặt đất.'],
         quiz: [
           { q: 'Chỉ số AQI được xây dựng nhằm mục đích gì?', options: ['Quy đổi nồng độ chất ô nhiễm về một thang dễ đọc', 'Đo tốc độ gió', 'Tính lượng mưa', 'Đo tiếng ồn'], answer: 0, explain: 'AQI gộp nhiều chất về một thang điểm để cảnh báo nhanh.' },
-          { q: 'Ngưỡng “Kém” theo QCVN 05:2023/BTNMT là', options: ['0–50', '51–100', '101–150', '201–300'], answer: 2, explain: 'Từ 101 đến 150 là Kém, nhóm nhạy cảm nên hạn chế ra ngoài.' },
+          { q: 'Ngưỡng “Kém” trên GreenLesson là', options: ['0–50', '51–100', '101–150', '201–300'], answer: 2, explain: 'Từ 101 đến 150 là Kém, nhóm nhạy cảm nên hạn chế ra ngoài.' },
           { q: 'Vì sao PM2.5 nguy hại hơn PM10?', options: ['Vì hạt lớn hơn', 'Vì chui được vào phế nang và theo máu', 'Vì chỉ xuất hiện trên biển', 'Vì dễ nhìn thấy'], answer: 1, explain: 'Kích thước siêu nhỏ giúp PM2.5 đi sâu vào cơ thể.' },
         ] },
       { id: 'l2', title: 'PM2.5: nguồn và tác động', topic: 'Ô nhiễm không khí', minutes: 10, status: 'Đã xuất bản',
@@ -116,7 +116,18 @@ const GLStore = (() => {
       fetch(SEED_PATH)
         .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('db 404')); })
         .then(function (db) {
-          cache = merge(merge(db, EXTRA), { __seeded: SEED_TAG });
+          // Khi nâng phiên bản, chỉ thêm bản ghi mẫu mới và giữ các chỉnh sửa cục bộ.
+          if (stored && stored.__seeded) {
+            cache = backfill(stored);
+            Object.keys(db).forEach(function (name) {
+              const rows = cache[name] || [];
+              const ids = new Set(rows.map(function (row) { return row.id; }));
+              cache[name] = rows.concat(db[name].filter(function (row) { return !ids.has(row.id); }));
+            });
+          } else {
+            cache = merge(db, EXTRA);
+          }
+          cache.__seeded = SEED_TAG;
           localStorage.setItem(DB_KEY, JSON.stringify(cache));
           resolve(cache);
         })
