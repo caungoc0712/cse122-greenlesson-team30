@@ -58,7 +58,9 @@ const GreenLessonApiCompat = (() => {
   async function getStations() {
     const s = await db();
     const readings = s.list('readings');
+    const config = s.list('stationConfig') || {};
     return s.list('sensors').map(function (sensor) {
+      const settings = config[sensor.id] || {};
       const meta = SENSOR_META[sensor.id] || {};
       const mine = readings.filter(function (r) { return r.sensorId === sensor.id; });
       const latest = mine.reduce(function (best, row) {
@@ -69,9 +71,10 @@ const GreenLessonApiCompat = (() => {
         id: sensor.id,
         name: sensor.name,
         location: sensor.location,
-        area: sensor.area || sensor.zone || meta.area || 'Nội thành',
+        area: settings.zone || sensor.area || sensor.zone || meta.area || 'Nội thành',
         params: sensor.params || meta.params || ['AQI', 'PM2.5'],
         status: sensor.status || 'Hoạt động',
+        active: sensor.status !== 'Lưu trữ' && settings.active !== false,
         count: mine.length,
         latest: latest ? { ...readingAqi(latest.aqi), time: latest.time || latest.recordedAt } : null,
       };

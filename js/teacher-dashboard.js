@@ -285,7 +285,7 @@
     const withData = stations.map(function (s) {
       const r = latestReading(s.id);
       return Object.assign({}, s, { last: r });
-    }).filter((s) => s.last);
+    }).filter((s) => s.last && s.active !== false && s.status !== 'Lưu trữ');
     if (!withData.length) {
       GLShell.stateBox(box, 'empty', 'Chưa có số liệu trạm nào',
         'Màn Cảm biến chưa ghi lượt đo nào, nên chưa đánh giá được ngưỡng.',

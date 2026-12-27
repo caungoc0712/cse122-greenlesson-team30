@@ -73,7 +73,7 @@ const GreenLessonDashboard = (() => {
 
   function renderBanner(stations) {
     ui.clear(bannerBox);
-    const measured = stations.filter((station) => station.latest && Number.isFinite(station.latest.aqi));
+    const measured = stations.filter((station) => station.active !== false && station.latest && Number.isFinite(station.latest.aqi));
     if (!measured.length) {
       bannerBox.appendChild(ui.el('p', 'banner', 'Chưa có số liệu AQI để đánh giá chất lượng không khí.'));
       return;

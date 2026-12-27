@@ -9,11 +9,11 @@ const { pathToFileURL } = require('node:url');
 const root = path.resolve(__dirname, '..');
 const db = require('../assets/data/db.json');
 
-function loadApp() {
+function loadApp(data = db) {
   const context = {
     URL,
     document: { currentScript: { src: pathToFileURL(path.join(root, 'js/api.js')).href } },
-    GLStore: { load() {}, list(name) { return db[name]; } },
+    GLStore: { load() {}, list(name) { return data[name]; } },
   };
   context.window = context;
   for (const file of ['js/api.js', 'js/modules/api-compat.js', 'js/modules/aqi.js']) {
@@ -55,4 +55,18 @@ test('Bản tin có đủ sáu mức, trạm trống và cảnh báo theo thời
     const latest = rows.filter((row) => row.sensorId === station.id).at(-1);
     if (latest) assert.equal(station.latest.level, api.classifyAqi(latest.aqi));
   }
+});
+
+test('Giữ lịch sử trạm đã tắt và lưu trữ, loại khỏi cảnh báo trực tiếp', async () => {
+  const { GreenLessonAPI: api } = loadApp({
+    ...db,
+    stationConfig: { s1: { active: false }, s2: { zone: 'Khu vực mới' } },
+  });
+  const stations = await api.getStations();
+  const station = (id) => stations.find((row) => row.id === id);
+  assert.equal(station('s1').active, false);
+  assert.equal(station('s6').active, false);
+  assert.equal(station('s2').active, true);
+  assert.equal(station('s2').area, 'Khu vực mới');
+  assert.equal(station('s1').count, db.readings.filter((row) => row.sensorId === 's1').length);
 });
