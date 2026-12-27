@@ -1,4 +1,5 @@
-// Màn 7 · pages/student-exercise-do.html — nạp bài tập theo ?exerciseId, dựng stepper, nộp bài qua API.
+// Màn 7 · pages/student-exercise-do.html — nạp bài tập theo ?exerciseId, dựng stepper, lưu/sửa/xoá nháp
+// qua GLStore (bảng drafts) và nộp bài qua API.
 const GreenLessonExercisePage = (() => {
   const api = window.GreenLessonAPI;
   const aqi = window.GreenLessonAqi;
@@ -19,6 +20,105 @@ const GreenLessonExercisePage = (() => {
   const railBox = document.getElementById('stepper-rail');
   const panelsBox = document.getElementById('stepper-panels');
   const resultBox = document.getElementById('result-panel');
+  const draftBox = document.getElementById('draft-list');
+  const draftMsg = document.getElementById('draft-message');
+  const draftChip = document.getElementById('draft-chip');
+
+  let stepper = null;
+  let allExercises = [];
+  let currentExercise = null;
+
+  function exerciseTitleOf(id) {
+    const hit = allExercises.filter((item) => item.id === id)[0];
+    return hit ? hit.title : id;
+  }
+
+  // Bảng nháp đọc từ GLStore (bảng drafts) — cùng nguồn dữ liệu mà nút "Lưu nháp" ghi xuống.
+  async function renderDrafts() {
+    if (!draftBox) return;
+    let rows = [];
+    try {
+      rows = await api.getDrafts(user.id);
+    } catch (error) {
+      ui.error(draftBox, error && error.message ? error.message : 'Không đọc được bản nháp.', renderDrafts);
+      return;
+    }
+    ui.clear(draftBox);
+    if (draftChip) {
+      draftChip.textContent = rows.length ? rows.length + ' bản nháp trong kho demo' : 'Chưa có bản nháp nào';
+      draftChip.classList.toggle('is-done', rows.length > 0);
+    }
+    if (!rows.length) {
+      ui.empty(draftBox, 'Chưa có bản nháp nào', 'Viết vào ít nhất một bước rồi bấm "Lưu nháp" để giữ bài giữa chừng.');
+      return;
+    }
+    const wrap = ui.el('div', 'table-scroll');
+    const table = ui.el('table', 'data-table mini-table');
+    const head = ui.el('tr');
+    ['Bài tập', 'Ô đã viết', 'Ký tự', 'Lưu lúc', 'Thao tác'].forEach((label) => head.appendChild(ui.el('th', null, label)));
+    const thead = ui.el('thead');
+    thead.appendChild(head);
+    const body = ui.el('tbody');
+    rows.forEach((row) => {
+      const tr = ui.el('tr');
+      tr.append(
+        ui.el('td', null, exerciseTitleOf(row.exerciseId)),
+        ui.el('td', 'num', String(row.filled || 0)),
+        ui.el('td', 'num', String(row.chars || 0)),
+        ui.el('td', null, new Date(row.updatedAt).toLocaleString('vi-VN')),
+      );
+      const cell = ui.el('td');
+      const open = ui.el('button', 'btn btn-ghost btn-sm', row.exerciseId === exerciseId ? 'Mở lại' : 'Sửa bài này');
+      open.type = 'button';
+      open.addEventListener('click', () => reopen(row));
+      const drop = ui.el('button', 'btn btn-ghost btn-sm', 'Xoá nháp');
+      drop.type = 'button';
+      drop.addEventListener('click', () => remove(row));
+      cell.append(open, ' ', drop);
+      tr.append(cell);
+      body.appendChild(tr);
+    });
+    table.append(thead, body);
+    wrap.appendChild(table);
+    draftBox.appendChild(wrap);
+  }
+
+  function reopen(row) {
+    if (row.exerciseId !== exerciseId) {
+      location.href = 'student-exercise-do.html?exerciseId=' + encodeURIComponent(row.exerciseId);
+      return;
+    }
+    if (!stepper) {
+      ui.message(draftMsg, 'error', 'Khung làm bài chưa sẵn sàng, thử lại sau giây lát.');
+      return;
+    }
+    stepper.load(row.answers, row.step);
+    ui.message(draftMsg, 'success', 'Đã nạp bản nháp lưu lúc ' + new Date(row.updatedAt).toLocaleString('vi-VN') +
+      ' vào các ô — sửa xong bấm "Lưu nháp" để ghi đè, hoặc "Nộp bài" để nộp hẳn.');
+    const firstStep = currentExercise && currentExercise.steps && currentExercise.steps[0];
+    const first = firstStep ? document.getElementById('answer-' + firstStep.id) : null;
+    if (first) first.focus();
+  }
+
+  async function remove(row) {
+    if (!window.confirm('Xoá bản nháp "' + exerciseTitleOf(row.exerciseId) + '" khỏi kho demo?')) return;
+    try {
+      await api.deleteDraft(row.id, user.id);
+      if (row.exerciseId === exerciseId && stepper) stepper.load({}, 0);
+      ui.message(draftMsg, 'success', 'Đã xoá bản nháp khỏi kho demo.');
+      if (window.GLShell && window.GLShell.toast) window.GLShell.toast('Đã xoá bản nháp.');
+      await renderDrafts();
+    } catch (error) {
+      ui.message(draftMsg, 'error', error && error.message ? error.message : 'Không xoá được bản nháp.');
+    }
+  }
+
+  async function saveDraftToStore(answers, step) {
+    const id = (currentExercise && currentExercise.id) || exerciseId;
+    const row = await api.saveDraft({ userId: user.id, exerciseId: id, answers: answers, step: step });
+    await renderDrafts();
+    return row;
+  }
 
   function resetStepperDom() {
     if (railBox) ui.clear(railBox);
@@ -110,22 +210,39 @@ const GreenLessonExercisePage = (() => {
     if (panelsBox) ui.loading(panelsBox, 3, 'row');
     if (scenarioBox) ui.loading(scenarioBox, 2, 'row');
     try {
-      const data = await Promise.all([api.getExercise(exerciseId), api.getSubmissions(user.id), api.getExercises({ includeClosed: true })]);
+      const data = await Promise.all([
+        api.getExercise(exerciseId),
+        api.getSubmissions(user.id),
+        api.getExercises({ includeClosed: true }),
+        api.getDraft(user.id, exerciseId).catch(() => null),
+      ]);
       const exercise = data[0];
       const submission = data[1].find((item) => item.exerciseId === exercise.id) || null;
+      currentExercise = exercise;
+      allExercises = data[2];
       renderMeta(exercise, submission);
       renderScenario(exercise);
       renderSwitch(data[2], exercise);
       resetStepperDom();
-      window.GreenLessonStepper.start({
+      stepper = window.GreenLessonStepper.start({
         exercise: exercise,
         userId: user.id,
         submission: submission,
+        draft: data[3],
         closed: exercise.status === 'Đã đóng',
         onSubmit(answers) {
-          return api.submitExercise({ userId: user.id, exerciseId: exercise.id, answers: answers });
+          return api.submitExercise({ userId: user.id, exerciseId: exercise.id, answers: answers })
+            .then(async (saved) => {
+              await renderDrafts();
+              if (window.GLShell && window.GLShell.toast) window.GLShell.toast('Đã ghi nhận bản nộp, chờ giảng viên chấm.');
+              return saved;
+            });
+        },
+        onSave(answers, step) {
+          return saveDraftToStore(answers, step);
         },
       });
+      await renderDrafts();
       if (!(exercise.steps || []).length) {
         if (window.GLPageState) window.GLPageState.show('empty');
       } else if (window.GLPageState) {
@@ -174,7 +291,7 @@ const GreenLessonExercisePage = (() => {
   }
 
   bindSubmitSuccess();
-  return { reload: load };
+  return { reload: load, drafts: renderDrafts, stepper: () => stepper };
 })();
 
 window.GreenLessonExercisePage = GreenLessonExercisePage;

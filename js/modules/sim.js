@@ -245,6 +245,21 @@ const GreenLessonSim = (() => {
         note.textContent = 'Không có lỗi nào — bạn phân loại đúng cả ' + roundSize + ' món.';
         nodes.summary.appendChild(note);
       }
+      // Mốc 3: module chơi không tự đụng kho dữ liệu, trang đăng ký onFinish để lưu kết quả
+      // qua GreenLessonAPI.saveSimResult (có kiểm tra hợp lệ + giới hạn quyền ở tầng dữ liệu).
+      if (typeof config.onFinish === 'function') {
+        try {
+          config.onFinish({
+            score: score,
+            correct: correctCount,
+            attempts: attempts,
+            roundSize: roundSize,
+            mistakes: mistakes.slice(),
+          });
+        } catch (error) {
+          status('Vòng chơi đã kết thúc nhưng không lưu được kết quả: ' + (error && error.message ? error.message : 'lỗi không rõ.'));
+        }
+      }
     }
 
     function reset(message) {
