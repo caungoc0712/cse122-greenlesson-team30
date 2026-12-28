@@ -85,14 +85,15 @@ const GLDemoHub = (() => {
 
   // Màn bổ trợ ngoài con số 24 (mục 1A của docs/screen-list.md).
   const EXTRA = {
-    key: 'extra', title: 'Màn bổ trợ ngoài 24 màn', count: 5, owner: 'SV3',
-    note: '4 trang chặng học + trò chơi phân loại rác, cùng khối chatbot.',
+    key: 'extra', title: 'Màn bổ trợ ngoài 24 màn', count: 6, owner: 'SV1 · SV3',
+    note: '4 trang chặng học + trò chơi phân loại rác, cùng khối chatbot; thẻ ghi nhớ thêm ở Mốc 3.',
     screens: [
       { no: '1a', name: 'Chặng 1 · Ô nhiễm không khí', file: 'visitor-track-air-quality.html' },
       { no: '1b', name: 'Chặng 2 · Nước và sinh thái', file: 'visitor-track-water.html' },
       { no: '1c', name: 'Chặng 3 · Biến đổi khí hậu', file: 'visitor-track-climate.html' },
       { no: '1d', name: 'Chặng 4 · Tái chế và giải pháp', file: 'visitor-track-recycle.html' },
       { no: '1e', name: 'Trò chơi phân loại rác', file: 'visitor-recycle-game.html' },
+      { no: '8a', name: 'Thẻ ghi nhớ (flashcards)', file: 'student-flashcards.html', owner: 'SV1' },
     ],
   };
 

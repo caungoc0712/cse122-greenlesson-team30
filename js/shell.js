@@ -21,6 +21,7 @@ const GLShell = (() => {
       ['student-sensor-dashboard', 'Cảm biến', 'student-sensor-dashboard.html'],
       ['student-exercise-do', 'Bài tập', 'student-exercise-do.html'],
       ['student-recycle-sim', 'Mô phỏng tái chế', 'student-recycle-sim.html'],
+      ['student-flashcards', 'Thẻ ghi nhớ', 'student-flashcards.html'],
     ],
     teacher: [
       ['teacher-dashboard', 'Bảng điều', 'teacher-dashboard.html'],
