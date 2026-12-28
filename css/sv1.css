@@ -777,6 +777,34 @@
   color: #991b1b;
 }
 
+/* Mốc 3 · thẻ SV1: sửa lưới trang xem bài học cho hết cuộn ngang trên điện thoại.
+   Lưới .lesson-layout giữ cột mục lục cứng 250px + khe 26px, nên ở màn 375px phần nội dung
+   chỉ còn 44px và .lesson-section (min-content 152px) tràn ra ngoài trang 88px.
+   Về một cột dưới 900px, theo đúng bộ mốc mà css/app.css và css/responsive.css đang dùng. */
+@media (max-width: 900px) {
+  .lesson-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  /* Mục lục đã nằm đầu trang thì bỏ sticky, nếu không nó treo giữa màn hình che bài đọc. */
+  .lesson-toc-wrap {
+    position: static;
+  }
+
+  /* .quiz-item là <fieldset>, UA cho min-inline-size: min-content nên ô quiz không co lại được. */
+  .lesson-body,
+  .lesson-quiz,
+  .lesson-section,
+  .quiz-item {
+    min-width: 0;
+  }
+
+  .lesson-section {
+    padding: 18px;
+  }
+}
+
 .guide-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
