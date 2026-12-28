@@ -6,6 +6,16 @@ const GLStore = (() => {
   // Đổi SEED_TAG mỗi khi sửa dữ liệu mẫu trong db.json để máy đã xem bản cũ nhận bản mới.
   const SEED_TAG = '2026-12-27a';
   const SEED_PATH = (window.GLShell && window.GLShell.root ? window.GLShell.root : '') + 'assets/data/db.json';
+  const MOCK_API_BASE = 'https://6b328b2200e8d9460310d893.mockapi.io/api/v1';
+  const REMOTE_RESOURCES = ['users'];
+
+  function syncRemote(method, name, id, payload) {
+    if (!MOCK_API_BASE || REMOTE_RESOURCES.indexOf(name) === -1) return;
+    const url = id ? (MOCK_API_BASE + '/' + name + '/' + encodeURIComponent(id)) : (MOCK_API_BASE + '/' + name);
+    const opts = { method: method, headers: { 'Content-Type': 'application/json' } };
+    if (payload) opts.body = JSON.stringify(payload);
+    fetch(url, opts).catch(function () {});
+  }
 
   const EXTRA = {
     notifications: [
@@ -129,7 +139,19 @@ const GLStore = (() => {
           }
           cache.__seeded = SEED_TAG;
           localStorage.setItem(DB_KEY, JSON.stringify(cache));
-          resolve(cache);
+          fetch(MOCK_API_BASE + '/users')
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (remoteUsers) {
+              if (Array.isArray(remoteUsers) && remoteUsers.length) {
+                const localOnly = (cache.users || []).filter(function (u) {
+                  return !remoteUsers.some(function (ru) { return ru.id === u.id || (ru.email && ru.email === u.email); });
+                });
+                cache.users = remoteUsers.concat(localOnly);
+                localStorage.setItem(DB_KEY, JSON.stringify(cache));
+              }
+            })
+            .catch(function () {})
+            .finally(function () { resolve(cache); });
         })
         .catch(function (error) {
           // Màn quản lý cần báo lỗi thay vì cho sửa trên một kho mẫu thiếu dữ liệu.
@@ -195,13 +217,16 @@ const GLStore = (() => {
     const item = Object.assign({ id: uid(name.slice(0, 2)) }, row);
     cache[name] = [item].concat(list(name));
     persist();
+    syncRemote('POST', name, null, item);
     return item;
   }
 
   function update(name, id, patch) {
     cache[name] = list(name).map(function (row) { return row.id === id ? Object.assign({}, row, patch) : row; });
     persist();
-    return find(name, id);
+    const updated = find(name, id);
+    if (updated) syncRemote('PUT', name, id, updated);
+    return updated;
   }
 
   // Bài giảng và trạm cũ có thể thiếu status, vẫn phải giữ lại để khôi phục.
@@ -219,6 +244,7 @@ const GLStore = (() => {
   function remove(name, id) {
     cache[name] = list(name).filter(function (row) { return row.id !== id; });
     persist();
+    syncRemote('DELETE', name, id, null);
   }
 
   function replace(name, rows) {
