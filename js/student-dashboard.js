@@ -399,12 +399,15 @@ const GreenLessonDashboard = (() => {
     try {
       const data = await Promise.all([
         api.getStations(),
-        api.getExercises({ status: 'Đã xuất bản' }),
+        api.getExercises({ includeClosed: true }),
         api.getSubmissions({ userId: user.id }),
         api.getPublishedLessons(),
         api.getStudyGoal(user.id).catch(() => null),
       ]);
       goal = data[4];
+      // Bài Nháp của giảng viên không xuất hiện ở màn sinh viên; 'Đang mở' (kho cũ) và
+      // 'Đã xuất bản' (kho mới của SV2) đều được tính để máy chưa seed lại không trống danh sách.
+      data[1] = data[1].filter((row) => row.status !== 'Nháp');
       await loadActivity();
       if (greeting) greeting.textContent = 'Chào ' + user.name + ', hôm nay bạn học gì?';
       paintGoal();

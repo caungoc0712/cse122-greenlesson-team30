@@ -211,13 +211,15 @@ const GreenLessonExercisePage = (() => {
     if (scenarioBox) ui.loading(scenarioBox, 2, 'row');
     try {
       const data = await Promise.all([
-        api.getExercises({ status: 'Đã xuất bản' }),
-        api.getSubmissions({ userId: user.id }),
         api.getExercises({ includeClosed: true }),
+        api.getSubmissions({ userId: user.id }),
         api.getDraft(user.id, exerciseId).catch(() => null),
       ]);
-      const exercises = data[0];
-      allExercises = data[2];
+      // js/api.js của SV2 lọc bài theo 'Đã xuất bản', nhưng kho demo trước đây mở bài bằng mốc
+      // 'Đang mở' và máy đã nạp kho cũ thì GLStore không tự seed lại. Ở đây loại bản Nháp của
+      // giảng viên, giữ 'Đã đóng' để xem lại (stepper tự khoá) nên cả hai kiểu dữ liệu đều chạy.
+      const exercises = data[0].filter((row) => row.status !== 'Nháp');
+      allExercises = data[0];
       const exercise = exercises.find((row) => row.id === exerciseId) || null;
       if (!exercise) throw new Error('Bài tập chưa xuất bản hoặc đã đóng.');
       exercise.steps = window.GreenLessonApiCompat.shapeSteps(exercise.id, exercise.steps);
@@ -234,7 +236,7 @@ const GreenLessonExercisePage = (() => {
         exercise: exercise,
         userId: user.id,
         submission: submission,
-        draft: data[3],
+        draft: data[2],
         closed: exercise.status === 'Đã đóng',
         onSubmit(answers) {
           return api.submitExercise({ userId: user.id, exerciseId: exercise.id, answers: answers })
