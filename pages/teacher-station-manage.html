@@ -46,6 +46,7 @@
               <option value="all">Tất cả</option>
               <option value="on">Đang bật</option>
               <option value="off">Đang tắt</option>
+              <option value="archived">Lưu trữ</option>
             </select>
           </div>
         </div>
@@ -77,7 +78,7 @@
 
         <div class="table-wrap" id="st-wrap" data-state-host hidden>
           <table class="data-table">
-            <caption>Bấm vào một dòng để xem số liệu gần nhất và kiểm tra kết nối.</caption>
+            <caption>Chọn tên trạm để sửa cấu hình, xem số liệu và quản lý lưu trữ.</caption>
             <thead>
               <tr>
                 <th scope="col">Tên trạm</th>
@@ -100,13 +101,59 @@
           <h2 class="panel-title" id="h-detail">Cấu hình trạm</h2>
           <span class="meta-note" id="detail-name">Chưa chọn trạm</span>
         </div>
-        <div class="panel-body" id="detail-body"></div>
-        <div class="panel-foot" id="confirm-bar" hidden>
-          <div class="row-actions">
-            <span id="confirm-text">Xác nhận đổi ngưỡng?</span>
-            <button class="btn btn-primary btn-sm" type="button" id="confirm-yes">Đồng ý</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="confirm-no">Huỷ</button>
+        <div class="panel-body" id="detail-body">
+          <div class="split-3" id="station-stats"></div>
+          <form id="station-form" class="station-detail" novalidate>
+            <div class="split-2">
+              <div class="field">
+                <label for="d-name">Tên trạm</label>
+                <input id="d-name" type="text" required maxlength="100" aria-describedby="e-name" />
+                <p class="field-error" id="e-name" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="d-zone">Khu vực</label>
+                <input id="d-zone" type="text" required maxlength="120" aria-describedby="e-zone" />
+                <p class="field-error" id="e-zone" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="d-model">Model cảm biến</label>
+                <select id="d-model" required aria-describedby="e-model">
+                  <option>SenseAir S8</option>
+                  <option>Nova Partycl</option>
+                  <option>Plantower PMS5003</option>
+                </select>
+                <p class="field-error" id="e-model" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="d-threshold">Ngưỡng AQI nhắc lớp</label>
+                <input id="d-threshold" type="number" min="20" max="300" step="5" required aria-describedby="threshold-hint e-threshold" />
+                <p class="hint meta-note" id="threshold-hint">Từ 20 đến 300, mỗi bước 5 điểm AQI.</p>
+                <p class="field-error" id="e-threshold" role="alert"></p>
+              </div>
+            </div>
+            <label class="switch-row" for="d-active">
+              <span class="switch-text"><b>Cho lớp theo dõi trực tiếp</b>
+                <span>Tắt trạm sẽ giữ lại lịch sử đo và tạm dừng thu thập số liệu.</span>
+              </span>
+              <span class="switch"><input id="d-active" type="checkbox" /><span class="switch-track" aria-hidden="true"></span></span>
+            </label>
+            <div class="row-actions">
+              <button class="btn btn-primary btn-sm" type="submit" id="d-save">Lưu cấu hình</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="d-cancel">Huỷ thay đổi</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="d-check">Kiểm tra kết nối</button>
+              <button class="btn-icon btn-danger" type="button" id="d-archive">Lưu trữ trạm</button>
+            </div>
+          </form>
+          <p class="meta-note" id="d-status" role="status"></p>
+          <div class="panel-foot" id="confirm-bar" role="group" aria-labelledby="confirm-text" hidden>
+            <div class="row-actions">
+              <span id="confirm-text">Xác nhận đổi ngưỡng?</span>
+              <button class="btn btn-primary btn-sm" type="button" id="confirm-yes">Đồng ý</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="confirm-no">Huỷ</button>
+            </div>
           </div>
+          <div id="check-result" hidden></div>
+          <div id="station-history" class="table-wrap"></div>
         </div>
       </section>
     </div>

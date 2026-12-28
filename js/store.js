@@ -99,9 +99,9 @@ const GLStore = (() => {
     return out;
   }
 
-  function load() {
+  function load(options) {
     if (cache) return Promise.resolve(cache);
-    return new Promise(function (resolve) {
+    return new Promise(function (resolve, reject) {
       let stored = null;
       try {
         stored = JSON.parse(localStorage.getItem(DB_KEY) || 'null');
@@ -131,7 +131,13 @@ const GLStore = (() => {
           localStorage.setItem(DB_KEY, JSON.stringify(cache));
           resolve(cache);
         })
-        .catch(function () {
+        .catch(function (error) {
+          // Màn quản lý cần báo lỗi thay vì cho sửa trên một kho mẫu thiếu dữ liệu.
+          if (options && options.strict) {
+            cache = null;
+            reject(error);
+            return;
+          }
           cache = merge(defaultDb(), merge(EXTRA, {
             users: [
               { id: 'u1', name: 'Phạm Hải Đăng', email: '2551261000@e.tlu.edu.vn', role: 'admin', status: 'Hoạt động' },
@@ -144,7 +150,28 @@ const GLStore = (() => {
     });
   }
 
+  // Các thao tác đồng bộ trên nhiều collection chỉ ghi localStorage một lần.
+  let inTransaction = false;
+  function transaction(change) {
+    if (!cache || inTransaction) throw new Error('Kho dữ liệu chưa sẵn sàng.');
+    const previous = cache;
+    try {
+      cache = JSON.parse(JSON.stringify(previous));
+      inTransaction = true;
+      const result = change();
+      if (result && typeof result.then === 'function') throw new Error('Thao tác lưu phải đồng bộ.');
+      localStorage.setItem(DB_KEY, JSON.stringify(cache));
+      return result;
+    } catch (error) {
+      cache = previous;
+      throw error;
+    } finally {
+      inTransaction = false;
+    }
+  }
+
   function persist() {
+    if (inTransaction) return;
     try {
       localStorage.setItem(DB_KEY, JSON.stringify(cache));
     } catch (error) {
@@ -177,11 +204,13 @@ const GLStore = (() => {
     return find(name, id);
   }
 
-  // Soft delete: đổi status sang "Lưu trữ"; bản ghi chưa có status thì xoá hẳn.
-  function archive(name, id) {
+  // Bài giảng và trạm cũ có thể thiếu status, vẫn phải giữ lại để khôi phục.
+  function archive(name, id, changes) {
     const row = find(name, id);
     if (!row) return null;
-    if ('status' in row) return update(name, id, { status: 'Lưu trữ' });
+    if ('status' in row || ['lessons', 'lessonsFull', 'sensors'].includes(name)) {
+      return update(name, id, { ...changes, status: 'Lưu trữ' });
+    }
     cache[name] = list(name).filter(function (r) { return r.id !== id; });
     persist();
     return null;
@@ -224,6 +253,7 @@ const GLStore = (() => {
 
   return {
     load: load,
+    transaction: transaction,
     list: list,
     find: find,
     create: create,

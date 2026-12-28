@@ -78,7 +78,7 @@
 
         <div id="list-success" class="state state-success" data-page-state="success" aria-live="polite" hidden>
           <p class="state-title">Đã lưu bài giảng</p>
-          <p class="state-text">Bảng phía dưới vừa được dựng lại theo bản ghi mới nhất trên máy bạn.</p>
+          <p class="state-text">Thay đổi đã được lưu trên máy bạn.</p>
           <button class="btn btn-ghost btn-sm" type="button" data-state-back>Về danh sách bài giảng</button>
         </div>
 
@@ -101,7 +101,7 @@
         <p class="panel-foot" id="ls-foot">—</p>
       </section>
 
-      <section class="panel" id="form-panel" aria-labelledby="h-form" hidden>
+      <form class="panel" id="form-panel" aria-labelledby="h-form" novalidate hidden>
         <div class="panel-head">
           <h2 class="panel-title" id="h-form">Tạo bài giảng</h2>
           <span class="meta-note" id="form-hint">Bài mới ở dạng Nháp cho tới khi bạn xuất bản.</span>
@@ -109,13 +109,13 @@
         <div class="panel-body">
           <div class="split-2">
             <div class="field">
-              <label for="f-title">Tiêu đề bài giảng</label>
-              <input id="f-title" type="text" autocomplete="off" placeholder="Chỉ số AQI và phân hạng" />
+              <label for="f-title">Tiêu đề bài giảng (ít nhất 5 ký tự)</label>
+              <input id="f-title" type="text" required minlength="5" aria-describedby="e-title" autocomplete="off" placeholder="Chỉ số AQI và phân hạng" />
               <p class="field-error" id="e-title" role="alert"></p>
             </div>
             <div class="field">
               <label for="f-topic">Chủ đề</label>
-              <select id="f-topic">
+              <select id="f-topic" required aria-describedby="e-topic">
                 <option value="Ô nhiễm không khí">Ô nhiễm không khí</option>
                 <option value="Nước và sinh thái">Nước và sinh thái</option>
                 <option value="Biến đổi khí hậu">Biến đổi khí hậu</option>
@@ -127,23 +127,24 @@
 
           <div class="split-2">
             <div class="field">
-              <label for="f-minutes">Thời lượng (phút)</label>
-              <input id="f-minutes" type="number" min="1" max="120" step="1" placeholder="12" />
+              <label for="f-minutes">Thời lượng (1–120 phút)</label>
+              <input id="f-minutes" type="number" required aria-describedby="e-minutes" min="1" max="120" step="1" placeholder="12" />
               <p class="field-error" id="e-minutes" role="alert"></p>
             </div>
             <div class="field">
               <label for="f-status">Trạng thái</label>
-              <select id="f-status">
+              <select id="f-status" required aria-describedby="e-status">
                 <option value="Nháp">Nháp</option>
                 <option value="Đã xuất bản">Đã xuất bản</option>
               </select>
+              <p class="field-error" id="e-status" role="alert"></p>
               <p class="hint meta-note">Xuất bản thì sinh viên thấy ở màn Bài giảng.</p>
             </div>
           </div>
 
           <div class="field">
-            <label for="f-summary">Tóm tắt ngắn</label>
-            <textarea id="f-summary" rows="2" placeholder="Một câu cho biết học xong làm được gì."></textarea>
+            <label for="f-summary">Tóm tắt ngắn (tối đa 180 ký tự, không bắt buộc)</label>
+            <textarea id="f-summary" rows="2" aria-describedby="e-summary" placeholder="Một câu cho biết học xong làm được gì."></textarea>
             <p class="field-error" id="e-summary" role="alert"></p>
           </div>
 
@@ -155,12 +156,12 @@
         </div>
         <div class="panel-foot">
           <div class="row-actions">
-            <button class="btn btn-primary btn-sm" type="button" id="save-form">Lưu bài giảng</button>
+            <button class="btn btn-primary btn-sm" type="submit" id="save-form">Lưu bài giảng</button>
             <button class="btn btn-ghost btn-sm" type="button" id="cancel-form">Huỷ</button>
             <span class="meta-note" id="form-status" role="status"></span>
           </div>
         </div>
-      </section>
+      </form>
     </div>
   </div>
 </main>

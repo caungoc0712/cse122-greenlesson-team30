@@ -239,6 +239,10 @@
 
 /* ---------- trạm cảm biến (màn 13/11) ---------- */
 
+#station-detail [hidden] {
+  display: none;
+}
+
 .station-detail {
   display: grid;
   gap: 10px;

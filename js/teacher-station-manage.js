@@ -5,7 +5,9 @@
   let term = '';
   let activeFilter = 'all';
   let selectedId = null;
-  let pendingThreshold = null;
+  let creating = false;
+  let pendingAction = null;
+  let connectionTimer;
 
   // Trạm Cần Thơ luôn trả lỗi để giảng viên thấy được trạng thái lỗi của màn.
   const ALWAYS_FAIL = ['Cần Thơ'];
@@ -33,7 +35,7 @@
   function readingsOf(id) {
     return GLStore.list('readings')
       .filter((r) => r.sensorId === id)
-      .sort(function (a, b) { return String(b.recordedAt) < String(a.recordedAt) ? -1 : 1; });
+      .sort(function (a, b) { return new Date(b.recordedAt) - new Date(a.recordedAt); });
   }
 
   function latest(id) {
@@ -43,17 +45,18 @@
   function fmtHour(iso) {
     if (!iso) return 'chưa có';
     const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? String(iso)
+    return Number.isNaN(d.getTime()) ? escapeHtml(iso)
       : d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   }
 
-  function visible() {
-    return stations().filter(function (s) {
+  function visible(all) {
+    return all.filter(function (s) {
       const hay = (String(s.name) + ' ' + String(s.zone || s.location || '')).toLowerCase();
       const okTerm = !term || hay.indexOf(term) >= 0;
-      const okActive = activeFilter === 'all' ? true
-        : activeFilter === 'on' ? s.active !== false
-        : s.active === false;
+      const archived = s.status === 'Lưu trữ';
+      const okActive = activeFilter === 'all' || (archived
+        ? activeFilter === 'archived'
+        : activeFilter === (s.active === false ? 'off' : 'on'));
       return okTerm && okActive;
     });
   }
@@ -74,7 +77,10 @@
     pageStateBoxes.forEach(box => { box.hidden = box.dataset.pageState !== active; });
     stateHost.hidden = Boolean(active);
     stateHost.setAttribute('aria-busy', String(active === 'loading'));
-    el('station-detail').hidden = Boolean(active) && active !== 'success';
+    const blocked = active === 'loading' || active === 'error';
+    el('station-detail').hidden = blocked || (!creating && (!selectedId || active === 'empty'));
+    el('add-station').disabled = blocked;
+    el('st-search').disabled = el('st-active').disabled = blocked;
   }
 
   // Khi giảng viên thao tác, thoát chế độ xem trước và dùng lại trạng thái thật.
@@ -98,7 +104,7 @@
     show: showPageState,
     clear: function () { showPageState(''); },
     flash: function (kind) {
-      const previous = currentState;
+      const previous = currentState === 'success' ? '' : currentState;
       showPageState(kind);
       flashTimer = setTimeout(() => showPageState(previous), 4000);
     },
@@ -116,17 +122,21 @@
       renderTable();
     });
     var back = box.querySelector('[data-state-back]');
-    if (back) back.addEventListener('click', function () { window.location.href = window.location.pathname; });
+    if (back) back.addEventListener('click', renderTable);
   });
 
   /* ---------- bảng ---------- */
 
   function renderTable() {
     const all = stations();
-    const on = all.filter((s) => s.active !== false).length;
+    const on = all.filter((s) => s.active !== false && s.status !== 'Lưu trữ').length;
     el('station-summary').textContent = all.length + ' trạm · ' + on + ' đang bật · ngưỡng chỉnh được cho từng trạm.';
 
-    const rows = visible();
+    const rows = visible(all);
+    if (!creating && !rows.some((row) => row.id === selectedId)) {
+      selectedId = rows.length ? rows[0].id : null;
+      renderDetail();
+    }
     el('table-count').textContent = rows.length + '/' + all.length + ' trạm';
 
     if (!rows.length) {
@@ -149,20 +159,20 @@
     showPageState('');
     el('st-body').innerHTML = rows.map(function (s) {
       const last = latest(s.id);
-      const over = last && s.threshold != null && last.aqi > s.threshold;
+      const over = s.active !== false && s.status !== 'Lưu trữ' && last && s.threshold != null && last.aqi > s.threshold;
       const archived = s.status === 'Lưu trữ';
       return '<tr class="' + (archived ? 'is-archived' : '') + '">'
-        + '<th scope="row"><button class="btn-icon" type="button" data-pick="' + s.id + '" aria-label="Mở cấu hình trạm ' + escapeHtml(s.name) + '">'
+        + '<th scope="row"><button class="btn-icon" type="button" data-pick="' + escapeHtml(s.id) + '" aria-label="Mở cấu hình trạm ' + escapeHtml(s.name) + '">'
         + escapeHtml(s.name) + '</button></th>'
         + '<td>' + escapeHtml(s.zone || s.location || '—') + '</td>'
         + '<td>' + escapeHtml(s.model || '—') + '</td>'
-        + '<td class="num">' + (s.threshold == null ? '—' : s.threshold) + '</td>'
+        + '<td class="num">' + (s.threshold == null ? '—' : escapeHtml(s.threshold)) + '</td>'
         + '<td class="num"><span class="dot-row"><span class="reading-dot ' + dotClass(last, s, archived) + '" aria-hidden="true"></span>'
-        + (last ? 'AQI ' + last.aqi + ' · ' + fmtHour(last.recordedAt) : 'chưa có số liệu') + '</span></td>'
-        + '<td><span class="' + (archived ? 'tag tag-off' : 'tag') + '">' + (archived ? 'Lưu trữ' : 'Đang hoạt động') + '</span></td>'
-        + '<td><span class="switch"><input type="checkbox" data-toggle="' + s.id + '"' + (s.active !== false && !archived ? ' checked' : '')
+        + (last ? 'AQI ' + escapeHtml(last.aqi) + ' · ' + fmtHour(last.recordedAt) : 'chưa có số liệu') + '</span></td>'
+        + '<td><span class="' + (archived || s.active === false ? 'tag tag-off' : 'tag') + '">' + (archived ? 'Lưu trữ' : s.active === false ? 'Đang tắt' : 'Đang bật') + '</span>'
+        + (over ? ' <span class="tag tag-bad">Vượt ngưỡng</span>' : '') + '</td>'
+        + '<td><span class="switch"><input type="checkbox" data-toggle="' + escapeHtml(s.id) + '"' + (archived ? ' disabled' : s.active !== false ? ' checked' : '')
         + ' aria-label="Bật hoặc tắt trạm ' + escapeHtml(s.name) + '" /><span class="switch-track" aria-hidden="true"></span></span></td>'
-        + (over ? '<td><span class="tag tag-bad">Vượt ngưỡng</span></td>' : '')
         + '</tr>';
     }).join('');
 
@@ -170,20 +180,20 @@
 
     el('st-body').querySelectorAll('[data-pick]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        creating = false;
         selectedId = btn.dataset.pick;
-        renderTable();
         renderDetail();
-        el('h-detail').scrollIntoView({ block: 'nearest' });
+        el(el('d-name').disabled ? 'd-archive' : 'd-name').focus();
       });
     });
     el('st-body').querySelectorAll('[data-toggle]').forEach(function (input) {
       input.addEventListener('change', function () {
-        const st = stations().find((s) => s.id === input.dataset.toggle);
-        saveStation(input.dataset.toggle, { active: input.checked });
-        GLShell.toast('Trạm “' + st.name + '” đã ' + (input.checked ? 'bật thu số liệu.' : 'tắt tạm thời.'), input.checked ? '' : 'warn');
-        renderTable();
-        renderDetail();
-        window.GLPageState.flash('success');
+        const st = all.find((s) => s.id === input.dataset.toggle);
+        if (!st || st.status === 'Lưu trữ') return;
+        const message = 'Trạm “' + st.name + '” đã ' + (input.checked ? 'bật thu số liệu.' : 'tắt tạm thời.');
+        if (!commit(function () { saveStation(st.id, { active: input.checked }); }, message)) {
+          input.checked = !input.checked;
+        }
       });
     });
   }
@@ -203,120 +213,184 @@
   /* ---------- panel cấu hình ---------- */
 
   function renderDetail() {
-    const box = el('detail-body');
-    const s = selectedId ? stations().find((row) => row.id === selectedId) : null;
-    if (!s) {
-      el('detail-name').textContent = 'Chưa chọn trạm';
-      hideConfirm();
-      GLShell.stateBox(box, 'empty', 'Chọn một trạm để cấu hình',
-        'Bấm tên trạm ở bảng phía trên để xem ngưỡng, số liệu gần nhất và nút kiểm tra kết nối.',
-        null);
-      return;
-    }
+    hideConfirm();
+    clearTimeout(connectionTimer);
+    const station = stations().find((row) => row.id === selectedId);
+    el('station-detail').hidden = Boolean(demoState && demoState !== 'success') || (!station && !creating);
+    if (!station && !creating) return;
+    const s = station || { name: '', zone: '', threshold: 100 };
+    const archived = s.status === 'Lưu trữ';
+    el('h-detail').textContent = creating ? 'Thêm trạm cảm biến' : 'Cấu hình trạm';
     el('detail-name').textContent = s.name;
-    const list = readingsOf(s.id);
-
-    box.innerHTML = '<div class="station-detail">'
-      + '<div class="split-3">'
-      + '<div class="stat"><p class="stat-k">AQI gần nhất</p><p class="stat-v">' + (list[0] ? list[0].aqi : '—') + '</p><p class="stat-sub">' + fmtHour(list[0] && list[0].recordedAt) + '</p></div>'
-      + '<div class="stat"><p class="stat-k">PM2.5</p><p class="stat-v">' + (list[0] ? list[0].pm25 : '—') + '</p><p class="stat-sub">µg/m³</p></div>'
-      + '<div class="stat"><p class="stat-k">Số lượt đo</p><p class="stat-v">' + list.length + '</p><p class="stat-sub">trong dữ liệu demo</p></div>'
-      + '</div>'
-
-      + '<div class="split-2">'
-      + '<div class="field ro-field"><label for="d-zone">Khu vực</label><input id="d-zone" type="text" value="' + escapeHtml(s.zone || s.location || '') + '" /></div>'
-      + '<div class="field"><label for="d-model">Model cảm biến</label>'
-      + '<select id="d-model">'
-      + ['SenseAir S8', 'Nova Partycl', 'Plantower PMS5003'].map(function (m) {
-        return '<option value="' + m + '"' + (s.model === m ? ' selected' : '') + '>' + m + '</option>';
-      }).join('') + '</select></div>'
-      + '</div>'
-
-      + '<div class="field"><label for="d-threshold">Ngưỡng AQI nhắc lớp</label>'
-      + '<input id="d-threshold" type="number" min="20" max="300" step="5" value="' + (s.threshold == null ? 100 : s.threshold) + '" />'
-      + '<p class="hint meta-note">Vượt ngưỡng thì dashboard sinh viên hiện banner cảnh báo.</p>'
-      + '<p class="field-error" id="e-threshold" role="alert"></p></div>'
-
-      + '<div class="switch-row"><span class="switch-text"><b>Cho lớp theo dõi trực tiếp</b>'
-      + '<span>Tắt thì trạm vẫn lưu số liệu cũ nhưng không cập nhật mới.</span></span>'
-      + '<span class="switch"><input id="d-active" type="checkbox"' + (s.active !== false ? ' checked' : '') + ' aria-label="Cho phép trạm ' + escapeHtml(s.name) + ' gửi số liệu mới" /><span class="switch-track" aria-hidden="true"></span></span></div>'
-
-      + '<div class="row-actions">'
-      + '<button class="btn btn-primary btn-sm" type="button" id="d-save">Lưu cấu hình</button>'
-      + '<button class="btn btn-ghost btn-sm" type="button" id="d-check">Kiểm tra kết nối</button>'
-      + '<button class="btn btn-ghost btn-sm" type="button" id="d-archive">' + (s.status === 'Lưu trữ' ? 'Khôi phục trạm' : 'Lưu trữ trạm') + '</button>'
-      + '</div>'
-      + '<p class="meta-note" id="d-status" role="status"></p>'
-      + '<div id="check-result"></div>'
-
-      + (list.length
-        ? '<div class="table-wrap"><table class="data-table"><caption>Vài lượt đọc gần nhất của trạm.</caption>'
-          + '<thead><tr><th scope="col">Thời gian</th><th scope="col" class="num">AQI</th><th scope="col" class="num">PM2.5</th><th scope="col" class="num">COD</th></tr></thead><tbody>'
-          + list.slice(0, 5).map(function (r) {
-            return '<tr><td>' + fmtHour(r.recordedAt) + '</td><td class="num">' + r.aqi + '</td><td class="num">' + r.pm25 + '</td><td class="num">' + r.cod + '</td></tr>';
-          }).join('') + '</tbody></table></div>'
-        : '')
-      + '</div>';
-
-    el('d-active').addEventListener('change', function () {
-      saveStation(s.id, { active: this.checked });
-      GLShell.toast('Trạm “' + s.name + '” ' + (this.checked ? 'đã bật.' : 'đã tắt.'), this.checked ? '' : 'warn');
-      renderTable();
-      window.GLPageState.flash('success');
+    el('station-form').reset();
+    el('d-name').value = s.name;
+    el('d-zone').value = s.zone || s.location || '';
+    if (s.model) el('d-model').value = s.model;
+    el('d-threshold').value = s.threshold == null ? 100 : s.threshold;
+    el('d-active').checked = !archived && s.active !== false;
+    ['name', 'zone', 'model', 'threshold'].forEach(function (field) {
+      GLShell.fieldError(el('d-' + field), el('e-' + field), '');
+      el('d-' + field).disabled = archived;
     });
-    el('d-save').addEventListener('click', function () { saveConfig(s); });
-    el('d-check').addEventListener('click', function () { checkConnection(s); });
-    el('d-archive').addEventListener('click', function () { toggleArchive(s); });
+    el('d-active').disabled = archived;
+    el('d-save').hidden = el('d-cancel').hidden = archived;
+    el('d-save').textContent = creating ? 'Thêm trạm' : 'Lưu cấu hình';
+    el('d-cancel').textContent = creating ? 'Huỷ thêm trạm' : 'Huỷ thay đổi';
+    el('d-check').hidden = creating || archived;
+    el('d-check').disabled = s.active === false || archived;
+    el('d-archive').hidden = creating;
+    el('d-archive').textContent = archived ? 'Khôi phục trạm' : 'Lưu trữ trạm';
+    el('d-archive').classList.toggle('btn-danger', !archived);
+    el('d-status').textContent = archived ? 'Trạm đã lưu trữ. Khôi phục để sửa cấu hình.' : '';
+    el('check-result').hidden = true;
+    const list = station ? readingsOf(s.id) : [];
+    const last = list[0];
+    el('station-stats').hidden = creating;
+    el('station-stats').innerHTML = '<div class="stat"><p class="stat-k">AQI gần nhất</p><p class="stat-v">' + (last ? escapeHtml(last.aqi) : '—') + '</p><p class="stat-sub">' + fmtHour(last && last.recordedAt) + '</p></div>'
+      + '<div class="stat"><p class="stat-k">PM2.5</p><p class="stat-v">' + (last ? escapeHtml(last.pm25) : '—') + '</p><p class="stat-sub">µg/m³</p></div>'
+      + '<div class="stat"><p class="stat-k">Số lượt đo</p><p class="stat-v">' + list.length + '</p><p class="stat-sub">trong dữ liệu demo</p></div>';
+    el('station-history').hidden = !list.length;
+    el('station-history').innerHTML = list.length
+      ? '<table class="data-table"><caption>Các lượt đo gần nhất của trạm.</caption>'
+        + '<thead><tr><th scope="col">Thời gian</th><th scope="col" class="num">AQI</th><th scope="col" class="num">PM2.5</th><th scope="col" class="num">COD</th></tr></thead><tbody>'
+        + list.slice(0, 5).map(function (r) {
+          return '<tr><td>' + fmtHour(r.recordedAt) + '</td><td class="num">' + escapeHtml(r.aqi) + '</td><td class="num">' + escapeHtml(r.pm25) + '</td><td class="num">' + escapeHtml(r.cod) + '</td></tr>';
+        }).join('') + '</tbody></table>'
+      : '';
   }
 
-  function saveConfig(s) {
-    const zoneInput = el('d-zone');
-    const thresholdInput = el('d-threshold');
-    const box = el('e-threshold');
-    const statusNote = el('d-status');
-    const zone = zoneInput.value.trim();
-    const raw = thresholdInput.value.trim();
-    const value = Number(raw);
-    let okZone = GLShell.fieldError(zoneInput, box, !zone ? 'Khu vực không được để trống.' : '');
-    let okThreshold = true;
-    if (okZone) {
-      okThreshold = GLShell.fieldError(thresholdInput, box,
-        !raw ? 'Nhập ngưỡng AQI cho trạm.'
-          : !Number.isFinite(value) || value < 20 || value > 300 ? 'Ngưỡng phải là số từ 20 đến 300.' : '');
+  function commit(write, message) {
+    let savedId;
+    try {
+      savedId = GLStore.transaction(write);
+    } catch (error) {
+      el('st-error').querySelector('.state-title').textContent = 'Không lưu được thay đổi';
+      el('st-error').querySelector('.state-text').textContent = 'Kiểm tra dung lượng và quyền lưu dữ liệu trên trình duyệt, rồi tải lại dữ liệu.';
+      showPageState('error');
+      GLShell.toast('Không lưu được thay đổi. Dữ liệu cũ vẫn còn.', 'err');
+      return false;
     }
-    if (!okZone || !okThreshold) {
-      GLShell.toast('Chưa lưu: khu vực hoặc ngưỡng chưa hợp lệ.', 'err');
-      return;
+    if (savedId) {
+      selectedId = savedId;
+      term = el('st-search').value = '';
+      activeFilter = el('st-active').value = 'all';
     }
-    if (value !== s.threshold) {
-      pendingThreshold = { id: s.id, value: value, old: s.threshold, name: s.name, zone: zone, model: el('d-model').value, active: el('d-active').checked };
-      el('confirm-text').textContent = 'Đổi ngưỡng AQI trạm “' + s.name + '” từ '
-        + (s.threshold == null ? 'chưa đặt' : s.threshold) + ' sang ' + value
-        + '? Cảnh báo gửi cho cả lớp sẽ theo ngưỡng mới.';
-      el('confirm-bar').hidden = false;
-      statusNote.textContent = 'Đang chờ bạn xác nhận ở cuối panel.';
-      return;
-    }
-    saveStation(s.id, { zone: zone, threshold: value, model: el('d-model').value, active: el('d-active').checked });
-    statusNote.textContent = 'Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN') + '.';
-    GLShell.toast('Đã lưu cấu hình trạm “' + s.name + '”.');
+    creating = false;
     renderTable();
     renderDetail();
+    el('st-success').querySelector('.state-title').textContent = message;
+    el('st-success').querySelector('.state-text').textContent = 'Thay đổi đã được lưu trên trình duyệt này.';
+    GLShell.toast(message);
     window.GLPageState.flash('success');
+    return true;
   }
 
-  function toggleArchive(s) {
-    const next = s.status === 'Lưu trữ' ? 'Hoạt động' : 'Lưu trữ';
-    saveStation(s.id, { status: next, active: next === 'Hoạt động' });
-    const sensors = GLStore.list('sensors').map(function (row) {
-      return row.id === s.id ? Object.assign({}, row, { status: next }) : row;
-    });
-    GLStore.replace('sensors', sensors);
-    GLShell.toast(next === 'Lưu trữ' ? 'Đã lưu trữ trạm “' + s.name + '”.' : 'Đã khôi phục trạm “' + s.name + '”.',
-      next === 'Lưu trữ' ? 'warn' : '');
-    renderTable();
+  function askConfirmation(text, label, action) {
+    clearTimeout(connectionTimer);
+    el('d-check').disabled = true;
+    el('check-result').hidden = true;
+    pendingAction = action;
+    el('d-status').textContent = '';
+    el('confirm-text').textContent = text;
+    el('confirm-yes').textContent = label;
+    el('confirm-bar').hidden = false;
+    el('confirm-no').focus();
+  }
+
+  function hideConfirm() {
+    if (pendingAction) {
+      const station = stations().find((row) => row.id === selectedId);
+      el('d-check').disabled = !station || station.active === false;
+    }
+    pendingAction = null;
+    el('confirm-bar').hidden = true;
+  }
+
+  function addStation() {
+    creating = true;
+    selectedId = null;
+    showPageState('');
     renderDetail();
-    window.GLPageState.flash('success');
+    el('d-name').focus();
+  }
+
+  function saveConfig(event) {
+    event.preventDefault();
+    hideConfirm();
+    const all = stations();
+    const station = all.find((row) => row.id === selectedId);
+    if (!creating && (!station || station.status === 'Lưu trữ')) return;
+    const name = el('d-name').value.trim().replace(/\s+/g, ' ');
+    const zone = el('d-zone').value.trim();
+    const model = el('d-model').value;
+    const threshold = Number(el('d-threshold').value);
+    const duplicate = all.some(function (row) {
+      return row.id !== selectedId && String(row.name).trim().toLowerCase() === name.toLowerCase();
+    });
+    const errors = {
+      name: !name ? 'Nhập tên trạm.' : name.length > 100 ? 'Tên trạm tối đa 100 ký tự.' : duplicate ? 'Tên trạm đã được dùng.' : '',
+      zone: !zone ? 'Nhập khu vực đặt trạm.' : zone.length > 120 ? 'Khu vực tối đa 120 ký tự.' : '',
+      model: !model ? 'Chọn model cảm biến.' : '',
+      threshold: !el('d-threshold').value ? 'Nhập ngưỡng AQI.'
+        : !Number.isFinite(threshold) || !el('d-threshold').validity.valid ? 'Nhập số từ 20 đến 300, chia hết cho 5.' : '',
+    };
+    Object.keys(errors).forEach(function (field) {
+      GLShell.fieldError(el('d-' + field), el('e-' + field), errors[field]);
+    });
+    const invalid = Object.keys(errors).find((field) => errors[field]);
+    if (invalid) {
+      el('d-' + invalid).focus();
+      return;
+    }
+    const config = { name, zone, model, threshold, active: el('d-active').checked, status: 'Hoạt động' };
+    const save = function () {
+      const message = (station ? 'Đã lưu cấu hình trạm “' : 'Đã thêm trạm “') + name + '” · ngưỡng AQI ' + threshold + '.';
+      commit(function () {
+        const sensor = { name, zone, status: config.status, updatedAt: new Date().toISOString() };
+        let id = station && station.id;
+        if (station && GLStore.find('sensors', station.id)) {
+          GLStore.update('sensors', station.id, sensor);
+        } else {
+          if (station) sensor.id = station.id;
+          sensor.location = 'Việt Nam';
+          sensor.params = ['AQI', 'PM2.5', 'COD'];
+          id = GLStore.create('sensors', sensor).id;
+        }
+        saveStation(id, config);
+        return id;
+      }, message);
+    };
+    if (station && threshold !== (station.threshold == null ? 100 : station.threshold)) {
+      askConfirmation('Đổi ngưỡng AQI trạm “' + station.name + '” từ ' + (station.threshold ?? 'chưa đặt')
+        + ' sang ' + threshold + '?', 'Đổi ngưỡng', save);
+    } else {
+      save();
+    }
+  }
+
+  function toggleArchive() {
+    const station = stations().find((row) => row.id === selectedId);
+    if (!station) return;
+    const restoring = station.status === 'Lưu trữ';
+    const label = restoring ? 'Khôi phục trạm' : 'Lưu trữ trạm';
+    const prompt = label + ' “' + station.name + '”? ' + (restoring
+      ? 'Trạm sẽ dùng lại cấu hình đã lưu.'
+      : 'Trạm sẽ ngừng thu số liệu. Toàn bộ lịch sử đo vẫn được giữ lại.');
+    askConfirmation(prompt, label, function () {
+      const status = restoring ? 'Hoạt động' : 'Lưu trữ';
+      const active = restoring && station.activeBeforeArchive !== false;
+      const message = (restoring ? 'Đã khôi phục trạm “' : 'Đã lưu trữ trạm “') + station.name + '”.';
+      commit(function () {
+        // Một số trạm cũ chỉ có cấu hình. Tạo bản ghi trạm trước khi đổi trạng thái.
+        if (!GLStore.find('sensors', station.id)) {
+          GLStore.create('sensors', { id: station.id, name: station.name, location: station.zone || 'Việt Nam', params: ['AQI'], status: 'Hoạt động' });
+        }
+        const updatedAt = new Date().toISOString();
+        if (restoring) GLStore.update('sensors', station.id, { status, updatedAt });
+        else GLStore.archive('sensors', station.id, { updatedAt });
+        saveStation(station.id, { status, active, activeBeforeArchive: restoring ? undefined : station.active !== false });
+      }, message);
+    });
   }
 
   /* ---------- kiểm tra kết nối giả lập ---------- */
@@ -324,27 +398,27 @@
   function checkConnection(s) {
     const out = el('check-result');
     const btn = el('d-check');
-    if (btn) btn.disabled = true;
-    GLShell.stateBox(out, 'loading', 'Đang gọi trạm…', 'Chờ phản hồi từ modem của “' + s.name + '” (mô phỏng 0,8 giây).', null);
-    setTimeout(function () {
-      if (btn) btn.disabled = false;
+    out.hidden = false;
+    btn.disabled = true;
+    GLShell.stateBox(out, 'loading', 'Đang gọi trạm…', 'Chờ phản hồi từ modem của “' + escapeHtml(s.name) + '” (mô phỏng 0,8 giây).', null);
+    connectionTimer = setTimeout(function () {
+      btn.disabled = false;
       const fail = ALWAYS_FAIL.indexOf(s.name) >= 0 || Math.random() < 0.3;
       if (fail) {
-        GLShell.stateBox(out, 'error', 'Không kết nối được trạm ' + s.name,
+        GLShell.stateBox(out, 'error', 'Không kết nối được trạm ' + escapeHtml(s.name),
           'Modem không trả lời sau 3 lần thử. Kiểm tra nguồn và sim truyền, rồi bấm Thử lại.',
           { label: 'Thử lại', onClick: function () { checkConnection(s); } });
         GLShell.toast('Trạm ' + s.name + ' mất kết nối.', 'err');
         return;
       }
       const latency = 90 + Math.round(Math.random() * 420);
-      const fresh = fakeReading(s);
-      renderTable();
+      let fresh;
+      if (!commit(function () { fresh = fakeReading(s); }, 'Đã lưu số đo mới của trạm “' + s.name + '”.')) return;
       const again = el('check-result');
       GLShell.stateBox(again, 'success', 'Trạm phản hồi tốt',
         'Độ trễ ' + latency + ' ms · vừa nhận AQI ' + fresh.aqi + ', PM2.5 ' + fresh.pm25 + ' µg/m³.',
         { label: 'Kiểm tra lại', onClick: function () { checkConnection(s); } });
-      GLShell.toast('Kết nối OK (' + latency + ' ms).');
-      window.GLPageState.flash('success');
+      again.hidden = false;
     }, 800);
   }
 
@@ -361,35 +435,11 @@
     return row;
   }
 
-  /* ---------- thêm trạm ---------- */
-
-  function addStation() {
-    term = el('st-search').value = '';
-    activeFilter = el('st-active').value = 'all';
-    const created = GLStore.create('sensors', {
-      name: 'Trạm mới ' + (GLStore.list('sensors').length + 1),
-      location: 'Việt Nam',
-      status: 'Hoạt động',
-    });
-    saveStation(created.id, {
-      name: created.name, zone: 'Nội thành', model: 'SenseAir S8', threshold: 100, active: true, status: 'Hoạt động',
-    });
-    selectedId = created.id;
-    GLShell.toast('Đã thêm trạm nháp – điền khu vực rồi Lưu cấu hình.');
-    renderTable();
-    renderDetail();
-    window.GLPageState.flash('success');
-    el('h-detail').scrollIntoView({ block: 'nearest' });
-  }
-
-  function hideConfirm() {
-    pendingThreshold = null;
-    el('confirm-bar').hidden = true;
-  }
-
   /* ---------- khởi động ---------- */
 
   function boot() {
+    hideConfirm();
+    clearTimeout(connectionTimer);
     showPageState('loading');
     GLShell.skeleton(el('st-state').querySelector('.skeleton-slot'), 4);
 
@@ -398,9 +448,12 @@
       el('station-summary').textContent = 'Không đọc được dữ liệu: tầng GLStore chưa nạp xong.';
       return;
     }
-    GLStore.load()
+    GLStore.load({ strict: true })
       .then(function (db) {
-        if (!db || !Array.isArray(db.sensors)) throw new Error('Thiếu danh sách sensors');
+        creating = false;
+        if (!db || !Array.isArray(db.sensors) || !Array.isArray(db.readings)) {
+          throw new Error('Thiếu danh sách trạm hoặc số đo.');
+        }
         selectedId = (stations()[0] || {}).id || null;
         renderTable();
         renderDetail();
@@ -421,24 +474,27 @@
     renderTable();
   });
   el('add-station').addEventListener('click', addStation);
-  el('confirm-no').addEventListener('click', function () {
-    hideConfirm();
-    el('d-status').textContent = 'Đã huỷ việc đổi ngưỡng.';
-    renderDetail();
-  });
-  el('confirm-yes').addEventListener('click', function () {
-    if (!pendingThreshold) return;
-    const s = stations().find((row) => row.id === pendingThreshold.id);
-    const draft = pendingThreshold;
-    hideConfirm();
-    if (!s) return;
-    saveStation(s.id, { zone: draft.zone, threshold: draft.value, model: draft.model, active: draft.active });
-    GLShell.toast('Đã đổi ngưỡng trạm “' + s.name + '” sang ' + draft.value + '.');
+  el('station-form').addEventListener('submit', saveConfig);
+  el('station-form').addEventListener('input', hideConfirm);
+  el('d-archive').addEventListener('click', toggleArchive);
+  el('d-cancel').addEventListener('click', function () {
+    creating = false;
     renderTable();
     renderDetail();
-    const note = el('d-status');
-    if (note) note.textContent = 'Ngưỡng mới có hiệu lực từ ' + new Date().toLocaleTimeString('vi-VN') + '.';
-    window.GLPageState.flash('success');
+  });
+  el('d-check').addEventListener('click', function () {
+    const station = stations().find((row) => row.id === selectedId);
+    if (station && station.status !== 'Lưu trữ' && station.active !== false) checkConnection(station);
+  });
+  el('confirm-no').addEventListener('click', function () {
+    hideConfirm();
+    el('d-status').textContent = 'Đã huỷ thao tác. Dữ liệu trạm được giữ nguyên.';
+    el(el('d-cancel').hidden ? 'd-archive' : 'd-cancel').focus();
+  });
+  el('confirm-yes').addEventListener('click', function () {
+    const action = pendingAction;
+    hideConfirm();
+    if (action) action();
   });
 
   GLShell.init({ role: 'teacher', active: 'teacher-station-manage' });
