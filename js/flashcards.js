@@ -66,18 +66,28 @@ const GreenLessonFlashcards = (() => {
 
   function bandCards() {
     const bands = (bank && bank.BANDS) || {};
-    return Object.keys(bands).map((key) => {
-      const band = bands[key];
-      return {
+    const api = window.GreenLessonAPI;
+    const levels = (api && api.AQI_LEVELS) || [];
+    // Nhánh dev tách nhãn/dải sang api.js (AQI_LEVELS + rangeLabel), tracks.js chỉ giữ impact/action/risk.
+    // Ưu tiên nguồn đó; nếu chỉ có BANDS kiểu cũ (label + range nằm trong BANDS) thì vẫn dựng được thẻ.
+    const keys = levels.length ? levels.map((level) => level.key) : Object.keys(bands);
+    return keys.reduce((acc, key) => {
+      const band = bands[key] || {};
+      const level = levels.filter((row) => row.key === key)[0] || {};
+      const label = level.label || band.label || key;
+      const range = (api && api.rangeLabel && level.min !== undefined) ? api.rangeLabel(level) : (band.range || '');
+      if (!band.impact && !range) return acc;
+      acc.push({
         id: 'band-' + key,
         pile: 'aqi',
-        term: 'AQI mức ' + band.label,
-        definition: band.impact + ' Việc nên làm: ' + band.action,
-        threshold: band.range || thresholdOf(band.impact),
+        term: 'AQI mức ' + label,
+        definition: band.impact ? band.impact + ' Việc nên làm: ' + band.action : 'Dải AQI ' + range + '.',
+        threshold: range || thresholdOf(band.impact),
         risk: band.risk,
-        source: 'Dải ngưỡng QCVN 05:2023/BTNMT · js/modules/tracks.js',
-      };
-    });
+        source: 'Thang AQI QCVN 05:2023/BTNMT · js/api.js + js/modules/tracks.js',
+      });
+      return acc;
+    }, []);
   }
 
   function quizCards() {

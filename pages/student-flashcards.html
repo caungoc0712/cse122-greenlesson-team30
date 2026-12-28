@@ -102,9 +102,11 @@
           </section>
 
           <p class="model-note">
-            Nguồn dữ liệu: dải ngưỡng AQI và ngân hàng 60 câu hỏi của 4 chặng trong
-            <code>js/modules/tracks.js</code> (thang tham khảo QCVN 05:2023/BTNMT), mục lục + nội dung
-            bài giảng đã xuất bản trong <code>assets/data/db.json</code>. Ngưỡng in trên mặt sau lấy từ
+            Nguồn dữ liệu: nhãn và dải ngưỡng AQI lấy thẳng từ <code>js/api.js</code>
+            (<code>AQI_LEVELS</code> + <code>rangeLabel</code>), nội dung từng mức cùng ngân hàng 60 câu hỏi
+            của 4 chặng lấy từ <code>js/modules/tracks.js</code> qua <code>window.GreenLessonTrackBank</code>
+            (thang tham khảo QCVN 05:2023/BTNMT); mục lục + nội dung bài giảng đã xuất bản đọc trong
+            <code>assets/data/db.json</code>. Ngưỡng in trên mặt sau lấy từ
             chính câu trả lời (ví dụ <em>101–150</em>, <em>trên 200</em>); thẻ nào không có số thì chỉ hiện định nghĩa.
             Tiến độ lưu trên máy đang dùng qua <code>js/store.js</code>, không gửi lên máy chủ.
           </p>
@@ -119,6 +121,7 @@
   <script src="../js/store.js"></script>
   <script src="../js/modules/ui.js"></script>
   <script src="../js/modules/access.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/modules/tracks.js"></script>
   <script src="../js/flashcards.js"></script>
 </body>
