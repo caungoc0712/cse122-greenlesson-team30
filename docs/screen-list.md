@@ -31,6 +31,8 @@ Màn 1e là điểm nhấn tương tác mở từ mục "Trò chơi" trên menu 
 
 Màn 8a trả phần "flashcard" mà đề bài Mốc 3 nêu tên nhưng chưa có trong 30 trang ở nhánh `dev`. Nội dung không chép sang tệp mới: nhãn + dải ngưỡng lấy từ `AQI_LEVELS`/`rangeLabel` trong `js/api.js`, mô tả từng mức và 60 câu hỏi của 4 chặng lấy từ `js/modules/tracks.js` (mới expose thêm `window.GreenLessonTrackBank = { BANDS, QUIZ }`), còn bài giảng lấy từ collection `lessons`/`lessonsFull` đã xuất bản trong `js/store.js`. Ngưỡng in ở mặt sau chỉ hiện khi con số thật sự có trong đáp án (ví dụ `101–150`, `trên 200`), thẻ nào không có số thì chỉ hiện định nghĩa. Tiến độ "đã thuộc / cần ôn lại" lưu ở collection `flashcards` theo khoá `fc-<userId>`, tức chỉ nằm trên máy đang dùng. Màn thuộc phạm vi sinh viên nên SV1 chủ trì; thành phần giao diện dùng chung (`.chip`, `.badge`, `.meter`, `.state`, `.btn`, `.section`) lấy từ khối của SV3, phần CSS riêng chỉ định nghĩa khối thẻ lật `.fc-*`.
 
+Wireframe của màn 8a là `design/wireframes/08a-student-flashcards.svg` (sinh bằng `node design/generate-wireframes.mjs`, kéo vào Figma page `03 · Desktop bổ trợ`). Số liệu trên khung lấy từ trang thật đang chạy, không ước lượng: **73 thẻ** — chip lọc hiện `Tất cả (73) · Ngưỡng AQI (6) · Bài giảng (7) · Chặng 1→4 (15 mỗi chặng)`; thẻ đầu bộ là "AQI mức Tốt", mặt sau có định nghĩa, `Ngưỡng an toàn: 0–50`, nhóm rủi ro và nguồn. Bốn trạng thái bắn được bằng URL `pages/student-flashcards.html?state=loading|empty|error|success`. Đo cuộn ngang bằng iframe có bề rộng cố định trên `http://127.0.0.1:8121`: `scrollWidth − clientWidth = 0` ở **375px, 768px và 1080px**; thao tác lật thẻ, đánh dấu Đã thuộc/Cần ôn lại, danh sách ôn lại và chuyển thẻ đều chạy đúng ở 375px.
+
 ## 2. Sinh viên (5 màn)
 
 | # | Tệp | Giao diện | CRUD | Chức năng chính | Tương tác JS | Trạng thái phải phủ | Người |
@@ -120,3 +122,12 @@ Về thiết kế: bộ nguồn SVG có **41 frame** (`design/wireframes/`, thê
 Còn lại 21 màn (Khách 2, Sinh viên 5, Giảng viên 5, Admin 3, dùng chung 6) — thuộc Mốc 2 (hạn 20/12/2026). Riêng đăng nhập hiện chuyển về trang chủ; điều hướng theo vai trò hoàn thiện khi có dashboard các vai trò.
 
 Chatbot Trợ lý Xanh, 4 trang chặng và trò chơi phân loại rác là khối bổ sung ngoài 24 màn, đã khai báo trong `docs/ai-usage-report.md` và `design/figma-link.txt`.
+
+## 10. Cập nhật 28/12/2026 — màn 8a Thẻ ghi nhớ
+
+Mã màn 8a đã nằm ở `main` (PR #34 merge ngày 28/12) gồm 8 tệp: `pages/student-flashcards.html`, `js/flashcards.js`, khối `.fc-*` trong `css/sv1.css`, mục menu "Thẻ ghi nhớ" trong `js/shell.js`, `window.GreenLessonTrackBank` trong `js/modules/tracks.js`, links nhanh trong `js/demo-hub.js` + `pages/student-dashboard.html` và bảng kiểm kê này. **Nhánh `dev` chưa có** vì PR #34 lỡ lấy base `main`; phần còn lại của mục "Định nghĩa hoàn thành" với màn 8a:
+
+- [x] HTML ngữ nghĩa trong `pages/` · [x] CSS trong `css/` (không inline) · [x] Tương tác JavaScript · [x] Bốn trạng thái Rỗng/Đang tải/Lỗi/Thành công · [x] Tiếp cận cơ bản (aria-live, aria-pressed, `tabindex` trên thẻ, phím tắt, skip-link) · [x] Bảng kiểm kê cập nhật
+- [x] Wireframe desktop `design/wireframes/08a-student-flashcards.svg` — chưa nhập thành frame Figma (page `03 · Desktop bổ trợ`)
+- [ ] Merge vào `dev` (PR đồng bộ `main → dev`)
+- [ ] Video OBS giảng giải — video 09 của SV1, kịch bản ở `moc4-kich-ban-quay-10-video-SV1.md` (khai báo ngoài repo, nộp theo nhóm)

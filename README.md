@@ -31,7 +31,7 @@ Chi tiết phân công: `docs/team-assignment.md`.
 | `docs/team-assignment.md` | Phân công thành viên, trách nhiệm chéo, quy ước Git |
 | `docs/screen-list.md` | Bảng kiểm kê 24 màn hình, CRUD, trạng thái, người phụ trách |
 | `design/figma-link.txt` | Link thiết kế Figma và phạm vi đã thiết kế |
-| `design/wireframes/` | Bộ SVG 38 tệp: sitemap + 22 desktop (16 màn nghiệp vụ + 4 trang chặng + trò chơi + trợ lý) + 8 desktop màn dùng chung + 7 mobile (sinh lại bằng `node design/generate-wireframes.mjs`) |
+| `design/wireframes/` | Bộ SVG 42 tệp: 1 sitemap + 1 sơ đồ luồng + 18 desktop nghiệp vụ (01–16, 06b, 08a Thẻ ghi nhớ) + 9 desktop dùng chung (17–24, 17b) + 6 desktop bổ trợ (4 trang chặng, trò chơi, trợ lý) + 7 mobile (sinh lại bằng `node design/generate-wireframes.mjs`) |
 | `docs/ai-usage-report.md` | Khai báo sử dụng AI (hoàn thiện ở Mốc 4) |
 
 ## Cấu trúc kho mã nguồn
