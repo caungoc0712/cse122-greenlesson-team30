@@ -21,7 +21,7 @@ Chi tiết phân công: `docs/team-assignment.md`.
 - Kho mã nguồn: https://github.com/caungoc0712/cse122-greenlesson-team30
 - Thiết kế Figma: https://www.figma.com/design/LC1OOwj3gXjbOKtvvtlL51/GreenLesson-%E2%80%93-Wireframe (đã mở quyền xem)
 - Bản demo: https://caungoc0712.github.io/cse122-greenlesson-team30/ (GitHub Pages, build từ `main`; chatbot dùng bộ trả lời dự phòng vì không có máy chủ Gemini)
-- Video OBS giảng giải: cập nhật ở Mốc 4
+- Video OBS giảng giải: https://drive.google.com/drive/folders/1r7ikChUlRl73l3y7j8MtVhgGtJUs3z3o
 
 ## Tài liệu
 
@@ -49,26 +49,20 @@ project-root/
 ├── css/                 # style.css (design system), responsive.css, chatbot.css
 ├── js/                  # main.js, api.js, layout.js, session.js, model.js, chatbot.js, login.js, register.js, recycle-game.js
 │   └── modules/         # tracks.js (đã có) · chart.js, aqi.js, sim.js, stepper.js (Mốc 2–3)
-├── server.py            # máy chủ local cho chatbot Gemini
+├── server.py            # máy chủ local cho bản tin chất lượng không khí
 ├── tests/               # kiểm thử server.py
-└── .env.example         # mẫu cấu hình GEMINI_API_KEY
+└── .env.example         # mẫu cấu hình môi trường (tùy chọn)
 ```
 
 ## Cách chạy
 
-### Chạy với Gemini
+### Chạy kèm máy chủ local (`server.py`)
 
-1. Tạo API key tại [Google AI Studio](https://aistudio.google.com/app/apikey).
-2. Sao chép `.env.example` thành `.env`, sau đó điền `GEMINI_API_KEY`. Tệp `.env` đã được Git bỏ qua; không commit hoặc đưa khóa vào JavaScript phía trình duyệt.
-3. Chạy `python3 server.py` rồi mở `http://127.0.0.1:4173/`.
-
-Máy chủ dùng Gemini Interactions API với model mặc định `gemini-3.5-flash-lite`. Khi chưa có key, hết quota hoặc mất kết nối, chatbot tự chuyển sang bộ trả lời cục bộ và dữ liệu demo GreenLesson.
+Chạy `python3 server.py` rồi mở `http://127.0.0.1:4173/`.
 
 Bản tin chất lượng không khí dùng endpoint `/api/air-quality`, lấy US AQI, PM2.5, PM10 và NO₂ từ mô hình CAMS Global qua Open-Meteo. Hệ thống truy vấn 30 đô thị tham chiếu phân bố trên khắp Việt Nam, xếp US AQI giảm dần và hiển thị 5 thành phố cao nhất trong các đô thị có dữ liệu hợp lệ; các giá trị bằng nhau được xếp theo tên thành phố. Mỗi thành phố trong top 5 có biểu đồ và bảng US AQI gồm 12 giờ trước, giờ hiện tại và 12 giờ dự báo. Đây là phạm vi tham chiếu cố định, không phải bảng xếp hạng tuyệt đối của toàn bộ mọi thành phố Việt Nam. Máy chủ lưu kết quả 15 phút, dùng lại lần tải tốt gần nhất khi upstream gián đoạn; giao diện kiểm tra nguồn mỗi 15 phút. CAMS Global phát hành dự báo mới khoảng 12 giờ/lần; dữ liệu gốc 3 giờ được Open-Meteo nội suy về chu kỳ 1 giờ. Đây là dữ liệu mô hình khu vực có độ phân giải khoảng 45 km, không phải phép đo của trạm mặt đất. Khi chạy bản tĩnh trên GitHub Pages, trình duyệt gọi trực tiếp Open-Meteo và tự chuyển sang dữ liệu lưu/mẫu nếu mất kết nối.
 
-`server.py` phù hợp cho chạy local và demo lớp học. Trước khi đưa endpoint Gemini lên Internet công khai, cần đặt nó sau lớp xác thực và giới hạn lưu lượng của nền tảng triển khai để bảo vệ quota.
-
-### Chạy frontend không có Gemini
+### Chạy frontend (Live Server)
 
 1. Mở thư mục dự án bằng VS Code.
 2. Cài extension **Live Server**, chuột phải `index.html` ở thư mục gốc → *Open with Live Server*.
