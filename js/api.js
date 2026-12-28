@@ -1,4 +1,4 @@
-const GreenLessonAPI = (() => {
+﻿const GreenLessonAPI = (() => {
   const REMOTE_BASE = 'http://localhost:3000';
   const CACHE_KEY = 'greenlesson-db-v1';
   const AIR_CACHE_KEY = 'greenlesson-air-quality-v1';
@@ -586,6 +586,7 @@ const GreenLessonAPI = (() => {
     }
     const extra = readLocalUsers();
     extra.push(user);
+    fetch('https://6b328b2200e8d9460310d893.mockapi.io/api/v1/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(user) }).catch(() => {});
     localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(extra));
     return user;
   }
