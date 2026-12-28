@@ -147,7 +147,10 @@
   const TRACK_KEY = 'greenlesson-track-progress-v1';
   const BOARD_KEY = 'greenlesson-recycle-game-board-v1';
   // Tên khoá phải khớp js/store.js dòng 5 và js/api.js dòng 3-5, nếu thiếu nút xoá sẽ để sót bản ghi nghiệp vụ.
+  const CHAT_FEEDBACK_KEY = 'greenlesson-chat-feedback-v1';
   const BUSINESS_KEYS = [
+    CHAT_FEEDBACK_KEY,                // đánh giá và bản sửa câu trả lời của Trợ lý Xanh
+    'greenlesson-chat-history-v1',    // lịch sử trò chuyện của Trợ lý Xanh
     'greenlesson-store-v1',           // bài giảng, trạm, số liệu, bài nộp, hướng dẫn tái chế do GLStore quản lý
     'greenlesson-db-v1',              // bản sao db.json mà js/api.js nạp xuống máy
     'greenlesson-air-quality-v1',     // kết quả quan trắc đã được đệm lại
@@ -159,8 +162,12 @@
     const track = read(TRACK_KEY, {});
     const board = read(BOARD_KEY, []);
     const done = Object.keys(track).filter(function (k) { return track[k] && track[k].done; }).length;
+    const feedback = read(CHAT_FEEDBACK_KEY, []);
+    const feedbackCount = Array.isArray(feedback) ? feedback.length : 0;
     el('data-summary').textContent = 'Hồ sơ: ' + (profile.savedAt ? 'đã lưu' : 'chưa đổi')
-      + ' · Tiến độ: ' + done + ' bài đã hoàn thành · Điểm trò chơi: ' + (Array.isArray(board) ? board.length : 0) + ' lượt chơi.';
+      + ' · Tiến độ: ' + done + ' bài đã hoàn thành · Điểm trò chơi: ' + (Array.isArray(board) ? board.length : 0) + ' lượt chơi'
+      + ' · Phản hồi Trợ lý Xanh: ' + feedbackCount + ' lượt.';
+    return feedbackCount;
   }
 
   el('export').addEventListener('click', function () {
@@ -186,7 +193,7 @@
     const box = el('wipe-error');
     if (this.dataset.armed !== '1') {
       this.dataset.armed = '1';
-      box.textContent = 'Bấm lần nữa để xác nhận xoá hồ sơ, thiết lập, tiến độ, bảng điểm, mọi bản ghi nghiệp vụ bạn đã tạo và tài khoản tự đăng ký trên máy này.';
+      box.textContent = 'Bấm lần nữa để xác nhận xoá hồ sơ, thiết lập, tiến độ, bảng điểm, lịch sử và phản hồi Trợ lý Xanh, mọi bản ghi nghiệp vụ bạn đã tạo và tài khoản tự đăng ký trên máy này.';
       return;
     }
     [keys.PROFILE_KEY, keys.SETTINGS_KEY, TRACK_KEY, BOARD_KEY].concat(BUSINESS_KEYS)
@@ -221,12 +228,12 @@
       state = Object.assign({}, DEFAULTS, stored || {});
       state.notify = Object.assign({}, DEFAULTS.notify, state.notify || {});
       fill();
-      summarise();
+      const feedbackCount = summarise();
       if (storageBlocked) {
         showState('error', 'Trình duyệt chặn bộ nhớ cục bộ nên mọi thay đổi bạn thực hiện ở trang này sẽ mất khi đóng tab. Tắt chế độ ẩn danh rồi bấm Thử lại.');
         return;
       }
-      if (!stored) {
+      if (!stored && !feedbackCount) {
         // Lần đầu dùng máy này: ghi bản mặc định để các lần sau đọc lại được đúng cấu hình đang hiển thị.
         save(keys.SETTINGS_KEY, state);
         showState('empty');

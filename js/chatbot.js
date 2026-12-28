@@ -33,6 +33,9 @@ const GreenLessonChatbot = (() => {
   let sendButton;
   let statusNode;
   let noteNode;
+  let feedback;
+  const STATIC_SITE = location.protocol === 'file:' || location.hostname.endsWith('.github.io');
+  let geminiConfigured;
   let isBusy = false;
   let activeRequest = 0;
   let activeController = null;
@@ -133,6 +136,10 @@ const GreenLessonChatbot = (() => {
     };
   }
 
+  function newAnswerId() {
+    return window.crypto.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  }
+
   function loadHistory() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -142,11 +149,16 @@ const GreenLessonChatbot = (() => {
       const valid = parsed
         .filter((item) => item && (item.role === 'bot' || item.role === 'user') && typeof item.text === 'string')
         .slice(-MAX_HISTORY)
-        .map((item) => ({
-          role: item.role,
-          text: item.text.slice(0, 1200),
-          action: safeAction(item.action),
-        }));
+        .map((item, index, history) => {
+          const message = { role: item.role, text: item.text.slice(0, 1200), action: safeAction(item.action) };
+          // Tin cũ chưa có mã: chỉ nhận diện câu trả lời khi có câu hỏi liền trước.
+          if (item.role === 'bot' && (item.answerId || history[index - 1]?.role === 'user') && !item.failed) {
+            message.answerId = typeof item.answerId === 'string' && item.answerId ? item.answerId : newAnswerId();
+            message.source = ['gemini', 'live', 'local'].includes(item.source) ? item.source : 'unknown';
+          }
+          if (item.failed) message.failed = true;
+          return message;
+        });
       return valid.length ? valid : [WELCOME_MESSAGE];
     } catch (error) {
       return [WELCOME_MESSAGE];
@@ -192,7 +204,8 @@ const GreenLessonChatbot = (() => {
             '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 4 17 8-17 8 3-8-3-8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
           '</button>' +
         '</form>' +
-        '<p class="chatbot-note">Gemini hỗ trợ · có chế độ dự phòng bằng dữ liệu GreenLesson.</p>' +
+        '<details class="chatbot-stats" hidden></details>' +
+        '<p class="chatbot-note">Đang kiểm tra nguồn trả lời…</p>' +
       '</section>' +
       '<button class="chatbot-launcher" type="button" aria-expanded="false" aria-controls="chatbot-panel" aria-label="Mở Trợ lý Xanh">' +
         '<span class="chatbot-launcher-icon" aria-hidden="true">' +
@@ -211,6 +224,7 @@ const GreenLessonChatbot = (() => {
     sendButton = root.querySelector('.chatbot-send');
     statusNode = root.querySelector('.chatbot-status');
     noteNode = root.querySelector('.chatbot-note');
+    feedback = GreenLessonChatFeedback.init(root.querySelector('.chatbot-stats'));
   }
 
   function renderMessage(message) {
@@ -238,6 +252,7 @@ const GreenLessonChatbot = (() => {
       link.addEventListener('click', (event) => navigateToSection(event, action.href));
       bubble.append(link);
     }
+    if (message.answerId) feedback.attach(bubble, message);
     item.append(bubble);
     messagesNode.append(item);
   }
@@ -273,6 +288,11 @@ const GreenLessonChatbot = (() => {
       text: String(message.text).slice(0, 1200),
       action: safeAction(message.action),
     };
+    if (message.failed) clean.failed = true;
+    else if (clean.role === 'bot') {
+      clean.answerId = newAnswerId();
+      clean.source = message.source;
+    }
     messages.push(clean);
     messages = messages.slice(-MAX_HISTORY);
     renderMessage(clean);
@@ -327,6 +347,11 @@ const GreenLessonChatbot = (() => {
   }
 
   async function checkGeminiStatus() {
+    if (STATIC_SITE) {
+      geminiConfigured = false;
+      setAssistantMode('local');
+      return;
+    }
     try {
       const response = await fetch('/api/health', {
         headers: { Accept: 'application/json' },
@@ -334,10 +359,11 @@ const GreenLessonChatbot = (() => {
         cache: 'no-store',
       });
       const data = await response.json();
-      setAssistantMode(response.ok && data.geminiConfigured ? 'gemini' : 'local');
-    } catch (error) {
-      setAssistantMode('local');
+      geminiConfigured = Boolean(response.ok && data.geminiConfigured);
+    } catch {
+      geminiConfigured = false;
     }
+    if (!activeRequest) setAssistantMode(geminiConfigured ? 'gemini' : 'local');
   }
 
   function closeMobileNavigation() {
@@ -700,7 +726,7 @@ const GreenLessonChatbot = (() => {
       if (data && data.error && typeof data.error.code === 'string') error.code = data.error.code;
       throw error;
     }
-    return { text: data.reply.trim().slice(0, 1200) };
+    return { text: data.reply.trim().slice(0, 1200), assistantMode: 'gemini' };
   }
 
   async function submitMessage(value) {
@@ -724,49 +750,40 @@ const GreenLessonChatbot = (() => {
     const requestId = ++activeRequest;
     const controller = new AbortController();
     activeController = controller;
-    const timer = airDataQuestion || codDataQuestion
-      ? null
-      : window.setTimeout(() => controller.abort(), AI_TIMEOUT);
+    const useGemini = !airDataQuestion && !codDataQuestion && geminiConfigured !== false;
+    const timer = useGemini ? window.setTimeout(() => controller.abort(), AI_TIMEOUT) : null;
 
     try {
-      const primaryResponse = airDataQuestion || codDataQuestion
-        ? getResponse(question).then((response) => {
-          setAssistantMode(response.assistantMode || (airDataQuestion ? 'live' : 'local'));
-          return response;
-        })
-        : requestGemini(question, history, controller.signal).then((response) => {
-          setAssistantMode('gemini');
-          return response;
-        });
-      const responsePromise = primaryResponse
-        .then((response) => {
-          return response;
-        })
-        .catch((error) => {
-          if (error.name === 'AbortError' && requestId !== activeRequest) throw error;
-          setAssistantMode('local');
+      const responsePromise = (useGemini
+        ? requestGemini(question, history, controller.signal).catch((error) => {
+          if (requestId !== activeRequest) throw error;
           return getResponse(question);
         })
-        .finally(() => {
-          if (timer) window.clearTimeout(timer);
-        });
+        : getResponse(question)
+      ).finally(() => {
+        if (timer) window.clearTimeout(timer);
+      });
       const typingDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 360;
       const results = await Promise.all([responsePromise, delay(typingDelay)]);
       if (requestId !== activeRequest) return;
       hideTyping();
-      addMessage({ role: 'bot', text: results[0].text, action: results[0].action });
+      const reply = results[0];
+      const source = reply.assistantMode || 'local';
+      setAssistantMode(source);
+      addMessage({ role: 'bot', text: reply.text, action: reply.action, source });
     } catch (error) {
       if (requestId !== activeRequest) return;
       hideTyping();
       addMessage({
         role: 'bot',
+        failed: true,
         text: 'Mình gặp lỗi khi xử lý câu hỏi. Bạn vui lòng thử lại sau ít giây.',
       });
     } finally {
       if (activeController === controller) activeController = null;
       if (requestId === activeRequest) {
         setBusy(false);
-        if (!panel.hidden) input.focus();
+        if (!panel.hidden && !panel.querySelector('.chatbot-feedback-editor :focus')) input.focus();
       }
     }
   }
@@ -794,6 +811,7 @@ const GreenLessonChatbot = (() => {
     if (document.getElementById('greenlesson-chatbot')) return;
     createInterface();
     renderHistory();
+    if (messages.some((item) => item.answerId)) saveHistory();
     renderSuggestions();
     bindEvents();
     checkGeminiStatus();

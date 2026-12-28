@@ -202,6 +202,7 @@
 }
 
 .chatbot-bubble {
+  min-width: 0;
   padding: 11px 13px;
   border: 1px solid var(--border);
   border-radius: 15px 15px 15px 5px;
@@ -267,6 +268,142 @@ ol.chatbot-bubble-list {
 .chatbot-message-link:hover {
   background: var(--green-100);
   text-decoration: none;
+}
+
+.chatbot-feedback {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.chatbot-feedback-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chatbot-feedback-btn {
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid var(--green-200);
+  border-radius: 10px;
+  color: var(--green-800);
+  background: var(--white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chatbot-feedback-btn:hover {
+  border-color: var(--green-500);
+  background: var(--green-50);
+}
+
+.chatbot-feedback-btn.is-primary {
+  background: var(--green-700);
+  border-color: var(--green-700);
+  color: var(--white);
+}
+
+.chatbot-feedback-btn.is-primary:hover {
+  background: var(--green-800);
+}
+
+.chatbot-feedback-editor .chatbot-feedback-btn {
+  flex: 1 0 auto;
+}
+
+.chatbot-feedback-editor label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.chatbot-feedback-editor textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px;
+  border: 1px solid var(--green-600);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--white);
+  font: inherit;
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.chatbot-feedback-editor small,
+.chatbot-stats small {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+}
+
+.chatbot-feedback-status:empty {
+  display: none;
+}
+
+.chatbot-feedback-status:not(:empty),
+.chatbot-correction {
+  margin-top: 6px;
+  color: var(--green-800);
+}
+
+.chatbot-feedback-status.is-error {
+  color: #991b1b;
+}
+
+.chatbot-feedback-editor textarea[aria-invalid="true"] {
+  border-color: #b91c1c;
+}
+
+.chatbot-correction summary,
+.chatbot-stats summary {
+  padding: 6px 0;
+  color: var(--green-800);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chatbot-correction p {
+  white-space: pre-wrap;
+  color: var(--ink);
+}
+
+.chatbot-stats {
+  margin: 4px 16px 0;
+  max-height: min(200px, 30dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.chatbot-stats summary:focus-visible {
+  outline-offset: -3px;
+}
+
+.chatbot-stats table {
+  width: 100%;
+  margin-bottom: 6px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.chatbot-stats :is(th, td) {
+  padding: 3px 2px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.chatbot-stats :is(th, td):first-child {
+  text-align: left;
 }
 
 .chatbot-typing .chatbot-bubble {
@@ -458,6 +595,18 @@ ol.chatbot-bubble-list {
   }
 }
 
+@media (max-width: 399px) {
+  .chatbot-feedback-editor .is-primary {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-height: 640px) {
+  .chatbot-panel:has(.chatbot-feedback-editor, .chatbot-stats[open]) .chatbot-suggestions {
+    display: none;
+  }
+}
+
 @media (max-height: 560px) {
   .chatbot-panel {
     position: fixed;
@@ -487,6 +636,26 @@ ol.chatbot-bubble-list {
 
   .chatbot-suggestions {
     padding-bottom: 8px;
+  }
+
+  .chatbot-stats {
+    max-height: 25dvh;
+  }
+}
+
+@media (max-height: 400px) {
+  .chatbot-header {
+    min-height: 52px;
+    padding-block: 4px;
+  }
+
+  .chatbot-messages {
+    padding-block: 6px;
+  }
+
+  .chatbot-suggestion {
+    min-height: 34px;
+    padding-block: 4px;
   }
 }
 
