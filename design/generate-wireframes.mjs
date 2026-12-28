@@ -20,6 +20,8 @@ const ACTIVE = {
   '09': 0, '10': 1, '11': 4, '12': 2, '13': 3,
   '14': 0, '15': 1, '16': 2,
 };
+// Khung có tên không khớp 2 ký tự đầu (08a) cần chỉ định mục sidebar đang sáng.
+const ACTIVE_BY_FILE = { '08a-student-flashcards.svg': 5 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -93,7 +95,7 @@ const NAV = {
 };
 
 const SIDEBAR = {
-  student: ['Bảng điều', 'Bài giảng', 'Cảm biến', 'Bài tập', 'Mô phỏng tái chế'],
+  student: ['Bảng điều', 'Bài giảng', 'Cảm biến', 'Bài tập', 'Mô phỏng tái chế', 'Thẻ ghi nhớ'],
   teacher: ['Bảng điều', 'Bài giảng', 'Tạo bài tập', 'Chấm bài', 'Trạm cảm biến'],
   admin: ['Bảng điều', 'Tài khoản', 'Duyệt tái chế'],
 };
@@ -539,6 +541,97 @@ screens.push({ file: '08-student-recycle-sim.svg', build: () => page({ role: 'st
   });
   s += b(x, y + 512, w, 84, 'Phản hồi: "Chính xác! Vỏ chuối là rác hữu cơ — ủ compost được."\nSai: giải thích quy tắc + chỉ ra thùng đúng', { align: 'left', fs: 13 });
   s += t(x, y + 626, 'Tổng kết cuối lượt + nút chơi lại (lưu kết quả LocalStorage)', { fs: 12, fill: muted });
+  return s;
+} }) });
+
+// 08a – Flashcards (màn bổ trợ SV1, ngoài 24 màn bắt buộc)
+screens.push({ file: '08a-student-flashcards.svg', build: () => page({ role: 'student', title: '8a · Thẻ ghi nhớ (Flashcards)', note: 'màn bổ trợ SV1 · thẻ lật, dữ liệu đọc thẳng từ api.js + tracks.js + store.js', body: (x, y, w) => {
+  let s = '';
+  const crumb = ['← Bảng điều khiển', 'Bài giảng', '4 chặng học'];
+  let cxx = x;
+  crumb.forEach((lb) => { const ww = lb.length * 7 + 24; s += b(cxx, y, ww, 26, lb, { fs: 11, fill: '#ffffff', rx: 13 }); cxx += ww + 10; });
+  s += t(x + w, y + 18, 'Sai vai trò → màn 23 (403) qua js/modules/access.js', { fs: 11, anchor: 'end', fill: muted });
+
+  const hy = y + 36;
+  s += b(x, hy, w, 104, '', { fill: '#f4faf5', stroke: line, rx: 14 });
+  s += t(x + 20, hy + 26, 'Màn 8a · Vai trò: Sinh viên', { fs: 11, weight: '700', fill: muted });
+  s += t(x + 20, hy + 52, 'Thẻ ghi nhớ', { fs: 20, weight: '700', fill: ink });
+  s += t(x + 20, hy + 76, '73 thẻ lật, rút từ 7 mục bài giảng đã xuất bản, 6 dải ngưỡng AQI và 60 câu hỏi của 4 chặng học.', { fs: 12, fill: ink });
+  s += t(x + 20, hy + 94, 'Thẻ 1/73 · bộ "Tất cả"  (fc-status, aria-live)', { fs: 11, fill: muted });
+  s += b(x + w - 262, hy + 16, 122, 32, 'Xáo trộn thẻ', { fs: 11 });
+  s += b(x + w - 132, hy + 16, 132, 32, 'Học lại bộ này', { fs: 11 });
+
+  const fy = hy + 118;
+  s += b(x, fy, w, 112, '', { fill: '#ffffff', stroke: '#e5e7eb', rx: 14 });
+  s += t(x + 20, fy + 28, 'Chọn bộ thẻ', { fs: 14, weight: '700', fill: ink });
+  s += t(x + 20, fy + 48, 'Mặt trước là tên khái niệm, mặt sau là định nghĩa kèm ngưỡng an toàn.', { fs: 11, fill: muted });
+  const chips = ['Tất cả (73)', 'Ngưỡng AQI (6)', 'Bài giảng (7)', 'Chặng 1 · Không khí (15)', 'Chặng 2 · Nước (15)', 'Chặng 3 · Khí hậu (15)', 'Chặng 4 · Tái chế (15)'];
+  let px = x + 20;
+  chips.forEach((cp, i) => {
+    const ww = cp.length * 6.4 + 26;
+    s += b(px, fy + 58, ww, 30, cp, { fs: 11, fill: i === 0 ? soft2 : '#fbfdff', color: i === 0 ? ink : muted, rx: 15, stroke: i === 0 ? line : '#e5e7eb' });
+    px += ww + 8;
+  });
+  s += b(x + 20, fy + 96, 640, 10, '', { fill: soft, rx: 5, stroke: '#e5e7eb' });
+  s += '<rect x="' + (x + 20) + '" y="' + (fy + 96) + '" width="44" height="10" rx="5" fill="#15803d"/>';
+  s += t(x + 672, fy + 106, '0/73 thẻ đã thuộc · tiến độ lưu trên máy (store.js)', { fs: 11, fill: muted });
+
+  const cy = fy + 126;
+  const cwid = (w - 90) / 2;
+  s += b(x, cy, cwid, 200, '', { fill: '#ffffff', stroke: line, rx: 16 });
+  s += t(x + 18, cy + 26, 'MẶT TRƯỚC · Ngưỡng AQI · thẻ 1/73', { fs: 11, weight: '700', fill: muted });
+  s += t(x + 18, cy + 84, 'AQI mức Tốt', { fs: 26, weight: '700', fill: ink });
+  s += t(x + 18, cy + 152, 'Bấm "Lật thẻ" (hoặc Space / Enter)', { fs: 12, fill: muted });
+  s += t(x + 18, cy + 174, 'để xem định nghĩa và ngưỡng an toàn.', { fs: 12, fill: muted });
+  s += t(x + cwid + 45, cy + 104, 'lật →', { fs: 12, anchor: 'middle', fill: muted });
+  const bx = x + cwid + 90;
+  s += b(bx, cy, cwid, 200, '', { fill: '#f7fbf8', stroke: line, rx: 16 });
+  s += t(bx + 18, cy + 26, 'MẶT SAU · Định nghĩa', { fs: 11, weight: '700', fill: muted });
+  s += t(bx + 18, cy + 54, 'Chất lượng không khí an toàn cho mọi hoạt động', { fs: 12, fill: ink });
+  s += t(bx + 18, cy + 74, 'ngoài trời. Việc nên làm: Theo dõi bình thường,', { fs: 12, fill: ink });
+  s += t(bx + 18, cy + 94, 'có thể tập thể dục ngoài trời.', { fs: 12, fill: ink });
+  s += t(bx + 18, cy + 122, 'Ngưỡng an toàn: 0–50', { fs: 12, weight: '700', fill: ink });
+  s += t(bx + 18, cy + 144, 'Nhóm chịu rủi ro: Không nhóm nào bị ảnh hưởng rõ.', { fs: 11, fill: muted });
+  s += t(bx + 18, cy + 166, 'Nguồn: Thang AQI QCVN 05:2023/BTNMT · js/api.js', { fs: 11, fill: muted });
+  s += t(bx + 18, cy + 184, '+ js/modules/tracks.js', { fs: 11, fill: muted });
+
+  const ay = cy + 214;
+  const acts = ['← Thẻ trước', 'Lật thẻ', 'Thẻ sau →', 'Đã thuộc', 'Cần ôn lại'];
+  let abx = x;
+  acts.forEach((lb, i) => {
+    const ww = lb.length * 8 + 30;
+    s += b(abx, ay, ww, 38, lb, { fs: 12, fill: i === 1 ? soft2 : '#ffffff', color: i === 1 ? ink : '#4b5563', stroke: i === 1 ? '#15803d' : line });
+    abx += ww + 12;
+  });
+  s += t(abx + 6, ay + 25, '"Đã thuộc" / "Cần ôn lại" đổi aria-pressed', { fs: 11, fill: muted });
+  s += t(x, ay + 64, 'Phím tắt khi thẻ đang được chọn: Space hoặc Enter lật thẻ · ← → sang thẻ khác · 1 đã thuộc · 2 cần ôn lại', { fs: 11, fill: muted });
+
+  const ry = ay + 78;
+  s += b(x, ry, w, 96, '', { fill: '#ffffff', stroke: '#e5e7eb', rx: 14 });
+  s += t(x + 20, ry + 26, 'Danh sách cần ôn lại', { fs: 14, weight: '700', fill: ink });
+  s += t(x + 20, ry + 46, 'Các thẻ bấm "Cần ôn lại" trong bộ đang chọn — bấm một thẻ để quay lại đúng thẻ đó.', { fs: 11, fill: muted });
+  let rx = x + 20;
+  ['AQI mức Kém', 'COD là gì', 'Hiệu ứng nhà kính', 'Ủ compost'].forEach((lb) => {
+    const ww = lb.length * 6.4 + 24;
+    s += b(rx, ry + 58, ww, 28, lb, { fs: 11, fill: '#fbfdff', color: ink, rx: 14, stroke: '#e5e7eb' });
+    rx += ww + 8;
+  });
+  s += t(rx + 10, ry + 76, 'rỗng: "Chưa có thẻ nào bị đánh dấu Cần ôn lại trong bộ này."', { fs: 11, fill: muted });
+
+  const sy = ry + 110;
+  const stw = (w - 3 * 12) / 4;
+  [
+    ['Đang tải', '"Đang dựng bộ thẻ…" + xương thẻ aria-busy'],
+    ['Rỗng', '"Bộ thẻ này chưa có nội dung" + [Nạp lại]'],
+    ['Lỗi', '"Không dựng được thẻ ghi nhớ" + [Thử lại]'],
+    ['Thành công', '"Bộ thẻ sẵn sàng" · tự tắt sau 2,5 giây'],
+  ].forEach((st, i) => {
+    const sx = x + i * (stw + 12);
+    s += b(sx, sy, stw, 62, '', { fill: '#fbfdff', stroke: line, rx: 10 });
+    s += t(sx + 12, sy + 24, st[0], { fs: 12, weight: '700', fill: ink });
+    s += t(sx + 12, sy + 44, st[1], { fs: 10, fill: muted });
+  });
+  s += t(x, sy + 84, 'Bắn từng trạng thái qua URL: pages/student-flashcards.html?state=loading|empty|error|success — tiến độ học chỉ nằm trên máy đang dùng (LocalStorage), không gửi lên máy chủ.', { fs: 11, fill: muted });
   return s;
 } }) });
 
@@ -1156,7 +1249,8 @@ function flowmap() {
       ['06 · Cảm biến (chỉ xem)', '06-student-sensor-dashboard', false],
       ['07 · Làm bài tập', '07-student-exercise-do', false],
       ['08 · Mô phỏng tái chế', '08-student-recycle-sim', false],
-    ], 'Sidebar 04 ↔ 05 · 06 · 07 · 08; 06 → 05 (Ôn lại ngưỡng AQI); 20–22 từ menu tài khoản'],
+      ['8a · Thẻ ghi nhớ', '08a-student-flashcards', false],
+    ], 'Sidebar 04 ↔ 05 · 06 · 07 · 08 · 8a; 06 → 05 (Ôn lại ngưỡng AQI); 8a → bài giảng và chặng học bằng nút đầu trang; 20–22 từ menu tài khoản'],
     ['Giảng viên · bắt đầu tại 09', [
       ['09 · Bảng điều khiển', '09-teacher-dashboard', true],
       ['10 · Quản lý bài giảng', '10-teacher-lesson-manage', false],
@@ -1208,7 +1302,7 @@ function sitemap() {
   s += t(48, 86, 'BTL-30 · CSE122 · Nhóm 30', { fs: 13, fill: muted });
   const cols = [
     ['Khách (3 + 4 chặng + trò chơi)', ['index.html\nTrang chủ / Course Overview', 'visitor-air-quality-news.html\nBản tin ô nhiễm', 'visitor-recycle-guide.html\nCẩm nang tái chế', 'visitor-track-air-quality.html\nChặng 1 · không khí', 'visitor-track-water.html\nChặng 2 · nước', 'visitor-track-climate.html\nChặng 3 · khí hậu', 'visitor-track-recycle.html\nChặng 4 · tái chế', 'visitor-recycle-game.html\nTrò chơi phân loại rác']],
-    ['Sinh viên (5)', ['student-dashboard.html', 'student-lesson-view.html', 'student-sensor-dashboard.html', 'student-exercise-do.html', 'student-recycle-sim.html']],
+    ['Sinh viên (5 + 8a)', ['student-dashboard.html', 'student-lesson-view.html', 'student-sensor-dashboard.html', 'student-exercise-do.html', 'student-recycle-sim.html', 'student-flashcards.html\n8a · Thẻ ghi nhớ']],
     ['Giảng viên (5)', ['teacher-dashboard.html', 'teacher-lesson-manage.html', 'teacher-station-manage.html', 'teacher-exercise-build.html', 'teacher-grading.html']],
     ['Quản trị viên (3)', ['admin-dashboard.html', 'admin-user-management.html', 'admin-recycle-management.html']],
   ];
@@ -1219,7 +1313,7 @@ function sitemap() {
     s += t(x, 140, col[0], { fs: 16, weight: '700', fill: ink });
     col[1].forEach((it, j) => { s += b(x, 160 + j * 84, cw, 70, it, { fs: 12 }); });
   });
-  s += t(48, 828, 'Bốn trang chặng 01a–01d, màn trò chơi 01e và khung chatbot nằm ngoài danh mục 24 màn bắt buộc (màn bổ trợ).', { fs: 13, fill: muted });
+  s += t(48, 828, 'Bốn trang chặng 01a–01d, màn trò chơi 01e, màn 8a Thẻ ghi nhớ (SV1) và khung chatbot nằm ngoài danh mục 24 màn bắt buộc (màn bổ trợ).', { fs: 13, fill: muted });
   s += t(48, 900, 'Khối dùng chung (8 màn, có frame riêng 17–24): login · register · forgot-password · profile · settings · notifications · 403 · 404', { fs: 13, fill: muted });
   s += t(48, 924, 'Trực quan hóa: 06 biểu đồ Canvas · 08 mô phỏng tái chế · 02 tooltip ngưỡng · 01e kéo–thả 4 thùng + bảng xếp hạng', { fs: 13, fill: muted });
   s += t(48, 948, 'Trang chủ 01: 4 thẻ chặng → mỗi chặng một trang riêng, Bước 1 lý thuyết tương tác, Bước 2 kiểm tra 15 câu (lý thuyết ẩn)', { fs: 13, fill: muted });
@@ -1436,7 +1530,7 @@ fs.writeFileSync(path.join(OUT, '00-sitemap.svg'), sitemap(), 'utf8');
 count++;
 fs.writeFileSync(path.join(OUT, '00-prototype-flow.svg'), flowmap(), 'utf8');
 count++;for (const sc of screens) {
-  ACTIVE_ID = ACTIVE[sc.file.slice(0, 2)] == null ? 0 : ACTIVE[sc.file.slice(0, 2)];
+  ACTIVE_ID = ACTIVE_BY_FILE[sc.file] != null ? ACTIVE_BY_FILE[sc.file] : (ACTIVE[sc.file.slice(0, 2)] == null ? 0 : ACTIVE[sc.file.slice(0, 2)]);
   fs.writeFileSync(path.join(OUT, sc.file), sc.build(), 'utf8');
   count++;
 }
