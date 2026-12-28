@@ -1,10 +1,10 @@
-// Tầng dữ liệu demo: đọc assets/data/db.json một lần rồi làm việc với LocalStorage.
+﻿// Tầng dữ liệu demo: đọc assets/data/db.json một lần rồi làm việc với LocalStorage.
 // Xoá bản ghi là "lưu trữ" (soft delete) để màn quản trị xem lại được lịch sử.
 const GLStore = (() => {
   // Key riêng: js/api.js ghi 'greenlesson-db-v1' bằng nội dung db.json mỗi lần tải trang, dùng chung sẽ mất dữ liệu đã sửa.
   const DB_KEY = 'greenlesson-store-v1';
   // Đổi SEED_TAG mỗi khi sửa dữ liệu mẫu trong db.json để máy đã xem bản cũ nhận bản mới.
-  const SEED_TAG = '2026-12-27a';
+  const SEED_TAG = '2026-12-28a';
   const SEED_PATH = (window.GLShell && window.GLShell.root ? window.GLShell.root : '') + 'assets/data/db.json';
   const MOCK_API_BASE = 'https://6b328b2200e8d9460310d893.mockapi.io/api/v1';
   const REMOTE_RESOURCES = ['users'];
