@@ -4,7 +4,7 @@ const GLStore = (() => {
   // Key riêng: js/api.js ghi 'greenlesson-db-v1' bằng nội dung db.json mỗi lần tải trang, dùng chung sẽ mất dữ liệu đã sửa.
   const DB_KEY = 'greenlesson-store-v1';
   // Đổi SEED_TAG mỗi khi sửa dữ liệu mẫu trong db.json để máy đã xem bản cũ nhận bản mới.
-  const SEED_TAG = '2026-12-28a';
+  const SEED_TAG = '2026-12-28b';
   const SEED_PATH = (window.GLShell && window.GLShell.root ? window.GLShell.root : '') + 'assets/data/db.json';
   const MOCK_API_BASE = 'https://6b328b2200e8d9460310d893.mockapi.io/api/v1';
   const REMOTE_RESOURCES = ['users'];
@@ -143,10 +143,7 @@ const GLStore = (() => {
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (remoteUsers) {
               if (Array.isArray(remoteUsers) && remoteUsers.length) {
-                const localOnly = (cache.users || []).filter(function (u) {
-                  return !remoteUsers.some(function (ru) { return ru.id === u.id || (ru.email && ru.email === u.email); });
-                });
-                cache.users = remoteUsers.concat(localOnly);
+                cache.users = remoteUsers;
                 localStorage.setItem(DB_KEY, JSON.stringify(cache));
               }
             })
