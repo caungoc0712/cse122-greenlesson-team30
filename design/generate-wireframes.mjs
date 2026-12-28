@@ -1353,7 +1353,7 @@ function assistantPanel(x, y, w, h) {
   let s = b(x, y, w, h, '', { fill: '#ffffff', rx: 20, stroke: line });
   s += '<circle cx="' + (x + 34) + '" cy="' + (y + 32) + '" r="16" fill="' + soft2 + '" stroke="' + line + '"/>';
   s += t(x + 60, y + 28, 'Trợ lý Xanh', { fs: 15, weight: '700', fill: ink });
-  s += t(x + 60, y + 47, 'Gemini hỗ trợ · có chế độ dự phòng', { fs: 11, fill: muted });
+  s += t(x + 60, y + 47, 'Dữ liệu GreenLesson', { fs: 11, fill: muted });
   s += b(x + w - 46, y + 16, 28, 30, '×', { fs: 14, rx: 8 });
   s += l(x, y + 64, x + w, y + 64);
 
@@ -1390,10 +1390,10 @@ function assistantPanel(x, y, w, h) {
   s += b(x + w - 16 - 92, fy, 92, 40, 'Gửi', { fs: 12, fill: soft2, rx: 12 });
 
   if (w < 380) {
-    s += t(x + 16, fy + 60, 'Gemini hỗ trợ · có chế độ dự phòng', { fs: 9, fill: muted });
+    s += t(x + 16, fy + 60, 'Dữ liệu GreenLesson', { fs: 9, fill: muted });
     s += t(x + 16, fy + 74, 'bằng dữ liệu GreenLesson.', { fs: 9, fill: muted });
   } else {
-    s += t(x + 16, fy + 64, 'Gemini hỗ trợ · có chế độ dự phòng bằng dữ liệu GreenLesson.', { fs: 10, fill: muted });
+    s += t(x + 16, fy + 64, 'Câu hỏi được xử lý ngay trên trình duyệt.', { fs: 10, fill: muted });
   }
   return s;
 }
@@ -1414,12 +1414,12 @@ function assistantFrame() {
 
   const items = [
     'Nút nổi góc phải dưới, aria-expanded + aria-label',
-    'Tiêu đề “Trợ lý Xanh” + dòng “Gemini hỗ trợ · dự phòng”',
+    'Tiêu đề “Trợ lý Xanh” + dòng “Dữ liệu GreenLesson”',
     'Bong bóng trợ lý: đoạn văn + danh sách gạch đầu dòng',
     'Bong bóng người hỏi, căn phải, màu đậm hơn',
     'Chip gợi ý 4 câu mẫu, cuộn ngang trên mobile',
-    'Ô nhập + nút gửi, kèm dòng ghi chú Gemini',
-    'Trạng thái: “Đang kiểm tra Gemini…”, lỗi → dự phòng',
+    'Ô nhập + nút gửi, kèm dòng ghi chú về nguồn',
+    'Trạng thái: GreenLesson hoặc CAMS · Open-Meteo',
   ];
   s += b(64, 200, 420, 84 + items.length * 34, '', { fill: '#ffffff', rx: 12 });
   s += t(84, 236, 'Khung dùng chung · Trợ lý Xanh (chatbot)', { fs: 16, weight: '700', fill: ink });

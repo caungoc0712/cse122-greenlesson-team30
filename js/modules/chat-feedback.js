@@ -3,13 +3,19 @@
 const GreenLessonChatFeedback = (() => {
   const STORAGE_KEY = 'greenlesson-chat-feedback-v1';
   const DECISIONS = { accepted: 'Hữu ích', edited: 'Đã sửa', rejected: 'Từ chối' };
-  const SOURCES = { gemini: 'Gemini', local: 'GreenLesson', live: 'CAMS', unknown: 'Chưa rõ' };
+  const SOURCES = { local: 'GreenLesson', live: 'CAMS', unknown: 'Chưa rõ' };
   const MAX_LENGTH = 1200;
 
   function readFeedback() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw === null) return [];
     const rows = JSON.parse(raw);
+    // Giữ đánh giá cũ khi nguồn trả lời không còn trong phiên bản hiện tại.
+    if (Array.isArray(rows)) {
+      for (const row of rows) {
+        if (row && typeof row.source === 'string' && !Object.hasOwn(SOURCES, row.source)) row.source = 'unknown';
+      }
+    }
     if (!Array.isArray(rows) || rows.some((row) => !row || typeof row.answerId !== 'string'
       || !Object.hasOwn(DECISIONS, row.decision) || !Object.hasOwn(SOURCES, row.source)
       || (row.decision === 'edited' && typeof row.correction !== 'string'))) {

@@ -4,7 +4,7 @@
 - **Mã đề tài:** BTL-30
 - **Nhóm:** 30 – 3 sinh viên
 - **Loại sản phẩm:** Web frontend nhiều vai trò (nguyên mẫu), bản tin không khí qua Open-Meteo/CAMS và dữ liệu nghiệp vụ qua JSON Server / LocalStorage
-- **Trạng thái hiện tại:** Mốc 1 – Chốt đề tài, phân tích nghiệp vụ, thiết kế Figma, chuẩn bị kho mã nguồn. Đã chạy được: trang chủ (4 thẻ chặng học, mỗi chặng là một trang riêng gồm lý thuyết tương tác + kiểm tra 15 câu, kèm chatbot Trợ lý Xanh và bản tin chất lượng không khí), đăng nhập, đăng ký, trò chơi phân loại rác (kéo–thả 4 thùng, tính điểm, đồng hồ 60 giây, bảng xếp hạng trên máy).
+- **Chức năng chính:** Sinh viên học theo bốn chặng, làm bài tập và theo dõi số liệu môi trường. Giảng viên quản lý bài giảng, trạm cảm biến và chấm bài. Quản trị viên quản lý tài khoản, nội dung và cấu hình.
 
 ## Thành viên
 
@@ -20,7 +20,7 @@ Chi tiết phân công: `docs/team-assignment.md`.
 
 - Kho mã nguồn: https://github.com/caungoc0712/cse122-greenlesson-team30
 - Thiết kế Figma: https://www.figma.com/design/LC1OOwj3gXjbOKtvvtlL51/GreenLesson-%E2%80%93-Wireframe (đã mở quyền xem)
-- Bản demo: https://caungoc0712.github.io/cse122-greenlesson-team30/ (GitHub Pages, build từ `main`; chatbot dùng bộ trả lời dự phòng vì không có máy chủ Gemini)
+- Bản demo: https://caungoc0712.github.io/cse122-greenlesson-team30/ (GitHub Pages, triển khai từ `main`)
 - Video OBS giảng giải: https://drive.google.com/drive/folders/1r7ikChUlRl73l3y7j8MtVhgGtJUs3z3o
 
 ## Tài liệu
@@ -42,34 +42,55 @@ project-root/
 ├── index.html           # Trang chủ / Course Overview (màn Khách)
 ├── docs/                # tài liệu dự án
 ├── design/              # link thiết kế Figma + bộ wireframe SVG
-├── pages/               # HTML các màn con (login, register + 4 trang chặng học + trò chơi phân loại rác; các màn còn lại ở Mốc 2)
+├── pages/               # Các màn hình khách, sinh viên, giảng viên và quản trị viên
 ├── assets/
 │   ├── data/            # db.json, dữ liệu mẫu
 │   └── images/          # hình ảnh, icon
 ├── css/                 # style.css (design system), responsive.css, chatbot.css
-├── js/                  # main.js, api.js, layout.js, session.js, model.js, chatbot.js, login.js, register.js, recycle-game.js
-│   └── modules/         # tracks.js (đã có) · chart.js, aqi.js, sim.js, stepper.js (Mốc 2–3)
+├── js/                  # Logic các màn hình, API dữ liệu và Trợ lý Xanh
+│   └── modules/         # Bài học, AQI, biểu đồ và phản hồi chat
 ├── server.py            # máy chủ local cho bản tin chất lượng không khí
-├── tests/               # kiểm thử server.py
-└── .env.example         # mẫu cấu hình môi trường (tùy chọn)
+├── tests/               # Kiểm thử Python và JavaScript
+└── .env.example         # Tuỳ chọn: địa chỉ và cổng của máy chủ cục bộ
 ```
 
-## Cách chạy
+## Chạy thử
 
-### Chạy kèm máy chủ local (`server.py`)
+Chạy một trong hai lệnh dưới đây từ thư mục gốc rồi mở [trang chủ](http://127.0.0.1:4173/). Trợ lý Xanh hoạt động ngay ở cả hai cách, không cần đăng ký dịch vụ hoặc cấu hình khóa API.
 
-Chạy `python3 server.py` rồi mở `http://127.0.0.1:4173/`.
+| Cách chạy | Lệnh | Nguồn bản tin không khí |
+|---|---|---|
+| Trang tĩnh, tương tự GitHub Pages | `python3 -m http.server 4173 --bind 127.0.0.1` | Trình duyệt truy vấn Open-Meteo trực tiếp |
+| Máy chủ cục bộ | `python3 server.py` | Máy chủ lấy và lưu tạm bản tin qua `/api/air-quality` |
+
+Bạn cũng có thể mở `index.html` bằng Live Server trong VS Code. Nếu muốn dùng mock API cho dữ liệu nghiệp vụ, chạy thêm `npx json-server assets/data/db.json --port 3000`. Dùng cùng một địa chỉ và cổng khi thử lại để xem dữ liệu đã lưu trong trình duyệt.
+
+## Trợ lý Xanh
+
+Bấm **Hỏi Trợ lý Xanh** ở góc dưới bên phải trang chủ. Trợ lý nhận diện từ khoá bằng JavaScript và chọn nội dung có sẵn của GreenLesson. Câu hỏi được xử lý trên trình duyệt. Trợ lý không gửi nội dung cuộc trò chuyện đến dịch vụ bên ngoài. Những câu hỏi ngoài phạm vi hỗ trợ sẽ nhận gợi ý để hỏi lại.
+
+| Hỏi thử | Kết quả |
+|---|---|
+| AQI là gì? | Giải thích chỉ số và sáu mức chất lượng không khí. |
+| AQI mới nhất | Đọc bản tin chất lượng không khí của trang chủ, kèm thông tin về nguồn dữ liệu. |
+| Xử lý pin cũ thế nào? | Tra cứu hướng dẫn phân loại và xử lý trong cẩm nang tái chế. |
+| Cách dùng mô hình? | Hướng dẫn thay đổi các thông số mô phỏng. |
+
+Chọn **Hữu ích** để chấp nhận câu trả lời. Chọn **Chưa đúng** để sửa rồi lưu hoặc **Từ chối**. Mở **Phản hồi trên máy này** để xem số liệu. Lịch sử và phản hồi lưu trong LocalStorage của trình duyệt. Xem [quy trình bảy bước và cách kiểm tra số liệu](docs/ai-usage-report.md#7-trợ-lý-xanh-từ-câu-hỏi-đến-phản-hồi-đã-lưu).
+
+## Bản tin chất lượng không khí
 
 Bản tin chất lượng không khí dùng endpoint `/api/air-quality`, lấy US AQI, PM2.5, PM10 và NO₂ từ mô hình CAMS Global qua Open-Meteo. Hệ thống truy vấn 30 đô thị tham chiếu phân bố trên khắp Việt Nam, xếp US AQI giảm dần và hiển thị 5 thành phố cao nhất trong các đô thị có dữ liệu hợp lệ; các giá trị bằng nhau được xếp theo tên thành phố. Mỗi thành phố trong top 5 có biểu đồ và bảng US AQI gồm 12 giờ trước, giờ hiện tại và 12 giờ dự báo. Đây là phạm vi tham chiếu cố định, không phải bảng xếp hạng tuyệt đối của toàn bộ mọi thành phố Việt Nam. Máy chủ lưu kết quả 15 phút, dùng lại lần tải tốt gần nhất khi upstream gián đoạn; giao diện kiểm tra nguồn mỗi 15 phút. CAMS Global phát hành dự báo mới khoảng 12 giờ/lần; dữ liệu gốc 3 giờ được Open-Meteo nội suy về chu kỳ 1 giờ. Đây là dữ liệu mô hình khu vực có độ phân giải khoảng 45 km, không phải phép đo của trạm mặt đất. Khi chạy bản tĩnh trên GitHub Pages, trình duyệt gọi trực tiếp Open-Meteo và tự chuyển sang dữ liệu lưu/mẫu nếu mất kết nối.
 
-### Chạy frontend (Live Server)
+## Kiểm thử
 
-1. Mở thư mục dự án bằng VS Code.
-2. Cài extension **Live Server**, chuột phải `index.html` ở thư mục gốc → *Open with Live Server*.
-   Không mở HTML bằng cách nhấp đúp vì trình duyệt sẽ chặn gọi dữ liệu (lỗi `file://`).
-3. Mock API là tùy chọn: `npx json-server assets/data/db.json --port 3000`.
+Chạy các lệnh sau từ thư mục gốc, dùng Python 3 và Node.js 18 trở lên.
 
-Kiểm thử backend bằng `python3 -m unittest discover -s tests -v`.
+```sh
+python3 -m unittest discover -s tests -v
+node --test tests/*.js
+node tests/sv1-write.test.mjs
+```
 
 ## Quy ước làm việc
 

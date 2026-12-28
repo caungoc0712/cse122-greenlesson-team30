@@ -15,7 +15,7 @@
 
 Mỗi thành viên đều phải: tự làm ít nhất 1 luồng end-to-end (mockup → HTML → CSS → JS → dữ liệu → responsive → nhánh Git → PR → video OBS) và **giảng giải, làm lại được** phần mình phụ trách.
 
-> **Ghi chú thay đổi:** hạng mục trợ lý hỏi đáp (tính năng nâng cao) ban đầu giao cho SV3. SV3 làm bản chạy theo bộ quy tắc, SV2 làm song song bản chatbot gọi Gemini qua `server.py`. Nhóm chạy thử cả hai và thống nhất chọn bản của SV2; bản của SV3 đã gỡ khỏi mã nguồn. Chi tiết ghi ở `docs/ai-usage-report.md`.
+> **Trợ lý Xanh:** SV3 xây dựng mẫu hỏi đáp ban đầu. SV2 phụ trách khung chat, bộ quy tắc, tra cứu dữ liệu và ghi nhận phản hồi trên trình duyệt.
 
 ## 2. Danh sách màn hình theo người
 
@@ -48,7 +48,7 @@ Thẻ công việc (Todo) → nhánh feature/... → code → commit chuẩn →
 
 - Tệp HTML: đúng danh sách trong `docs/screen-list.md`, đặt trong `pages/`.
 - CSS: `css/style.css` (design system), `css/responsive.css`. Không CSS inline.
-- JS: `js/main.js`, `js/api.js`, `js/layout.js`, `js/model.js`, `js/chatbot.js`, `js/login.js`, `js/register.js`, `js/modules/<ten-module>.js`. Chatbot có thêm máy chủ local `server.py`.
+- JS: `js/main.js`, `js/api.js`, `js/layout.js`, `js/model.js`, `js/chatbot.js`, `js/login.js`, `js/register.js`, `js/modules/<ten-module>.js`.
 - Video OBS: `SV1-01-index.mp4`, `SV1-02-visitor-air-quality-news.mp4`, `SV2-01-teacher-dashboard.mp4`...
 
 ## 5. Nhịp làm việc

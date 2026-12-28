@@ -2,9 +2,6 @@ const GreenLessonChatbot = (() => {
   const STORAGE_KEY = 'greenlesson-chat-history-v1';
   const MAX_HISTORY = 30;
   const MAX_INPUT_LENGTH = 300;
-  const AI_HISTORY_LIMIT = 10;
-  const AI_TIMEOUT = 25000;
-  const CHAT_ENDPOINT = '/api/chat';
   const WELCOME_MESSAGE = {
     role: 'bot',
     text: 'Xin chào! Mình là Trợ lý Xanh. Mình có thể giúp bạn tìm hiểu AQI, PM2.5, COD, tái chế và cách sử dụng mô hình môi trường.',
@@ -34,11 +31,8 @@ const GreenLessonChatbot = (() => {
   let statusNode;
   let noteNode;
   let feedback;
-  const STATIC_SITE = location.protocol === 'file:' || location.hostname.endsWith('.github.io');
-  let geminiConfigured;
   let isBusy = false;
   let activeRequest = 0;
-  let activeController = null;
   let messages = loadHistory();
 
   function element(tag, className, text) {
@@ -154,7 +148,7 @@ const GreenLessonChatbot = (() => {
           // Tin cũ chưa có mã: chỉ nhận diện câu trả lời khi có câu hỏi liền trước.
           if (item.role === 'bot' && (item.answerId || history[index - 1]?.role === 'user') && !item.failed) {
             message.answerId = typeof item.answerId === 'string' && item.answerId ? item.answerId : newAnswerId();
-            message.source = ['gemini', 'live', 'local'].includes(item.source) ? item.source : 'unknown';
+            message.source = ['live', 'local'].includes(item.source) ? item.source : 'unknown';
           }
           if (item.failed) message.failed = true;
           return message;
@@ -184,7 +178,7 @@ const GreenLessonChatbot = (() => {
           '</div>' +
           '<div class="chatbot-heading">' +
             '<h2 id="chatbot-title">Trợ lý Xanh</h2>' +
-            '<p class="chatbot-status" aria-live="polite">Đang kiểm tra Gemini...</p>' +
+            '<p class="chatbot-status" aria-live="polite">Dữ liệu GreenLesson</p>' +
           '</div>' +
           '<div class="chatbot-header-actions">' +
             '<button class="chatbot-icon-button" type="button" data-chat-action="reset" aria-label="Bắt đầu cuộc trò chuyện mới" title="Cuộc trò chuyện mới">' +
@@ -205,7 +199,7 @@ const GreenLessonChatbot = (() => {
           '</button>' +
         '</form>' +
         '<details class="chatbot-stats" hidden></details>' +
-        '<p class="chatbot-note">Đang kiểm tra nguồn trả lời…</p>' +
+        '<p class="chatbot-note">Câu hỏi được xử lý ngay trên trình duyệt.</p>' +
       '</section>' +
       '<button class="chatbot-launcher" type="button" aria-expanded="false" aria-controls="chatbot-panel" aria-label="Mở Trợ lý Xanh">' +
         '<span class="chatbot-launcher-icon" aria-hidden="true">' +
@@ -332,38 +326,13 @@ const GreenLessonChatbot = (() => {
 
   function setAssistantMode(mode) {
     if (!statusNode || !noteNode) return;
-    if (mode === 'gemini') {
-      statusNode.textContent = 'Gemini · dữ liệu GreenLesson';
-      noteNode.textContent = 'Được hỗ trợ bởi Gemini. Hãy kiểm tra lại thông tin quan trọng.';
-      return;
-    }
     if (mode === 'live') {
       statusNode.textContent = 'CAMS · Open-Meteo';
       noteNode.textContent = 'Dữ liệu mô hình khu vực, không phải phép đo tại trạm mặt đất.';
       return;
     }
-    statusNode.textContent = 'Chế độ dữ liệu GreenLesson';
-    noteNode.textContent = 'Chatbot đang dùng nội dung hoặc dữ liệu dự phòng trên website.';
-  }
-
-  async function checkGeminiStatus() {
-    if (STATIC_SITE) {
-      geminiConfigured = false;
-      setAssistantMode('local');
-      return;
-    }
-    try {
-      const response = await fetch('/api/health', {
-        headers: { Accept: 'application/json' },
-        credentials: 'same-origin',
-        cache: 'no-store',
-      });
-      const data = await response.json();
-      geminiConfigured = Boolean(response.ok && data.geminiConfigured);
-    } catch {
-      geminiConfigured = false;
-    }
-    if (!activeRequest) setAssistantMode(geminiConfigured ? 'gemini' : 'local');
+    statusNode.textContent = 'Dữ liệu GreenLesson';
+    noteNode.textContent = 'Câu hỏi được xử lý ngay trên trình duyệt.';
   }
 
   function closeMobileNavigation() {
@@ -430,13 +399,12 @@ const GreenLessonChatbot = (() => {
 
   function resetConversation() {
     activeRequest += 1;
-    if (activeController) activeController.abort();
-    activeController = null;
     hideTyping();
     setBusy(false);
     messages = [WELCOME_MESSAGE];
     saveHistory();
     renderHistory();
+    setAssistantMode('local');
     input.value = '';
     input.focus();
   }
@@ -679,7 +647,7 @@ const GreenLessonChatbot = (() => {
 
     if (includesAny(question, ['ban la ai', 'giup duoc gi', 'huong dan', 'tro ly xanh'])) {
       return {
-        text: 'Mình là Trợ lý Xanh của GreenLesson. Khi máy chủ đã cấu hình, mình được Gemini hỗ trợ; các câu hỏi về AQI hiện tại được đọc từ bản tin mô hình CAMS qua Open-Meteo, còn nội dung dự phòng và cẩm nang nằm ngay trên website.',
+        text: 'Mình là Trợ lý Xanh của GreenLesson. Mình có thể giải thích chỉ số môi trường, hướng dẫn tái chế và đọc bản tin chất lượng không khí. Bạn thử hỏi “AQI mới nhất” hoặc “Xử lý pin cũ thế nào?” nhé.',
       };
     }
 
@@ -692,82 +660,21 @@ const GreenLessonChatbot = (() => {
     return new Promise((resolve) => window.setTimeout(resolve, ms));
   }
 
-  function buildAIHistory() {
-    const history = messages
-      .filter((item) => item && (item.role === 'user' || item.role === 'bot') && typeof item.text === 'string')
-      .slice(-AI_HISTORY_LIMIT)
-      .map((item) => ({
-        role: item.role === 'user' ? 'user' : 'model',
-        text: item.text.slice(0, 1200),
-      }));
-
-    while (history.length && history[0].role !== 'user') history.shift();
-    return history;
-  }
-
-  async function requestGemini(question, history, signal) {
-    const response = await fetch(CHAT_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      credentials: 'same-origin',
-      signal,
-      body: JSON.stringify({ message: question, history }),
-    });
-    const data = await response.json().catch(() => null);
-    if (!response.ok || !data || typeof data.reply !== 'string' || !data.reply.trim()) {
-      const error = new Error(
-        data && data.error && typeof data.error.message === 'string'
-          ? data.error.message
-          : 'Gemini không phản hồi.',
-      );
-      if (data && data.error && typeof data.error.code === 'string') error.code = data.error.code;
-      throw error;
-    }
-    return { text: data.reply.trim().slice(0, 1200), assistantMode: 'gemini' };
-  }
-
   async function submitMessage(value) {
     const question = String(value || '').trim().slice(0, MAX_INPUT_LENGTH);
     if (!question || isBusy) return;
 
     if (panel.hidden) openPanel();
-    const history = buildAIHistory();
     addMessage({ role: 'user', text: question });
     input.value = '';
     setBusy(true);
     showTyping();
-    const normalizedQuestion = normalize(question);
-    const asksRanking = includesAny(normalizedQuestion, ['cao nhat', 'lon nhat', 'top 5', 'xep hang', 'dan dau']);
-    const asksCurrentData = asksRanking || includesAny(normalizedQuestion, ['moi nhat', 'hien tai', 'bay gio', 'luc nay', 'hom nay', 'so lieu', 'tram', 'bao nhieu', 'xem aqi']);
-    const airDataQuestion = (asksCurrentData && includesAny(
-      normalizedQuestion,
-      ['aqi', 'pm2 5', 'pm 2 5', 'pm25', 'bui min', 'pm10', 'pm 10', 'no2', 'no 2', 'nitrogen dioxide', 'nito dioxit'],
-    )) || (asksRanking && includesAny(normalizedQuestion, ['o nhiem', 'khong khi', 'thanh pho']));
-    const codDataQuestion = asksCurrentData && normalizedQuestion.includes('cod');
     const requestId = ++activeRequest;
-    const controller = new AbortController();
-    activeController = controller;
-    const useGemini = !airDataQuestion && !codDataQuestion && geminiConfigured !== false;
-    const timer = useGemini ? window.setTimeout(() => controller.abort(), AI_TIMEOUT) : null;
-
     try {
-      const responsePromise = (useGemini
-        ? requestGemini(question, history, controller.signal).catch((error) => {
-          if (requestId !== activeRequest) throw error;
-          return getResponse(question);
-        })
-        : getResponse(question)
-      ).finally(() => {
-        if (timer) window.clearTimeout(timer);
-      });
       const typingDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 360;
-      const results = await Promise.all([responsePromise, delay(typingDelay)]);
+      const [reply] = await Promise.all([getResponse(question), delay(typingDelay)]);
       if (requestId !== activeRequest) return;
       hideTyping();
-      const reply = results[0];
       const source = reply.assistantMode || 'local';
       setAssistantMode(source);
       addMessage({ role: 'bot', text: reply.text, action: reply.action, source });
@@ -780,7 +687,6 @@ const GreenLessonChatbot = (() => {
         text: 'Mình gặp lỗi khi xử lý câu hỏi. Bạn vui lòng thử lại sau ít giây.',
       });
     } finally {
-      if (activeController === controller) activeController = null;
       if (requestId === activeRequest) {
         setBusy(false);
         if (!panel.hidden && !panel.querySelector('.chatbot-feedback-editor :focus')) input.focus();
@@ -814,7 +720,7 @@ const GreenLessonChatbot = (() => {
     if (messages.some((item) => item.answerId)) saveHistory();
     renderSuggestions();
     bindEvents();
-    checkGeminiStatus();
+    setAssistantMode('local');
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

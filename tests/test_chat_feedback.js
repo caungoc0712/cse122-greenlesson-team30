@@ -45,7 +45,7 @@ test('Bản sửa trống, giữ nguyên hoặc vượt giới hạn đều khô
 test('Cùng văn bản ở các lượt khác nhau có mã riêng, thống kê đúng nguồn', () => {
   const app = load();
   app.saveFeedback(reply, 'rejected');
-  app.saveFeedback({ ...reply, answerId: 'a2', source: 'gemini' }, 'accepted');
+  app.saveFeedback({ ...reply, answerId: 'a2', source: 'unknown' }, 'accepted');
   app.saveFeedback({ ...reply, answerId: 'a3', source: 'live' }, 'edited', 'Số liệu sửa');
   app.saveFeedback(reply, 'accepted');
   const rows = app.readFeedback();
@@ -53,7 +53,7 @@ test('Cùng văn bản ở các lượt khác nhau có mã riêng, thống kê �
   assert.equal(rows.length, 3);
   assert.equal(counts.get('local').accepted, 1);
   assert.equal(counts.get('local').rejected, 0);
-  assert.equal(counts.get('gemini').accepted, 1);
+  assert.equal(counts.get('unknown').accepted, 1);
   assert.equal(counts.get('live').edited, 1);
 });
 
@@ -69,4 +69,15 @@ test('Bộ nhớ lỗi hoặc đầy không làm mất đánh giá cũ', () => {
   values.set = () => { throw new Error('quota'); };
   assert.throws(() => app.saveFeedback(reply, 'rejected'), /quota/);
   assert.equal(app.readFeedback()[0].decision, 'accepted');
+});
+
+test('Đọc được đánh giá của nguồn cũ và cho phép tiếp tục đánh giá', () => {
+  const values = new Map();
+  const app = load(values);
+  const [row] = app.saveFeedback(reply, 'accepted');
+  values.set(key, JSON.stringify([{ ...row, source: 'previous-provider' }]));
+  const saved = app.saveFeedback({ ...reply, answerId: 'a2' }, 'rejected');
+  assert.equal(saved.length, 2);
+  assert.equal(saved[0].source, 'unknown');
+  assert.equal(saved[0].decision, 'accepted');
 });
