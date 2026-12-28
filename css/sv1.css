@@ -1215,4 +1215,220 @@
   list-style: disc;
 }
 
+/* =====================================================================
+   Màn 8a · Thẻ ghi nhớ (pages/student-flashcards.html) — SV1 chủ trì.
+   Chỉ định nghĩa phần thẻ lật và hàng tiến độ riêng; .chip / .badge /
+   .meter / .btn / .section / .state lấy từ bộ dùng chung của SV3.
+   ===================================================================== */
+
+.fc-status {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.fc-piles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.fc-meter-row {
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.fc-count {
+  color: var(--muted);
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+/* Hai mặt xếp chồng bằng grid-area nên cao độ thẻ bằng mặt dài nhất, định nghĩa không bị cắt. */
+.fc-card {
+  perspective: 1400px;
+  cursor: pointer;
+  outline-offset: 3px;
+}
+
+.fc-card:focus-visible {
+  outline: 2px solid var(--green-600);
+}
+
+.fc-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+}
+
+.fc-card.is-flipped .fc-inner {
+  transform: rotateY(180deg);
+}
+
+.fc-face {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 220px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.fc-front {
+  background: linear-gradient(160deg, var(--green-50), #ffffff 60%);
+  border-color: #bfe3cd;
+}
+
+.fc-back {
+  background: #ffffff;
+  transform: rotateY(180deg);
+}
+
+.fc-kicker {
+  margin: 0;
+  color: var(--green-700);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.fc-term {
+  margin: 0;
+  color: var(--green-900);
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.fc-turn-hint {
+  margin: auto 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.fc-def {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.fc-threshold {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--green-600);
+  border-radius: var(--radius-sm);
+  background: var(--green-50);
+  color: var(--green-900);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.fc-risk {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.fc-source {
+  margin: auto 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.fc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.fc-mark[aria-pressed="true"] {
+  border-color: var(--green-600);
+  background: var(--green-100);
+  color: var(--green-900);
+  font-weight: 600;
+}
+
+.fc-mark-again[aria-pressed="true"] {
+  border-color: #d97706;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.fc-hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.fc-hint kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.fc-review {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-review-empty {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.fc-review-item {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fc-review-item:hover {
+  border-color: var(--green-600);
+  background: var(--green-50);
+}
+
+@media (max-width: 560px) {
+  .fc-face {
+    min-height: 200px;
+    padding: 16px;
+  }
+
+  .fc-term {
+    font-size: 1.08rem;
+  }
+
+  .fc-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-inner {
+    transition: none;
+  }
+}
+
 

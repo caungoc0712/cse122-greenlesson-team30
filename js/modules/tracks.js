@@ -828,5 +828,10 @@
     updateSummary();
   }
 
+  // Mốc 3 · thẻ SV1: màn Thẻ ghi nhớ (pages/student-flashcards.html) dựng bộ thẻ lật từ đúng hai
+  // nguồn này — dải ngưỡng AQI và ngân hàng 60 câu hỏi của 4 chặng — thay vì chép số liệu sang tệp mới.
+  // Chỉ exposes dữ liệu, không đổi hành vi của trang chặng.
+  window.GreenLessonTrackBank = { BANDS: BANDS, QUIZ: QUIZ };
+
   init();
 })();

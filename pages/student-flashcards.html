@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Bộ thẻ ghi nhớ GreenLesson: lật thẻ để xem định nghĩa kèm ngưỡng an toàn, rút từ bài giảng đã xuất bản và ngân hàng 60 câu hỏi của 4 chặng học." />
+  <meta name="theme-color" content="#15803d" />
+  <title>Thẻ ghi nhớ – GreenLesson</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/sv1.css" />
+</head>
+<body class="student-page flashcards-page">
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+  <header id="app-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container app-shell">
+      <aside id="app-side" aria-label="Chức năng sinh viên"></aside>
+
+      <div class="app-main student-main">
+        <div class="state access-gate" id="access-gate" hidden></div>
+
+        <div id="page-content">
+          <p class="hero-actions">
+            <a class="btn btn-ghost btn-sm" href="student-dashboard.html">← Bảng điều khiển</a>
+            <a class="btn btn-ghost btn-sm" href="student-lesson-view.html">Bài giảng</a>
+            <a class="btn btn-ghost btn-sm" href="../index.html#lo-trinh">4 chặng học</a>
+          </p>
+
+          <section class="section student-hero">
+            <div>
+              <p class="eyebrow">Màn 8a · Vai trò: Sinh viên</p>
+              <h1 class="page-title">Thẻ ghi nhớ</h1>
+              <p class="section-sub" id="fc-meta">Đang nạp bộ thẻ từ bài giảng và ngân hàng câu hỏi…</p>
+              <p class="fc-status" id="fc-status" aria-live="polite"></p>
+            </div>
+            <p class="hero-actions">
+              <button class="btn btn-ghost btn-sm" type="button" id="fc-shuffle">Xáo trộn thẻ</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="fc-restart">Học lại bộ này</button>
+            </p>
+          </section>
+
+          <section class="section" id="fc-filter">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Chọn bộ thẻ</h2>
+                <p class="section-sub">Mặt trước là tên khái niệm, mặt sau là định nghĩa kèm ngưỡng an toàn.</p>
+              </div>
+            </div>
+            <div class="fc-piles" id="fc-piles" role="group" aria-label="Lọc thẻ theo chặng học"></div>
+            <p class="meter-row fc-meter-row">
+              <span class="meter" aria-hidden="true"><span class="meter-fill" id="fc-meter-fill"></span></span>
+              <span class="fc-count" id="fc-count" aria-live="polite">Đang tính tiến độ…</span>
+            </p>
+          </section>
+
+          <section class="section" id="fc-stage">
+            <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
+              <p class="state-title">Đang dựng bộ thẻ…</p>
+              <p class="state-text">Ghép dải ngưỡng AQI, 60 câu hỏi của 4 chặng và mục lục bài giảng đã xuất bản thành thẻ lật.</p>
+            </div>
+            <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
+              <p class="state-title">Bộ thẻ này chưa có nội dung</p>
+              <p class="state-text">Chặng học hoặc bài giảng đang chọn chưa có câu hỏi nào. Chọn bộ thẻ khác, hoặc mở lại sau khi giảng viên xuất bản bài giảng.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Nạp lại dữ liệu</button>
+            </div>
+            <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
+              <p class="state-title">Không dựng được thẻ ghi nhớ</p>
+              <p class="state-text">Module chặng học chưa nạp, hoặc trình duyệt chặn bộ nhớ cục bộ nên tiến độ học không lưu được trên máy này.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-state-retry>Thử lại</button>
+            </div>
+            <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
+              <p class="state-title">Bộ thẻ sẵn sàng</p>
+              <p class="state-text">Lật từng thẻ rồi bấm "Đã thuộc" hoặc "Cần ôn lại"; tiến độ lưu trên máy bạn.</p>
+            </div>
+
+            <div class="fc-card" id="fc-card" data-state-host tabindex="0" aria-busy="true"></div>
+
+            <div class="fc-actions">
+              <button class="btn btn-ghost" type="button" id="fc-prev">← Thẻ trước</button>
+              <button class="btn btn-primary" type="button" id="fc-flip" aria-expanded="false" aria-controls="fc-card">Lật thẻ</button>
+              <button class="btn btn-ghost" type="button" id="fc-next">Thẻ sau →</button>
+              <button class="btn btn-ghost fc-mark" type="button" id="fc-known" aria-pressed="false">Đã thuộc</button>
+              <button class="btn btn-ghost fc-mark fc-mark-again" type="button" id="fc-again" aria-pressed="false">Cần ôn lại</button>
+            </div>
+            <p class="fc-hint">
+              Phím tắt khi thẻ đang được chọn: <kbd>Space</kbd> hoặc <kbd>Enter</kbd> lật thẻ,
+              <kbd>←</kbd> <kbd>→</kbd> sang thẻ khác, <kbd>1</kbd> đã thuộc, <kbd>2</kbd> cần ôn lại.
+            </p>
+          </section>
+
+          <section class="section" id="fc-review-block">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Danh sách cần ôn lại</h2>
+                <p class="section-sub">Những thẻ bạn bấm "Cần ôn lại" trong bộ đang chọn — bấm vào thẻ để quay lại đúng thẻ đó.</p>
+              </div>
+            </div>
+            <ul class="fc-review" id="fc-review" aria-live="polite"></ul>
+          </section>
+
+          <p class="model-note">
+            Nguồn dữ liệu: nhãn và dải ngưỡng AQI lấy thẳng từ <code>js/api.js</code>
+            (<code>AQI_LEVELS</code> + <code>rangeLabel</code>), nội dung từng mức cùng ngân hàng 60 câu hỏi
+            của 4 chặng lấy từ <code>js/modules/tracks.js</code> qua <code>window.GreenLessonTrackBank</code>
+            (thang tham khảo QCVN 05:2023/BTNMT); mục lục + nội dung bài giảng đã xuất bản đọc trong
+            <code>assets/data/db.json</code>. Ngưỡng in trên mặt sau lấy từ
+            chính câu trả lời (ví dụ <em>101–150</em>, <em>trên 200</em>); thẻ nào không có số thì chỉ hiện định nghĩa.
+            Tiến độ lưu trên máy đang dùng qua <code>js/store.js</code>, không gửi lên máy chủ.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script src="../js/shell.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/modules/ui.js"></script>
+  <script src="../js/modules/access.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/modules/tracks.js"></script>
+  <script src="../js/flashcards.js"></script>
+</body>
+</html>
