@@ -46,7 +46,7 @@
             <div class="section-head">
               <div>
                 <h2 class="section-title">Làm bài theo bước</h2>
-                <p class="section-sub">Nháp tự lưu trên máy bạn; có thể quay lại sửa trước khi nộp.</p>
+                <p class="section-sub">Nháp lưu vào kho demo theo tài khoản của bạn; quay lại sửa hoặc xoá tuỳ ý trước khi nộp hẳn.</p>
               </div>
             </div>
 
@@ -80,6 +80,18 @@
               </div>
               <p class="form-message" id="stepper-message" hidden></p>
             </div>
+          </section>
+
+          <section class="section" id="ban-nhap">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Bản nháp của bạn</h2>
+                <p class="section-sub">Nháp lưu vào kho demo theo từng bài tập: mở lại để sửa, xoá trước khi nộp hẳn. Nộp xong thì nháp của bài đó tự xoá.</p>
+              </div>
+              <span class="track-chip" id="draft-chip">Đang kiểm tra kho nháp…</span>
+            </div>
+            <p class="form-message" id="draft-message" hidden aria-live="polite"></p>
+            <div id="draft-list" class="table-slot" aria-live="polite"></div>
           </section>
 
           <section class="section" id="ket-qua">

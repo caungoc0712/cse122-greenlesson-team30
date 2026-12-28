@@ -1,5 +1,6 @@
-// Màn 4 · pages/student-dashboard.html — KPI tiến độ, banner cảnh báo AQI, danh sách bài tập sắp hạn.
-// Tiến độ chặng học đọc từ LocalStorage (greenlesson-track-progress-v1 do js/modules/tracks.js ghi).
+// Màn 4 · pages/student-dashboard.html — KPI tiến độ, banner cảnh báo AQI, danh sách bài tập sắp hạn,
+// mục tiêu tuần ghi qua GLStore (users.studyGoal) và bản ghi hoạt động tổng hợp từ 4 luồng ghi của
+// sinh viên (drafts / simResults / lessonProgress / readingRequests).
 const GreenLessonDashboard = (() => {
   const api = window.GreenLessonAPI;
   const aqi = window.GreenLessonAqi;
@@ -18,6 +19,22 @@ const GreenLessonDashboard = (() => {
   const exerciseBox = document.getElementById('exercise-list');
   const lessonBox = document.getElementById('lesson-list');
   const resetBtn = document.getElementById('reset-local');
+  const goalForm = document.getElementById('goal-form');
+  const goalMsg = document.getElementById('goal-message');
+  const goalChip = document.getElementById('goal-chip');
+  const goalDetail = document.getElementById('goal-detail');
+  const goalSubmit = document.getElementById('goal-submit');
+  const minutesField = document.getElementById('g-minutes');
+  const lessonsField = document.getElementById('g-lessons');
+  const noteField = document.getElementById('g-note');
+  const activityBox = document.getElementById('activity-list');
+  const activityChip = document.getElementById('activity-chip');
+
+  // Tiến độ bài giảng lấy từ kho demo (bảng lessonProgress) thay cho LocalStorage cũ để màn 4
+  // và màn 5 nhìn cùng một số liệu. Bản cũ trên máy vẫn được đọc cộng dồn cho người học từ Mốc 2.
+  let lessonRows = [];
+  let goal = null;
+  let activity = { drafts: [], sims: [], lessons: [], requests: [] };
 
   function readJson(key) {
     try {
@@ -40,8 +57,27 @@ const GreenLessonDashboard = (() => {
     };
   }
 
+  // Bảng tiến độ trong kho demo là nguồn chính; dấu tích cũ trên máy (Mốc 2) chỉ cộng thêm cho
+  // người học đã đánh dấu trước khi có bảng lessonProgress, không xoá dữ liệu cũ của họ.
   function doneLessons() {
-    return readJson(LESSON_DONE_KEY);
+    const map = {};
+    lessonRows.forEach((row) => {
+      if (row && row.lessonId) map[row.lessonId] = row;
+    });
+    const legacy = readJson(LESSON_DONE_KEY);
+    Object.keys(legacy).forEach((id) => {
+      if (legacy[id] && !map[id]) map[id] = { lessonId: id, done: true, read: [], readCount: 0, total: 0, legacy: true };
+    });
+    return map;
+  }
+
+  function lessonsCompleted() {
+    const map = doneLessons();
+    return Object.keys(map).filter((id) => map[id].done).length;
+  }
+
+  function activityTotal() {
+    return activity.drafts.length + activity.sims.length + activity.lessons.length + activity.requests.length;
   }
 
   function kpiCard(value, label, note, tone) {
@@ -65,9 +101,11 @@ const GreenLessonDashboard = (() => {
       return new Date(exercise.dueAt).getTime() - Date.now() < 10 * 24 * 3600 * 1000;
     }).length;
     kpiBox.append(
-      kpiCard(progress.percent + '%', 'Tiến độ học', 'Đã hoàn thành ' + progress.doneTracks + '/' + progress.totalTracks + ' chặng · ' + Object.keys(doneLessons()).length + ' bài giảng'),
+      kpiCard(progress.percent + '%', 'Tiến độ học', 'Đã hoàn thành ' + progress.doneTracks + '/' + progress.totalTracks + ' chặng · ' + lessonsCompleted() + ' bài giảng'),
       kpiCard(avg, 'Điểm bài tập trung bình', graded.length ? graded.length + ' bài đã chấm' : 'Chưa có bài nào được chấm', graded.length ? 'ok' : 'muted'),
       kpiCard(String(dueSoon), 'Bài tập còn hạn nộp', 'Tính cả bài Nháp và Bị trả lại', dueSoon ? 'warn' : 'muted'),
+      kpiCard(String(activityTotal()), 'Bản ghi của bạn', activity.drafts.length + ' nháp · ' + activity.sims.length + ' vòng mô phỏng · ' +
+        activity.lessons.length + ' tiến độ bài · ' + activity.requests.length + ' điểm đo gửi', activityTotal() ? 'ok' : 'muted'),
     );
   }
 
@@ -180,28 +218,199 @@ const GreenLessonDashboard = (() => {
       const link = ui.el('a', 'btn btn-ghost btn-sm', 'Đọc bài giảng');
       link.href = 'student-lesson-view.html?lessonId=' + encodeURIComponent(lesson.id);
       foot.append(link);
-      if (done[lesson.id]) foot.append(ui.el('span', 'badge badge-tot', '✓ Đã hoàn thành'));
+      const row = done[lesson.id];
+      if (row && row.done) foot.append(ui.el('span', 'badge badge-tot', '✓ Đã hoàn thành'));
+      else if (row) {
+        foot.append(ui.el('span', 'badge badge-tb', 'Đang đọc ' + (row.readCount || 0) + '/' + (row.total || lesson.sections || 0) + ' mục'));
+        if (row.quiz && row.quiz.total) foot.append(ui.el('span', 'badge badge-kem', 'Quiz ' + row.quiz.correct + '/' + row.quiz.total));
+      }
       card.appendChild(foot);
       lessonBox.appendChild(card);
     });
   }
 
+  /* ---------- Mốc 3 · mục tiêu tuần và bản ghi hoạt động (màn 4 ghi thật xuống kho demo) ---------- */
+
+  function stamp(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('vi-VN');
+  }
+
+  function paintGoal() {
+    if (goalChip) {
+      goalChip.textContent = goal ? goal.weeklyMinutes + ' phút · ' + goal.lessons + ' bài/tuần' : 'Chưa đặt mục tiêu';
+      goalChip.classList.toggle('is-done', Boolean(goal));
+    }
+    if (goalDetail) {
+      if (!goal) {
+        goalDetail.textContent = 'Bạn chưa đặt mục tiêu tuần. Điền số phút học và số bài giảng muốn xong rồi bấm "Lưu mục tiêu".';
+      } else {
+        const done = lessonsCompleted();
+        const percent = goal.lessons ? Math.round((Math.min(done, goal.lessons) / goal.lessons) * 100) : 0;
+        goalDetail.textContent = 'Lưu lúc ' + stamp(goal.updatedAt) + ' bởi ' + (goal.updatedBy || user.name) +
+          (goal.note ? ' · ghi chú: "' + goal.note + '"' : '') +
+          ' · Đã xong ' + done + '/' + goal.lessons + ' bài giảng (' + percent + '%), dự kiến ' + goal.weeklyMinutes + ' phút học/tuần.';
+      }
+    }
+    if (minutesField && goal) {
+      minutesField.value = String(goal.weeklyMinutes);
+      if (lessonsField) lessonsField.value = String(goal.lessons);
+      if (noteField) noteField.value = goal.note || '';
+    }
+  }
+
+  function showGoalErrors(errors) {
+    [[minutesField, 'weeklyMinutes'], [lessonsField, 'lessons'], [noteField, 'note']].forEach((pair) => {
+      if (pair[0]) ui.setFieldError(pair[0], errors[pair[1]] || '');
+    });
+  }
+
+  async function onGoalSubmit(event) {
+    event.preventDefault();
+    if (!goalForm) return;
+    ui.resetForm(goalForm);
+    ui.message(goalMsg, '', '');
+    const payload = {
+      userId: user.id,
+      weeklyMinutes: minutesField ? minutesField.value : '',
+      lessons: lessonsField ? lessonsField.value : '',
+      note: noteField ? noteField.value : '',
+    };
+    const check = api.validateStudyGoal(payload);
+    if (!check.ok) {
+      showGoalErrors(check.errors);
+      ui.message(goalMsg, 'error', 'Mục tiêu chưa hợp lệ: 15–600 phút mỗi tuần, 1–10 bài giảng, ghi chú dưới 120 ký tự.');
+      const focusMap = { weeklyMinutes: minutesField, lessons: lessonsField, note: noteField };
+      const first = Object.keys(check.errors)[0];
+      if (focusMap[first]) focusMap[first].focus();
+      return;
+    }
+    goalSubmit.disabled = true;
+    goalSubmit.setAttribute('aria-busy', 'true');
+    try {
+      goal = await api.saveStudyGoal(payload);
+      paintGoal();
+      ui.message(goalMsg, 'success', 'Đã lưu mục tiêu ' + goal.weeklyMinutes + ' phút và ' + goal.lessons +
+        ' bài giảng cho tuần này vào tài khoản của bạn.');
+      if (window.GLShell && window.GLShell.toast) window.GLShell.toast('Đã lưu mục tiêu tuần.');
+      if (window.GLPageState) window.GLPageState.flash('success');
+    } catch (error) {
+      if (error && error.errors) showGoalErrors(error.errors);
+      ui.message(goalMsg, 'error', error && error.message ? error.message : 'Không lưu được mục tiêu.');
+    } finally {
+      goalSubmit.disabled = false;
+      goalSubmit.removeAttribute('aria-busy');
+    }
+  }
+
+  function activityRows() {
+    const rows = [];
+    activity.drafts.forEach((row) => rows.push({
+      at: row.updatedAt, kind: 'Nháp bài tập', tone: 'tb',
+      what: (row.filled || 0) + ' ô có nội dung · ' + (row.chars || 0) + ' ký tự · đang ở bước ' + ((row.step || 0) + 1),
+      link: 'student-exercise-do.html?exerciseId=' + encodeURIComponent(row.exerciseId),
+      action: 'Sửa / xoá',
+    }));
+    activity.sims.forEach((row) => rows.push({
+      at: row.at, kind: 'Vòng mô phỏng', tone: 'tot',
+      what: row.score + ' điểm · đúng ' + row.correct + '/' + row.roundSize + ' món · chính xác ' + row.accuracy + '%',
+      link: 'student-recycle-sim.html', action: 'Chơi lại',
+    }));
+    activity.lessons.forEach((row) => rows.push({
+      at: row.updatedAt, kind: row.done ? 'Hoàn thành bài giảng' : 'Tiến độ bài giảng', tone: row.done ? 'tot' : 'kem',
+      what: 'đọc ' + (row.readCount || 0) + '/' + (row.total || 0) + ' mục' +
+        (row.quiz && row.quiz.total ? ' · quiz ' + row.quiz.correct + '/' + row.quiz.total : ''),
+      link: 'student-lesson-view.html?lessonId=' + encodeURIComponent(row.lessonId), action: 'Đọc tiếp',
+    }));
+    activity.requests.forEach((row) => rows.push({
+      at: row.updatedAt || row.createdAt,
+      kind: 'Điểm đo · ' + (row.status || 'Chờ duyệt'),
+      tone: row.status === 'Đã duyệt' ? 'tot' : (row.status === 'Từ chối' ? 'xau' : 'tb'),
+      what: (row.station || row.sensorId) + ' · AQI ' + row.aqi + ' · đo lúc ' + stamp(row.time),
+      link: 'student-sensor-dashboard.html', action: 'Xem hàng đợi',
+    }));
+    return rows.sort((a, b) => new Date(b.at) - new Date(a.at));
+  }
+
+  function renderActivity() {
+    if (!activityBox) return;
+    ui.clear(activityBox);
+    const rows = activityRows();
+    if (activityChip) {
+      activityChip.textContent = rows.length ? rows.length + ' bản ghi trên máy này' : 'Chưa có bản ghi nào';
+      activityChip.classList.toggle('is-done', rows.length > 0);
+    }
+    if (!rows.length) {
+      ui.empty(activityBox, 'Chưa có hoạt động nào được lưu',
+        'Lưu nháp bài tập, chơi mô phỏng, đánh dấu bài giảng hoặc gửi điểm đo thì bản ghi xuất hiện ở đây.', {
+        actionLabel: 'Mở bài giảng đầu tiên',
+        onAction: () => { location.href = 'student-lesson-view.html?lessonId=l1'; },
+      });
+      return;
+    }
+    const wrap = ui.el('div', 'table-scroll');
+    const table = ui.el('table', 'data-table mini-table');
+    const head = ui.el('tr');
+    ['Bản ghi', 'Nội dung đã lưu', 'Cập nhật lúc', 'Mở'].forEach((label) => head.appendChild(ui.el('th', null, label)));
+    const thead = ui.el('thead');
+    thead.appendChild(head);
+    const body = ui.el('tbody');
+    rows.slice(0, 12).forEach((row) => {
+      const tr = ui.el('tr');
+      const kind = ui.el('td');
+      kind.appendChild(ui.el('span', 'badge badge-' + row.tone, row.kind));
+      const cell = ui.el('td');
+      const link = ui.el('a', 'btn btn-ghost btn-sm', row.action);
+      link.href = row.link;
+      cell.appendChild(link);
+      tr.append(kind, ui.el('td', null, row.what), ui.el('td', null, stamp(row.at)), cell);
+      body.appendChild(tr);
+    });
+    table.append(thead, body);
+    wrap.appendChild(table);
+    activityBox.appendChild(wrap);
+    if (rows.length > 12) {
+      activityBox.appendChild(ui.el('p', 'meta-note', 'Đang hiển thị 12 bản ghi gần nhất / ' + rows.length + ' bản ghi của ' + (user.name || user.id) + '.'));
+    }
+  }
+
+  // Bốn luồng ghi của sinh viên gom về một chỗ; lỗi từng bảng không được làm hỏng cả màn hình.
+  async function loadActivity() {
+    const [drafts, sims, lessons, requests] = await Promise.all([
+      api.getDrafts(user.id).catch(() => []),
+      api.getSimResults(user.id, 20).catch(() => []),
+      api.getLessonProgress(user.id).catch(() => []),
+      api.getReadingRequests(user.id).catch(() => []),
+    ]);
+    activity = { drafts: drafts, sims: sims, lessons: lessons, requests: requests };
+    lessonRows = lessons;
+    renderActivity();
+  }
+
   async function load() {
     if (window.GLPageState) window.GLPageState.show('loading');
-    ui.loading(kpiBox, 3);
+    ui.loading(kpiBox, 4);
     ui.loading(bannerBox, 1, 'row');
     ui.loading(exerciseBox, 3, 'row');
     ui.loading(lessonBox, 2);
+    if (activityBox) ui.loading(activityBox, 3, 'row');
     const name = document.getElementById('student-greeting');
     if (name) name.textContent = 'Chào ' + user.name + ', hôm nay bạn học gì?';
     try {
       const data = await Promise.all([
         api.getStations(),
-        api.getExercises({ status: 'Đã xuất bản' }),
+        api.getExercises({ includeClosed: true }),
         api.getSubmissions({ userId: user.id }),
         api.getPublishedLessons(),
+        api.getStudyGoal(user.id).catch(() => null),
       ]);
+      goal = data[4];
+      // Bài Nháp của giảng viên không xuất hiện ở màn sinh viên; 'Đang mở' (kho cũ) và
+      // 'Đã xuất bản' (kho mới của SV2) đều được tính để máy chưa seed lại không trống danh sách.
+      data[1] = data[1].filter((row) => row.status !== 'Nháp');
+      await loadActivity();
       if (greeting) greeting.textContent = 'Chào ' + user.name + ', hôm nay bạn học gì?';
+      paintGoal();
       renderBanner(data[0]);
       renderKpi(data[1], data[2]);
       renderExercises(data[1], data[2]);
@@ -212,15 +421,27 @@ const GreenLessonDashboard = (() => {
       const message = error && error.message ? error.message : 'Không tải được dữ liệu học tập.';
       ui.error(exerciseBox, message, load);
       ui.error(lessonBox, message, load);
+      if (activityBox) ui.error(activityBox, message, load);
       ui.clear(kpiBox);
       ui.clear(bannerBox);
+      ui.message(goalMsg, 'error', message);
     }
+  }
+
+  if (goalForm) goalForm.addEventListener('submit', onGoalSubmit);
+  if ([minutesField, lessonsField, noteField].every(Boolean)) {
+    [minutesField, lessonsField, noteField].forEach((input) => {
+      input.addEventListener('input', () => ui.setFieldError(input, ''));
+    });
   }
 
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
-      if (!window.confirm('Xóa số liệu và bản nháp SV1 đã tạo trên máy bạn?')) return;
+      if (!window.confirm('Xóa số liệu mẫu và toàn bộ bản ghi SV1 đã tạo trên máy bạn (nháp, điểm mô phỏng, tiến độ bài, điểm đo gửi, mục tiêu tuần)?')) return;
       api.resetLocalData();
+      goal = null;
+      activity = { drafts: [], sims: [], lessons: [], requests: [] };
+      lessonRows = [];
       load();
       if (window.GLPageState) window.GLPageState.flash('success');
     });
@@ -261,7 +482,11 @@ const GreenLessonDashboard = (() => {
     showState(demoState);
   }
 
-  return { reload: load };
+  return {
+    reload: load,
+    goal: () => goal,
+    activity: () => ({ counts: { drafts: activity.drafts.length, sims: activity.sims.length, lessons: activity.lessons.length, requests: activity.requests.length }, rows: activityRows() }),
+  };
 })();
 
 window.GreenLessonDashboard = GreenLessonDashboard;

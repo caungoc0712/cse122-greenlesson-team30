@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Bảng điều khiển sinh viên GreenLesson: tiến độ học, điểm bài tập, cảnh báo AQI theo ngưỡng và danh sách bài sắp tới hạn." />
+  <meta name="description" content="Bảng điều khiển sinh viên GreenLesson: tiến độ học, điểm bài tập, mục tiêu tuần lưu vào kho demo, bản ghi hoạt động và cảnh báo AQI theo ngưỡng." />
   <meta name="theme-color" content="#15803d" />
   <title>Bảng điều khiển sinh viên – GreenLesson</title>
   <link rel="stylesheet" href="../css/style.css" />
@@ -33,7 +33,7 @@
               <p class="eyebrow">Màn 4 · Vai trò: Sinh viên</p>
               <h1 class="page-title" id="student-greeting">Chào bạn</h1>
               <p class="section-sub">
-                Tóm tắt hôm nay: tiến độ học, điểm bài tập, cảnh báo chất lượng không khí và các bài sắp tới hạn.
+                Tóm tắt hôm nay: tiến độ học, mục tiêu tuần, điểm bài tập, cảnh báo chất lượng không khí và các bài sắp tới hạn.
               </p>
             </div>
             <p class="hero-actions">
@@ -50,11 +50,59 @@
             <div class="section-head">
               <div>
                 <h2 class="section-title">Chỉ số hôm nay</h2>
-                <p class="section-sub">Tính từ tiến độ chặng học, bài tập đã chấm và số liệu cảm biến mới nhất.</p>
+                <p class="section-sub">Tính từ tiến độ chặng học, bài tập đã chấm, số liệu cảm biến mới nhất và các bản ghi bạn đã lưu.</p>
               </div>
               <button class="btn btn-ghost btn-sm" type="button" id="reset-local">Khôi phục dữ liệu mẫu</button>
             </div>
             <div class="kpi-grid" id="kpi-cards" aria-live="polite" aria-busy="true"></div>
+          </section>
+
+          <section class="section" id="muc-tieu">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Mục tiêu tuần của bạn</h2>
+                <p class="section-sub">Đặt số phút học và số bài giảng muốn xong trong tuần. Mục tiêu lưu vào chính tài khoản của bạn trong kho demo.</p>
+              </div>
+              <span class="track-chip" id="goal-chip">Đang đọc mục tiêu…</span>
+            </div>
+            <div class="form-card">
+              <form id="goal-form" novalidate>
+                <div class="field">
+                  <label for="g-minutes">Phút học mỗi tuần (15–600)</label>
+                  <input id="g-minutes" name="weeklyMinutes" type="number" min="15" max="600" step="5" inputmode="numeric"
+                         placeholder="Ví dụ 120" required aria-describedby="ge-minutes" />
+                  <p class="field-error" id="ge-minutes"></p>
+                </div>
+                <div class="field">
+                  <label for="g-lessons">Số bài giảng muốn xong (1–10)</label>
+                  <input id="g-lessons" name="lessons" type="number" min="1" max="10" step="1" inputmode="numeric"
+                         placeholder="Ví dụ 2" required aria-describedby="ge-lessons" />
+                  <p class="field-error" id="ge-lessons"></p>
+                </div>
+                <div class="field">
+                  <label for="g-note">Ghi chú (tuỳ chọn, tối đa 120 ký tự)</label>
+                  <input id="g-note" name="note" type="text" maxlength="120"
+                         placeholder="Ví dụ: xong chặng Không khí trước thứ Sáu" aria-describedby="ge-note" />
+                  <p class="field-error" id="ge-note"></p>
+                </div>
+                <p class="form-message" id="goal-message" hidden aria-live="polite"></p>
+                <p class="form-actions">
+                  <button class="btn btn-primary" type="submit" id="goal-submit">Lưu mục tiêu</button>
+                </p>
+              </form>
+              <p class="meta-note" id="goal-detail"></p>
+            </div>
+          </section>
+
+          <section class="section" id="hoat-dong">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Bản ghi hoạt động của bạn</h2>
+                <p class="section-sub">Những gì bạn ghi xuống kho demo từ các màn sinh viên tập trung ở đây: nháp bài tập, kết quả mô phỏng, tiến độ bài giảng, điểm đo gửi chờ duyệt.</p>
+              </div>
+              <span class="track-chip" id="activity-chip">Đang đọc bản ghi…</span>
+            </div>
+            <div id="activity-list" class="table-slot" aria-live="polite"></div>
           </section>
 
           <section class="section" id="bai-tap">
@@ -71,7 +119,7 @@
             <div class="section-head">
               <div>
                 <h2 class="section-title">Bài giảng và điểm</h2>
-                <p class="section-sub">Bài giảng đã xuất bản kèm trạng thái hoàn thành của bạn.</p>
+                <p class="section-sub">Bài giảng đã xuất bản kèm tiến độ đọc mục và điểm quiz của bạn lưu trong kho demo.</p>
               </div>
             </div>
             <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>

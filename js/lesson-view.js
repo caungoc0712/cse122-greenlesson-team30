@@ -1,5 +1,5 @@
 // Màn 5 · pages/student-lesson-view.html — mục lục cuộn + theo dõi mục đang đọc, nội dung từ API,
-// đánh dấu hoàn thành (LocalStorage) và quiz nhanh có phản hồi tức thì.
+// tiến độ học theo từng mục lưu qua GLStore (bảng lessonProgress) và quiz nhanh có phản hồi tức thì.
 const GreenLessonView = (() => {
   const api = window.GreenLessonAPI;
   const aqi = window.GreenLessonAqi;
@@ -10,8 +10,9 @@ const GreenLessonView = (() => {
   const user = access ? access.require({ roles: ['student'], returnTo: 'student-lesson-view.html' }) : { id: 'u3' };
   if (!user) return null;
 
-  const DONE_KEY = 'greenlesson-lesson-done-v1';
-  const READ_KEY = 'greenlesson-lesson-read-v1';
+  // Mốc 3: tiến độ ghi vào GLStore. Hai key cũ chỉ được ĐỌC một lần để di trú máy đã học trước đó.
+  const LEGACY_DONE_KEY = 'greenlesson-lesson-done-v1';
+  const LEGACY_READ_KEY = 'greenlesson-lesson-read-v1';
   const params = new URLSearchParams(location.search);
   const lessonId = params.get('lessonId') || 'l1';
 
@@ -23,14 +24,17 @@ const GreenLessonView = (() => {
   const switchBox = document.getElementById('lesson-switch');
   const doneBtn = document.getElementById('mark-done');
   const statusBox = document.getElementById('lesson-status');
+  const progressMsg = document.getElementById('progress-message');
 
   let lesson = null;
   let observer = null;
   let scrollBound = false;
   let ticking = false;
   let lastScan = 0;
+  let rows = {};
+  let saveTimer = null;
 
-  function readJson(key) {
+  function readLegacy(key) {
     try {
       return JSON.parse(localStorage.getItem(key) || '{}') || {};
     } catch (error) {
@@ -38,36 +42,99 @@ const GreenLessonView = (() => {
     }
   }
 
-  function writeJson(key, value) {
+  function noteProgress(text, kind) {
+    ui.message(progressMsg, kind || '', text);
+  }
+
+  function current() {
+    return rows[lessonId] || { read: [], readCount: 0, done: false, quiz: null, completedAt: null };
+  }
+
+  function readMap(id) {
+    const map = {};
+    ((rows[id] || current()).read || []).forEach(function (sectionId) { map[sectionId] = true; });
+    return map;
+  }
+
+  function progressDone(id) {
+    if (rows[id]) return Boolean(rows[id].done);
+    return Boolean(readLegacy(LEGACY_DONE_KEY)[id]);
+  }
+
+  // Đọc tiến độ từ kho, nếu máy này chỉ có dữ liệu cũ (LocalStorage riêng của trang) thì đẩy lên một lần.
+  async function loadProgress() {
+    rows = {};
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      const list = await api.getLessonProgress(user.id);
+      (list || []).forEach(function (row) { rows[row.lessonId] = row; });
     } catch (error) {
-      // Bộ nhớ bị chặn thì tiến độ chỉ giữ trong phiên.
+      rows = {};
+    }
+    if (rows[lessonId]) return;
+    const oldRead = readLegacy(LEGACY_READ_KEY)[lessonId] || {};
+    const oldDone = readLegacy(LEGACY_DONE_KEY)[lessonId];
+    const readIds = Object.keys(oldRead).filter(function (id) { return oldRead[id]; });
+    if (!readIds.length && !oldDone) return;
+    try {
+      const migrated = await api.saveLessonProgress({
+        userId: user.id,
+        lessonId: lessonId,
+        read: readIds,
+        total: lesson ? lesson.sections.length : readIds.length,
+        quiz: null,
+        done: Boolean(oldDone) && readIds.length > 0,
+        completedAt: oldDone && oldDone.at ? oldDone.at : null,
+      });
+      if (migrated) rows[lessonId] = migrated;
+    } catch (error) {
+      // Dữ liệu cũ không còn hợp lệ theo luật mới (ví dụ chưa đọc mục nào) thì bỏ, tiến độ mới vẫn lưu bình thường.
     }
   }
 
-  function doneMap() {
-    return readJson(DONE_KEY);
+  async function persist(reason) {
+    if (!lesson) return false;
+    const row = current();
+    try {
+      const saved = await api.saveLessonProgress({
+        userId: user.id,
+        lessonId: lessonId,
+        read: row.read || [],
+        total: lesson.sections.length,
+        quiz: row.quiz || null,
+        done: Boolean(row.done),
+        completedAt: row.completedAt || null,
+      });
+      rows[lessonId] = saved;
+      if (reason === 'read') {
+        noteProgress('Đã lưu tiến độ ' + saved.readCount + '/' + lesson.sections.length + ' mục lúc ' +
+          new Date().toLocaleTimeString('vi-VN') + '.', 'success');
+      }
+      return true;
+    } catch (error) {
+      noteProgress(error && error.message ? error.message : 'Không lưu được tiến độ học.', 'error');
+      return false;
+    }
   }
 
-  function readMap() {
-    return readJson(READ_KEY)[lessonId] || {};
+  // Cuộn trang quét nhiều mục liên tiếp -> gộp thành một lần ghi để không bóp cổ LocalStorage.
+  function queueSave() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      saveTimer = null;
+      persist('read');
+    }, 500);
   }
 
   function markSectionsRead(sectionIds) {
-    const all = readJson(READ_KEY);
-    const mine = all[lessonId] || (all[lessonId] = {});
-    let changed = false;
-    sectionIds.forEach((sectionId) => {
-      if (!mine[sectionId]) {
-        mine[sectionId] = true;
-        changed = true;
-      }
-    });
-    if (!changed) return;
-    writeJson(READ_KEY, all);
+    const have = readMap(lessonId);
+    const added = sectionIds.filter((sectionId) => sectionId && !have[sectionId]);
+    if (!added.length) return;
+    added.forEach((sectionId) => { have[sectionId] = true; });
+    const read = Object.keys(have);
+    rows[lessonId] = Object.assign({}, current(), { read: read, readCount: read.length });
     syncToc();
     syncDoneButton();
+    queueSave();
   }
 
   function markSectionRead(sectionId) {
@@ -76,15 +143,17 @@ const GreenLessonView = (() => {
 
   function syncDoneButton() {
     if (!doneBtn) return;
-    const done = Boolean(doneMap()[lessonId]);
-    doneBtn.textContent = done ? '✓ Đã hoàn thành bài giảng' : 'Đánh dấu hoàn thành';
-    doneBtn.setAttribute('aria-pressed', String(done));
-    doneBtn.classList.toggle('is-done', done);
+    const row = current();
+    doneBtn.textContent = row.done ? '✓ Đã hoàn thành bài giảng' : 'Đánh dấu hoàn thành';
+    doneBtn.setAttribute('aria-pressed', String(Boolean(row.done)));
+    doneBtn.classList.toggle('is-done', Boolean(row.done));
     if (statusBox) {
-      const read = Object.keys(readMap()).length;
+      const read = (row.read || []).length;
       const total = lesson ? lesson.sections.length : 0;
-      statusBox.textContent = (done ? 'Bài giảng đã hoàn thành. ' : 'Chưa hoàn thành. ') +
-        'Đã đọc ' + read + '/' + total + ' mục · ' + (lesson && lesson.updatedAt ? 'cập nhật ' + aqi.formatDay(lesson.updatedAt) : 'chưa có mốc cập nhật');
+      const quiz = row.quiz ? ' · quiz ' + row.quiz.correct + '/' + row.quiz.total : '';
+      statusBox.textContent = (row.done ? 'Bài giảng đã hoàn thành. ' : 'Chưa hoàn thành. ') +
+        'Đã đọc ' + read + '/' + total + ' mục' + quiz + ' · ' +
+        (lesson && lesson.updatedAt ? 'cập nhật ' + aqi.formatDay(lesson.updatedAt) : 'chưa có mốc cập nhật');
     }
   }
 
@@ -257,6 +326,21 @@ const GreenLessonView = (() => {
       score.textContent = answered.length
         ? 'Quiz nhanh: đúng ' + right.length + '/' + questions.length + ' câu' + (right.length === questions.length ? ' · xuất sắc, bạn có thể mở bài tập liên quan.' : '')
         : '';
+      if (!answered.length) return;
+      if (answered.length < questions.length) {
+        // Chưa chọn đủ đáp án thì chỉ nhắc, không lưu kết quả quiz vào tiến độ.
+        noteProgress('Quiz chưa làm xong: còn ' + (questions.length - answered.length) + ' câu chưa chọn đáp án.', 'error');
+        return;
+      }
+      rows[lessonId] = Object.assign({}, current(), {
+        quiz: { correct: right.length, total: questions.length, at: new Date().toISOString() },
+      });
+      persist('quiet').then(function (saved) {
+        if (!saved) return;
+        noteProgress('Đã lưu kết quả quiz ' + right.length + '/' + questions.length + ' vào tiến độ học của bạn.', 'success');
+        syncDoneButton();
+        if (window.GLShell && window.GLShell.toast) window.GLShell.toast('Đã lưu kết quả quiz.');
+      });
     }
   }
 
@@ -266,7 +350,7 @@ const GreenLessonView = (() => {
     lessons.forEach((item) => {
       const link = ui.el('a', 'lesson-switch-item' + (item.id === lessonId ? ' is-current' : ''), item.title);
       link.href = 'student-lesson-view.html?lessonId=' + encodeURIComponent(item.id);
-      const done = Boolean(doneMap()[item.id]);
+      const done = progressDone(item.id);
       if (done) link.appendChild(ui.el('span', 'badge badge-tot', '✓'));
       switchBox.appendChild(link);
     });
@@ -278,8 +362,9 @@ const GreenLessonView = (() => {
     if (quizBox) ui.loading(quizBox, 2, 'row');
     try {
       const lessons = await api.getPublishedLessons();
-      lesson = lessons.find((row) => row.id === lessonId);
+      lesson = lessons.find((row) => row.id === lessonId) || null;
       if (!lesson) throw new Error('Bài giảng chưa xuất bản hoặc đã lưu trữ.');
+      await loadProgress();
       if (titleBox) titleBox.textContent = lesson.title;
       if (metaBox) {
         metaBox.textContent = lesson.topic + ' · ' + (lesson.minutes || '—') + ' phút · ' +
@@ -305,13 +390,34 @@ const GreenLessonView = (() => {
   }
 
   if (doneBtn) {
-    doneBtn.addEventListener('click', () => {
-      const map = doneMap();
-      if (map[lessonId]) delete map[lessonId];
-      else map[lessonId] = { at: new Date().toISOString(), userId: user.id };
-      writeJson(DONE_KEY, map);
+    doneBtn.addEventListener('click', async () => {
+      const row = current();
+      const nextDone = !row.done;
+      const finishedQuiz = row.quiz && row.quiz.total && row.quiz.correct >= row.quiz.total;
+      if (nextDone && !(row.read || []).length && !finishedQuiz) {
+        noteProgress('Chưa thể đánh dấu hoàn thành: mới đọc ' + (row.read || []).length + '/' +
+          (lesson ? lesson.sections.length : 0) + ' mục và chưa làm hết quiz.', 'error');
+        doneBtn.focus();
+        return;
+      }
+      doneBtn.disabled = true;
+      rows[lessonId] = Object.assign({}, row, {
+        done: nextDone,
+        completedAt: nextDone ? new Date().toISOString() : null,
+      });
       syncDoneButton();
-      if (window.GLPageState) window.GLPageState.flash('success');
+      const saved = await persist(nextDone ? 'done' : 'quiet');
+      doneBtn.disabled = false;
+      if (!saved) {
+        rows[lessonId] = Object.assign({}, row);
+        syncDoneButton();
+        return;
+      }
+      noteProgress(nextDone
+        ? 'Đã đánh dấu hoàn thành bài giảng lúc ' + new Date().toLocaleTimeString('vi-VN') + '.'
+        : 'Đã bỏ đánh dấu hoàn thành.', 'success');
+      if (window.GLShell && window.GLShell.toast) window.GLShell.toast(nextDone ? 'Đã lưu tiến độ hoàn thành.' : 'Đã bỏ đánh dấu hoàn thành.');
+      if (nextDone && window.GLPageState) window.GLPageState.flash('success');
     });
   }
 
@@ -350,7 +456,11 @@ const GreenLessonView = (() => {
     showState(demoState);
   }
 
-  return { reload: load };
+  return {
+    reload: load,
+    progress: () => rows[lessonId] || null,
+    flush: () => persist('quiet'),
+  };
 })();
 
 window.GreenLessonView = GreenLessonView;

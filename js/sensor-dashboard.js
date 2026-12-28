@@ -1,5 +1,6 @@
 // Màn 6 · pages/student-sensor-dashboard.html — KPI, biểu đồ Canvas có dải ngưỡng + tooltip,
-// lọc trạm/khoảng thời gian, bảng số liệu và form thêm–sửa số liệu có kiểm tra dữ liệu.
+// lọc trạm/khoảng thời gian, bảng số liệu, form thêm–sửa số liệu cho giảng viên, và nghiệp vụ ghi
+// của sinh viên: gửi điểm đo tự đo (bảng readingRequests) cho giảng viên duyệt rồi mới vào readings.
 const GreenLessonSensorDashboard = (() => {
   const api = window.GreenLessonAPI;
   const aqi = window.GreenLessonAqi;
@@ -40,12 +41,35 @@ const GreenLessonSensorDashboard = (() => {
   const codField = document.getElementById('f-cod');
   const submitBtn = document.getElementById('reading-submit');
   const cancelBtn = document.getElementById('reading-cancel');
+  // Khối "gửi điểm đo chờ duyệt" (sinh viên) và "hàng đợi duyệt" (giảng viên / quản trị viên).
+  const reqSection = document.getElementById('gui-diem-do');
+  const reqForm = document.getElementById('request-form');
+  const reqFormTitle = document.getElementById('request-form-title');
+  const reqMsg = document.getElementById('request-message');
+  const reqChip = document.getElementById('request-chip');
+  const reqBox = document.getElementById('request-list');
+  const reqSubmit = document.getElementById('request-submit');
+  const reqCancel = document.getElementById('request-cancel');
+  const rStation = document.getElementById('r-sensorId');
+  const rTime = document.getElementById('r-time');
+  const rAqi = document.getElementById('r-aqi');
+  const rPm = document.getElementById('r-pm25');
+  const rCod = document.getElementById('r-cod');
+  const rNote = document.getElementById('r-note');
+  const rNoteCount = document.getElementById('count-note');
+  const reviewSection = document.getElementById('duyet-diem-do');
+  const reviewBox = document.getElementById('review-list');
+  const reviewChip = document.getElementById('review-chip');
+  const reviewMsg = document.getElementById('review-message');
 
   let stations = [];
   let readings = [];
   let chart = null;
   let editing = null;
   let activeQuick = '72h';
+  let requests = [];
+  let queue = [];
+  let editingRequest = null;
 
   function syncQuickChips() {
     if (!quickBar) return;
@@ -230,6 +254,8 @@ const GreenLessonSensorDashboard = (() => {
         : 'Đang gộp số liệu của ' + stations.length + ' trạm. Chọn một trạm để vẽ chuỗi theo thời gian.';
     }
     if (stationSelect) syncUrl();
+    // Chọn trạm để xem thì mặc định gửi điểm đo cho đúng trạm đó, trừ khi đang sửa một bản đã gửi.
+    if (rStation && station && !editingRequest && station.status === 'Hoạt động') rStation.value = station.id;
   }
 
   function syncUrl() {
@@ -261,6 +287,18 @@ const GreenLessonSensorDashboard = (() => {
         pick.textContent = '';
         pick.appendChild(new Option('Chọn trạm', ''));
         stations.filter((station) => station.status === 'Hoạt động').forEach((station) => pick.appendChild(new Option(station.name, station.id)));
+      }
+    }
+    if (reqForm) {
+      const pick = reqForm.querySelector('select#r-sensorId');
+      if (pick) {
+        const keep = pick.value;
+        const live = stations.filter((station) => station.status === 'Hoạt động');
+        pick.textContent = '';
+        pick.appendChild(new Option('Chọn trạm', ''));
+        live.forEach((station) => pick.appendChild(new Option(station.name + ' · ' + station.location, station.id)));
+        if (keep && live.some((station) => station.id === keep)) pick.value = keep;
+        else if (stationSelect && stationSelect.value !== 'all') pick.value = stationSelect.value;
       }
     }
   }
@@ -360,6 +398,294 @@ const GreenLessonSensorDashboard = (() => {
     }
   }
 
+  /* ---------- Mốc 3 · nghiệp vụ ghi màn 6: sinh viên gửi điểm đo, giảng viên duyệt ---------- */
+
+  function statusBadge(status) {
+    const tone = { 'Chờ duyệt': 'tb', 'Đã duyệt': 'tot', 'Từ chối': 'xau' }[status] || 'kem';
+    return ui.el('span', 'badge badge-' + tone, status || 'Chờ duyệt');
+  }
+
+  function syncNoteCount() {
+    if (!rNoteCount) return;
+    const len = String(rNote ? rNote.value : '').trim().length;
+    rNoteCount.textContent = len + ' / tối thiểu 10 · tối đa 200 ký tự';
+    rNoteCount.classList.toggle('is-short', len > 0 && len < 10);
+  }
+
+  function requestPayload() {
+    return {
+      userId: user.id,
+      sensorId: rStation ? rStation.value : '',
+      time: rTime ? rTime.value : '',
+      aqi: rAqi ? rAqi.value : '',
+      pm25: rPm ? rPm.value : '',
+      cod: rCod ? rCod.value : '',
+      note: rNote ? rNote.value : '',
+    };
+  }
+
+  function showRequestErrors(errors) {
+    [[rStation, 'sensorId'], [rTime, 'time'], [rAqi, 'aqi'], [rPm, 'pm25'], [rCod, 'cod'], [rNote, 'note']].forEach((pair) => {
+      if (pair[0]) ui.setFieldError(pair[0], errors[pair[1]] || '');
+    });
+  }
+
+  function resetRequestForm() {
+    editingRequest = null;
+    if (reqForm) reqForm.reset();
+    if (reqFormTitle) reqFormTitle.textContent = 'Thêm điểm đo gửi giảng viên';
+    if (reqSubmit) reqSubmit.textContent = 'Gửi điểm đo';
+    if (reqCancel) reqCancel.hidden = true;
+    if (rTime) rTime.value = toLocalInput(new Date());
+    if (rStation && stationSelect && stationSelect.value !== 'all') rStation.value = stationSelect.value;
+    syncNoteCount();
+  }
+
+  function renderRequests() {
+    if (!reqBox || !reqSection || reqSection.hidden) return;
+    ui.clear(reqBox);
+    const waiting = requests.filter((row) => row.status === 'Chờ duyệt').length;
+    if (reqChip) {
+      reqChip.textContent = requests.length
+        ? requests.length + ' bản gửi · ' + waiting + ' đang chờ duyệt'
+        : 'Chưa gửi điểm đo nào';
+      reqChip.classList.toggle('is-done', waiting > 0);
+    }
+    if (!requests.length) {
+      ui.empty(reqBox, 'Chưa có điểm đo nào bạn gửi',
+        'Điền số liệu đo tay ở khối trên rồi bấm "Gửi điểm đo". Bản gửi hiện ở đây để sửa hoặc rút khi chưa duyệt.');
+      return;
+    }
+    const wrap = ui.el('div', 'table-scroll');
+    const table = ui.el('table', 'data-table mini-table');
+    const head = ui.el('tr');
+    ['Trạm', 'Điểm gửi', 'Đo lúc', 'Trạng thái', 'Thao tác'].forEach((label) => head.appendChild(ui.el('th', null, label)));
+    const thead = ui.el('thead');
+    thead.appendChild(head);
+    const body = ui.el('tbody');
+    requests.forEach((row) => {
+      const tr = ui.el('tr');
+      const statusCell = ui.el('td');
+      statusCell.append(
+        statusBadge(row.status),
+        ui.el('p', 'meta-note', row.status === 'Từ chối'
+          ? 'Kết luận: ' + (row.reviewNote || 'không đạt yêu cầu')
+          : 'Lý do: ' + (row.note || '—')),
+      );
+      const ops = ui.el('td');
+      if (row.status === 'Chờ duyệt') {
+        const edit = ui.el('button', 'btn btn-ghost btn-sm', 'Sửa');
+        edit.type = 'button';
+        edit.addEventListener('click', () => startRequestEdit(row));
+        const drop = ui.el('button', 'btn btn-ghost btn-sm', 'Rút');
+        drop.type = 'button';
+        drop.addEventListener('click', () => withdraw(row));
+        ops.append(edit, ' ', drop);
+      } else {
+        ops.appendChild(ui.el('span', 'meta-note', (row.reviewedBy || 'Hệ thống') + ' đã xử lý'));
+      }
+      tr.append(
+        ui.el('td', null, row.station || row.sensorId),
+        ui.el('td', null, 'AQI ' + row.aqi + ' · PM2.5 ' + (row.pm25 === null || row.pm25 === undefined ? '—' : row.pm25) +
+          ' · COD ' + (row.cod === null || row.cod === undefined ? '—' : row.cod)),
+        ui.el('td', null, aqi.formatTime(row.time)),
+        statusCell,
+        ops,
+      );
+      body.appendChild(tr);
+    });
+    table.append(thead, body);
+    wrap.appendChild(table);
+    reqBox.appendChild(wrap);
+    reqBox.appendChild(ui.el('p', 'meta-note', 'Điểm đo chỉ vào bảng số liệu chung khi giảng viên bấm "Duyệt". Bản gần nhất gửi lúc ' +
+      new Date(requests[0].createdAt).toLocaleString('vi-VN') + '.'));
+  }
+
+  function renderQueue() {
+    if (!reviewBox || !reviewSection || reviewSection.hidden) return;
+    ui.clear(reviewBox);
+    const waiting = queue.filter((row) => row.status === 'Chờ duyệt').length;
+    if (reviewChip) {
+      reviewChip.textContent = waiting ? waiting + ' điểm đo chờ duyệt' : 'Hàng đợi đang trống';
+      reviewChip.classList.toggle('is-done', waiting > 0);
+    }
+    if (!queue.length) {
+      ui.empty(reviewBox, 'Chưa có sinh viên nào gửi điểm đo',
+        'Bản gửi hiện ở đây kèm nút Duyệt / Từ chối. Duyệt thì điểm vào bảng readings, biểu đồ và KPI ngay.');
+      return;
+    }
+    const wrap = ui.el('div', 'table-scroll');
+    const table = ui.el('table', 'data-table mini-table');
+    const head = ui.el('tr');
+    ['Người gửi', 'Trạm', 'Điểm gửi', 'Đo lúc', 'Lý do', 'Trạng thái', 'Thao tác'].forEach((label) => head.appendChild(ui.el('th', null, label)));
+    const thead = ui.el('thead');
+    thead.appendChild(head);
+    const body = ui.el('tbody');
+    queue.forEach((row) => {
+      const tr = ui.el('tr');
+      const ops = ui.el('td');
+      if (row.status !== 'Chờ duyệt') {
+        ops.appendChild(ui.el('span', 'meta-note', (row.reviewedBy || 'Hệ thống') + ' đã xử lý'));
+      } else {
+        const ok = ui.el('button', 'btn btn-primary btn-sm', 'Duyệt');
+        ok.type = 'button';
+        ok.addEventListener('click', () => review(row, 'approve', ok));
+        const no = ui.el('button', 'btn btn-ghost btn-sm', 'Từ chối');
+        no.type = 'button';
+        no.addEventListener('click', () => review(row, 'reject', no));
+        ops.append(ok, ' ', no);
+      }
+      const stateCell = ui.el('td');
+      stateCell.appendChild(statusBadge(row.status));
+      tr.append(
+        ui.el('td', null, row.studentName || row.userId),
+        ui.el('td', null, row.station || row.sensorId),
+        ui.el('td', null, 'AQI ' + row.aqi),
+        ui.el('td', null, aqi.formatTime(row.time)),
+        ui.el('td', null, row.note || '—'),
+        stateCell,
+        ops,
+      );
+      body.appendChild(tr);
+    });
+    table.append(thead, body);
+    wrap.appendChild(table);
+    reviewBox.appendChild(wrap);
+  }
+
+  function startRequestEdit(row) {
+    editingRequest = row.id;
+    if (reqFormTitle) reqFormTitle.textContent = 'Sửa bản gửi ' + (row.station || row.sensorId) + ' · ' + aqi.formatTime(row.time);
+    if (rStation) rStation.value = row.sensorId;
+    if (rTime) rTime.value = toLocalInput(row.time);
+    if (rAqi) rAqi.value = String(row.aqi);
+    if (rPm) rPm.value = row.pm25 === null || row.pm25 === undefined ? '' : String(row.pm25);
+    if (rCod) rCod.value = row.cod === null || row.cod === undefined ? '' : String(row.cod);
+    if (rNote) rNote.value = row.note || '';
+    if (reqSubmit) reqSubmit.textContent = 'Lưu bản sửa';
+    if (reqCancel) reqCancel.hidden = false;
+    syncNoteCount();
+    ui.message(reqMsg, 'success', 'Đang sửa bản gửi chưa duyệt. Đổi số liệu xong bấm "Lưu bản sửa".');
+    if (rAqi) rAqi.focus();
+  }
+
+  async function withdraw(row) {
+    if (!window.confirm('Rút điểm đo AQI ' + row.aqi + ' của trạm ' + (row.station || row.sensorId) + ' khỏi hàng đợi duyệt?')) return;
+    const wasEditing = editingRequest === row.id;
+    try {
+      await api.deleteReadingRequest(row.id, user.id);
+      requests = requests.filter((item) => item.id !== row.id);
+      if (wasEditing) resetRequestForm();
+      renderRequests();
+      ui.message(reqMsg, 'success', 'Đã rút bản gửi khỏi hàng đợi duyệt.');
+      if (window.GLShell && window.GLShell.toast) window.GLShell.toast('Đã rút điểm đo đã gửi.');
+    } catch (error) {
+      ui.message(reqMsg, 'error', error && error.message ? error.message : 'Không rút được bản gửi.');
+    }
+  }
+
+  // Duyệt xong thì bảng số liệu, danh sách trạm, KPI và biểu đồ phải đổi theo ngay.
+  async function reloadAfterReview() {
+    const keepStation = stationSelect ? stationSelect.value : 'all';
+    await fetchReadings();
+    await fillStations();
+    if (stationSelect) stationSelect.value = keepStation;
+    render();
+  }
+
+  async function review(row, action, button) {
+    let reason = '';
+    if (action === 'reject') {
+      reason = window.prompt('Nêu lý do từ chối để sinh viên biết cần sửa gì (tối thiểu 10 ký tự):', 'Điểm đo lệch quá xa các mốc lân cận.');
+      if (reason === null) return;
+      if (String(reason).trim().length < 10) {
+        ui.message(reviewMsg, 'error', 'Lý do từ chối cần ít nhất 10 ký tự để sinh viên biết đường sửa.');
+        return;
+      }
+    }
+    button.disabled = true;
+    button.textContent = action === 'approve' ? 'Đang duyệt…' : 'Đang từ chối…';
+    try {
+      if (action === 'approve') {
+        const saved = await api.approveReadingRequest(row.id, user.id);
+        await reloadAfterReview();
+        ui.message(reviewMsg, 'success', 'Đã duyệt điểm đo của ' + (row.studentName || row.userId) +
+          (saved ? ': AQI ' + saved.aqi + ' đã vào biểu đồ và bảng số liệu.' : '.'));
+      } else {
+        await api.rejectReadingRequest(row.id, String(reason).trim());
+        ui.message(reviewMsg, 'success', 'Đã từ chối và ghi lý do cho ' + (row.studentName || row.userId) + '.');
+      }
+      queue = await api.getReadingRequests(null);
+      requests = await api.getReadingRequests(user.id);
+      renderQueue();
+      renderRequests();
+      if (window.GLShell && window.GLShell.toast) {
+        window.GLShell.toast(action === 'approve' ? 'Đã duyệt điểm đo vào bảng số liệu.' : 'Đã từ chối điểm đo.');
+      }
+    } catch (error) {
+      ui.message(reviewMsg, 'error', error && error.message ? error.message : 'Không xử lý được bản gửi.');
+      button.disabled = false;
+      button.textContent = action === 'approve' ? 'Duyệt' : 'Từ chối';
+    }
+  }
+
+  async function onRequestSubmit(event) {
+    event.preventDefault();
+    if (!reqForm) return;
+    ui.resetForm(reqForm);
+    ui.message(reqMsg, '', '');
+    const payload = requestPayload();
+    const wasEdit = Boolean(editingRequest);
+    const check = api.validateReadingRequest(payload);
+    if (!check.ok) {
+      showRequestErrors(check.errors);
+      ui.message(reqMsg, 'error', 'Kiểm tra lại biểu mẫu: trạm đang hoạt động, thời gian không ở tương lai, AQI 0–500, lý do từ 10 đến 200 ký tự.');
+      const focusMap = { sensorId: rStation, time: rTime, aqi: rAqi, pm25: rPm, cod: rCod, note: rNote };
+      const first = Object.keys(check.errors)[0];
+      if (focusMap[first]) focusMap[first].focus();
+      return;
+    }
+    reqSubmit.disabled = true;
+    reqSubmit.setAttribute('aria-busy', 'true');
+    try {
+      const saved = wasEdit
+        ? await api.updateReadingRequest(editingRequest, payload, user.id)
+        : await api.createReadingRequest(payload);
+      resetRequestForm();
+      requests = await api.getReadingRequests(user.id);
+      renderRequests();
+      if (canEdit) {
+        queue = await api.getReadingRequests(null);
+        renderQueue();
+      }
+      ui.message(reqMsg, 'success', (wasEdit ? 'Đã lưu thay đổi cho bản gửi AQI ' : 'Đã gửi điểm đo AQI ') + saved.aqi +
+        ' của trạm ' + saved.station + ' lúc ' + aqi.formatTime(saved.time) + ' — trạng thái: Chờ duyệt.');
+      if (window.GLShell && window.GLShell.toast) window.GLShell.toast('Đã gửi điểm đo chờ duyệt.');
+      if (window.GLPageState) window.GLPageState.flash('success');
+    } catch (error) {
+      if (error && error.errors) showRequestErrors(error.errors);
+      ui.message(reqMsg, 'error', error && error.message ? error.message : 'Không gửi được điểm đo.');
+    } finally {
+      reqSubmit.disabled = false;
+      reqSubmit.removeAttribute('aria-busy');
+    }
+  }
+
+  async function loadRequests() {
+    if (reqBox && reqSection && !reqSection.hidden) ui.loading(reqBox, 2, 'row');
+    if (reviewBox && reviewSection && !reviewSection.hidden) ui.loading(reviewBox, 2, 'row');
+    try {
+      requests = await api.getReadingRequests(user.id);
+      queue = canEdit ? await api.getReadingRequests(null) : [];
+      renderRequests();
+      renderQueue();
+    } catch (error) {
+      const message = error && error.message ? error.message : 'Không đọc được hàng đợi điểm đo.';
+      if (reqBox && reqSection && !reqSection.hidden) ui.error(reqBox, message, loadRequests);
+      if (reviewBox && reviewSection && !reviewSection.hidden) ui.error(reviewBox, message, loadRequests);
+    }
+  }
+
   async function load() {
     if (window.GLPageState) window.GLPageState.show('loading');
     ui.loading(kpiBox, 4);
@@ -371,6 +697,7 @@ const GreenLessonSensorDashboard = (() => {
       renderLegend();
       applyDefaults();
       render();
+      await loadRequests();
       if (filtered().length && window.GLPageState) window.GLPageState.flash('success');
       if (chartBox) ui.busy(chartBox, false);
     } catch (error) {
@@ -390,6 +717,7 @@ const GreenLessonSensorDashboard = (() => {
     activeQuick = '72h';
     syncQuickChips();
     if (stationField && stationSelect && stationSelect.value !== 'all') stationField.value = stationSelect.value;
+    if (reqForm && !editingRequest) resetRequestForm();
   }
 
   if (stationSelect) stationSelect.addEventListener('change', render);
@@ -412,12 +740,24 @@ const GreenLessonSensorDashboard = (() => {
     endEdit();
     ui.message(formMessage, '', '');
   });
+  if (reqForm) reqForm.addEventListener('submit', onRequestSubmit);
+  if (rNote) rNote.addEventListener('input', syncNoteCount);
+  if (reqCancel) reqCancel.addEventListener('click', () => {
+    resetRequestForm();
+    ui.message(reqMsg, '', '');
+  });
+  if (rStation) rStation.addEventListener('change', () => {
+    ui.setFieldError(rStation, '');
+  });
 
   // Khối nhập liệu để hidden trong HTML, chỉ mở cho vai trò có quyền ghi để người xem không thấy form rồi mất.
+  // Người học không ghi thẳng vào readings mà gửi qua hàng đợi duyệt; giảng viên thì nhập trực tiếp được.
   const writeCard = document.getElementById('them-so-lieu');
   const lockNote = document.getElementById('reading-locked');
   if (writeCard) writeCard.hidden = !canEdit;
   if (lockNote) lockNote.hidden = canEdit;
+  if (reqSection) reqSection.hidden = canEdit;
+  if (reviewSection) reviewSection.hidden = !canEdit;
 
   load();
 
@@ -457,7 +797,7 @@ const GreenLessonSensorDashboard = (() => {
     showState(demoState);
   }
 
-  return { reload: load };
+  return { reload: load, requests: loadRequests, state: () => ({ requests: requests, queue: queue }) };
 })();
 
 window.GreenLessonSensorDashboard = GreenLessonSensorDashboard;

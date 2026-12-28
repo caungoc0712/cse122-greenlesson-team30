@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Dashboard cảm biến môi trường: biểu đồ Canvas chuỗi AQI theo dải ngưỡng, KPI, bảng số liệu và form nhập số liệu có kiểm tra dữ liệu." />
+  <meta name="description" content="Dashboard cảm biến môi trường: biểu đồ Canvas chuỗi AQI theo dải ngưỡng, KPI, bảng số liệu, form nhập số liệu cho giảng viên và luồng sinh viên gửi điểm đo tự đo chờ duyệt." />
   <meta name="theme-color" content="#15803d" />
   <title>Dashboard cảm biến – GreenLesson</title>
   <link rel="stylesheet" href="../css/style.css" />
@@ -115,8 +115,83 @@
           </section>
 
           <p class="notice" id="reading-locked" hidden>
-            <strong>Chỉ xem.</strong> Số liệu cảm biến do giảng viên hoặc quản trị viên nhập và hiệu chỉnh. Thấy điểm đo bất thường thì báo giảng viên phụ trách trạm.
+            <strong>Bảng số liệu chỉ đọc.</strong> Điểm đo cảm biến do giảng viên hoặc quản trị viên nhập.
+            Bạn đo tay tại trạm thì gửi điểm ở khối dưới để giảng viên duyệt; điểm được duyệt sẽ vào biểu đồ và bảng.
           </p>
+
+          <section class="section" id="gui-diem-do">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title" id="request-title">Gửi điểm đo bạn tự đo</h2>
+                <p class="section-sub" id="request-sub">
+                  Nhập số liệu đo tay tại trạm kèm lý do. Bản gửi nằm ở bảng "Điểm đo của bạn" để bạn sửa hoặc rút khi chưa duyệt,
+                  và đi vào bảng số liệu chung khi giảng viên đồng ý.
+                </p>
+              </div>
+              <span class="track-chip" id="request-chip">Đang kiểm tra hàng đợi…</span>
+            </div>
+
+            <div class="form-card">
+              <h3 class="widget-title" id="request-form-title">Thêm điểm đo gửi giảng viên</h3>
+              <form id="request-form" class="reading-form" novalidate>
+                <div class="field">
+                  <label for="r-sensorId">Trạm đo</label>
+                  <select id="r-sensorId" name="sensorId" required aria-describedby="re-sensorId"></select>
+                  <p class="field-error" id="re-sensorId"></p>
+                </div>
+                <div class="field">
+                  <label for="r-time">Thời gian đo</label>
+                  <input id="r-time" name="time" type="datetime-local" required aria-describedby="re-time" />
+                  <p class="field-error" id="re-time"></p>
+                </div>
+                <div class="field">
+                  <label for="r-aqi">AQI (0–500)</label>
+                  <input id="r-aqi" name="aqi" type="number" min="0" max="500" step="1" inputmode="numeric"
+                         placeholder="Ví dụ 96" required aria-describedby="re-aqi" />
+                  <p class="field-error" id="re-aqi"></p>
+                </div>
+                <div class="field">
+                  <label for="r-pm25">PM2.5 (µg/m³)</label>
+                  <input id="r-pm25" name="pm25" type="number" min="0" max="500" step="1" inputmode="numeric"
+                         placeholder="Ví dụ 24" aria-describedby="re-pm25" />
+                  <p class="field-error" id="re-pm25"></p>
+                </div>
+                <div class="field">
+                  <label for="r-cod">COD (mg/L)</label>
+                  <input id="r-cod" name="cod" type="number" min="0" max="200" step="1" inputmode="numeric"
+                         placeholder="Ví dụ 18" aria-describedby="re-cod" />
+                  <p class="field-error" id="re-cod"></p>
+                </div>
+                <div class="field">
+                  <label for="r-note">Lý do gửi</label>
+                  <textarea id="r-note" name="note" rows="2" maxlength="200"
+                            placeholder="Ví dụ: trạm chết nguồn, mình đo tay lúc 7h sáng tại sân ký túc xá."
+                            required aria-describedby="re-note count-note"></textarea>
+                  <p class="step-count" id="count-note">0 / tối thiểu 10 ký tự</p>
+                  <p class="field-error" id="re-note"></p>
+                </div>
+                <p class="form-message" id="request-message" hidden aria-live="polite"></p>
+                <p class="form-actions">
+                  <button class="btn btn-primary" type="submit" id="request-submit">Gửi điểm đo</button>
+                  <button class="btn btn-ghost" type="button" id="request-cancel" hidden>Hủy sửa</button>
+                </p>
+              </form>
+            </div>
+
+            <div id="request-list" class="table-slot" aria-live="polite"></div>
+          </section>
+
+          <section class="section" id="duyet-diem-do" hidden>
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Hàng đợi duyệt điểm đo</h2>
+                <p class="section-sub">Chỉ giảng viên và quản trị viên thấy khối này. Duyệt thì điểm đo vào bảng số liệu chung và biểu đồ; từ chối thì sinh viên nhận được lý do.</p>
+              </div>
+              <span class="track-chip" id="review-chip">Đang đọc hàng đợi…</span>
+            </div>
+            <p class="form-message" id="review-message" hidden aria-live="polite"></p>
+            <div id="review-list" class="table-slot" aria-live="polite"></div>
+          </section>
 
           <section class="section" id="them-so-lieu" hidden>
             <div class="form-card">

@@ -1,5 +1,6 @@
-// Stepper làm bài tập cho màn student-exercise-do: điều hướng bước, validate, lưu nháp LocalStorage,
-// nộp bài qua GreenLessonAPI và khung kết quả (điểm / nhận xét / lời giải từng bước).
+// Stepper làm bài tập cho màn student-exercise-do: điều hướng bước, validate từng ô (tối thiểu + tối đa
+// ký tự), lưu nháp qua config.onSave (GLStore) kèm bản sao LocalStorage, nộp bài qua GreenLessonAPI
+// và khung kết quả (điểm / nhận xét / lời giải từng bước).
 const GreenLessonStepper = (() => {
   const DRAFT_KEY = 'greenlesson-exercise-draft-v1';
   const STATUS_LABELS = {
@@ -61,6 +62,8 @@ const GreenLessonStepper = (() => {
     let locked = false;
     let resubmit = false;
     const closed = Boolean(config.closed);
+    // Ô trả lời quá dài sẽ làm phình kho demo và vượt giới hạn biểu mẫu đã thống nhất.
+    const MAX_CHARS = Number(config.maxChars) || 2000;
     const answers = {};
 
     function slotKey() {
@@ -133,6 +136,9 @@ const GreenLessonStepper = (() => {
           answers[step.id] = area.value;
           updateCount(step, area);
           railSync();
+          const problem = fieldProblem(step, area.value);
+          if (problem) setMessage(problem, 'error');
+          else if (message && message.classList.contains('is-error') && message.textContent.indexOf('vượt ' + MAX_CHARS) >= 0) setMessage('');
         });
         panel.append(heading, prompt, label, area, count, hint);
         panels.appendChild(panel);
@@ -145,8 +151,23 @@ const GreenLessonStepper = (() => {
       if (!count || !area) return;
       const len = String(area.value || '').trim().length;
       const min = step.minChars || 20;
+      if (len > MAX_CHARS) {
+        count.textContent = len + ' / tối đa ' + MAX_CHARS + ' ký tự — rút gọn trước khi lưu';
+        count.classList.add('is-short');
+        return;
+      }
       count.textContent = len + ' / tối thiểu ' + min + ' ký tự';
       count.classList.toggle('is-short', len < min);
+    }
+
+    // Kiểm tra ngay khi gõ: ô quá dài thì báo tại chỗ, không chờ bấm Nộp bài.
+    function fieldProblem(step, value) {
+      const text = String(value === null || value === undefined ? '' : value);
+      if (text.length > MAX_CHARS) {
+        return 'Bước ' + (steps.findIndex((row) => row.id === step.id) + 1) + ' vượt ' + MAX_CHARS +
+          ' ký tự (đang ' + text.length + '), rút gọn lại rồi mới lưu được.';
+      }
+      return '';
     }
 
     function railSync() {
@@ -185,6 +206,13 @@ const GreenLessonStepper = (() => {
       const step = steps[i];
       const value = String(answers[step.id] || '').trim();
       const min = step.minChars || 20;
+      const problem = fieldProblem(step, answers[step.id]);
+      if (problem) {
+        setMessage(problem, 'error');
+        const area = document.getElementById('answer-' + step.id);
+        if (area) area.focus();
+        return false;
+      }
       if (value.length < min) {
         setMessage('Bước ' + (i + 1) + ' cần ít nhất ' + min + ' ký tự (hiện có ' + value.length + ').', 'error');
         const area = document.getElementById('answer-' + step.id);
@@ -261,16 +289,51 @@ const GreenLessonStepper = (() => {
       return details;
     }
 
-    function saveDraft(showMessage) {
+    function filled() {
+      return Object.keys(answers).filter((key) => String(answers[key] || '').trim()).length;
+    }
+
+    // Mốc 3: nháp lưu qua config.onSave (GreenLessonAPI.saveDraft -> GLStore) để màn 4/7 đọc lại được;
+    // LocalStorage vẫn được ghi song song làm bản sao khi trình duyệt chặn kho hoặc chưa kịp ghi.
+    async function saveDraft(showMessage) {
       const drafts = readDrafts();
       drafts[slotKey()] = { answers: answers, savedAt: new Date().toISOString(), step: index };
-      const ok = writeDrafts(drafts);
+      const local = writeDrafts(drafts);
       renderStatus('Nháp');
-      if (showMessage) {
-        setMessage(ok ? 'Đã lưu nháp trên máy bạn (' + new Date().toLocaleTimeString('vi-VN') + ').'
-          : 'Trình duyệt chặn bộ nhớ nên nháp chỉ giữ trong phiên hiện tại.', ok ? 'success' : 'error');
+      if (typeof config.onSave !== 'function') {
+        if (showMessage) {
+          setMessage(local ? 'Đã lưu nháp trên máy bạn (' + new Date().toLocaleTimeString('vi-VN') + ').'
+            : 'Trình duyệt chặn bộ nhớ nên nháp chỉ giữ trong phiên hiện tại.', local ? 'success' : 'error');
+        }
+        return local;
       }
-      return ok;
+      try {
+        const row = await config.onSave(answers, index);
+        if (showMessage) {
+          setMessage('Đã lưu nháp vào kho demo lúc ' + new Date().toLocaleTimeString('vi-VN') + ' (' +
+            filled() + '/' + steps.length + ' ô có nội dung, ' + chars() + ' ký tự).', 'success');
+        }
+        return row;
+      } catch (error) {
+        if (showMessage) {
+          setMessage(error && error.message ? error.message : 'Không lưu được nháp vào kho demo.', 'error');
+        }
+        return null;
+      }
+    }
+
+    function chars() {
+      return Object.keys(answers).reduce((sum, key) => sum + String(answers[key] || '').trim().length, 0);
+    }
+
+    // Nộp xong là nháp hết giá trị: GreenLessonAPI.submitExercise xoá bản ghi trong kho demo,
+    // còn ở đây xoá bản sao LocalStorage để lần sau vào bài không khôi phục nội dung đã nộp.
+    function clearLocalDraft() {
+      const drafts = readDrafts();
+      if (drafts[slotKey()]) {
+        delete drafts[slotKey()];
+        writeDrafts(drafts);
+      }
     }
 
     function restore() {
@@ -299,12 +362,15 @@ const GreenLessonStepper = (() => {
         setMessage('Bài tập đã đóng nên không còn nhận bản nộp mới.', 'error');
         return;
       }
-      const draft = readDrafts()[slotKey()];
-      if (draft && draft.answers) {
-        Object.assign(answers, draft.answers);
-        index = Math.min(steps.length - 1, draft.step || 0);
+      const stored = config.draft && config.draft.answers
+        ? { answers: config.draft.answers, savedAt: config.draft.updatedAt || config.draft.savedAt, step: config.draft.step, fromStore: true }
+        : readDrafts()[slotKey()];
+      if (stored && stored.answers) {
+        Object.assign(answers, stored.answers);
+        index = Math.min(steps.length - 1, stored.step || 0);
         renderStatus('Nháp');
-        setMessage('Đã khôi phục bản nháp lưu lúc ' + new Date(draft.savedAt).toLocaleString('vi-VN') + '.', 'success');
+        setMessage('Đã khôi phục bản nháp ' + (stored.fromStore ? 'trong kho demo' : 'trên máy bạn') +
+          ' lưu lúc ' + new Date(stored.savedAt).toLocaleString('vi-VN') + '.', 'success');
       } else {
         renderStatus('Nháp');
       }
@@ -323,6 +389,7 @@ const GreenLessonStepper = (() => {
         if (!validateStep(index)) return;
         if (index < steps.length - 1) index += 1;
         render();
+        saveDraft(false);
       });
     }
     if (saveBtn) saveBtn.addEventListener('click', () => saveDraft(true));
@@ -343,7 +410,7 @@ const GreenLessonStepper = (() => {
         try {
           const saved = await config.onSubmit(answers);
           locked = true;
-          saveDraft(false);
+          clearLocalDraft();
           render();
           renderStatus((saved && saved.status) || 'Đang chờ');
           renderResult(saved || { status: 'Đang chờ' });
@@ -361,11 +428,20 @@ const GreenLessonStepper = (() => {
     render();
     return {
       getAnswers: () => answers,
+      filled: filled,
       goto(i) {
         index = Math.max(0, Math.min(steps.length - 1, i));
         render();
       },
       panel: stepAt,
+      save: () => saveDraft(true),
+      // Nạp nội dung một bản nháp đã lưu vào các ô (màn 7 dùng cho nút "Mở lại").
+      load(next, at) {
+        Object.keys(answers).forEach((key) => { delete answers[key]; });
+        Object.assign(answers, next || {});
+        index = Math.max(0, Math.min(steps.length - 1, Number(at) || 0));
+        render();
+      },
       unlock() {
         locked = false;
         render();
