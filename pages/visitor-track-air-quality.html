@@ -68,20 +68,14 @@
 
               <div class="aqi-band" id="aqi-band">
                 <p class="widget-title">Dải AQI — bấm vào từng mức để xem khuyến cáo</p>
-                <div class="band-rail" role="group" aria-label="Năm mức AQI">
-                  <button class="band-seg seg-tot" type="button" data-band="tot" aria-pressed="false"><span>Tốt</span><small>0–50</small></button>
-                  <button class="band-seg seg-tb" type="button" data-band="tb" aria-pressed="false"><span>Trung bình</span><small>51–100</small></button>
-                  <button class="band-seg seg-kem" type="button" data-band="kem" aria-pressed="false"><span>Kém</span><small>101–150</small></button>
-                  <button class="band-seg seg-xau" type="button" data-band="xau" aria-pressed="false"><span>Xấu</span><small>151–200</small></button>
-                  <button class="band-seg seg-nguyhai" type="button" data-band="nguyhai" aria-pressed="false"><span>Nguy hại</span><small>&gt; 200</small></button>
-                </div>
+                <div class="band-rail" role="group" aria-label="Sáu mức AQI"></div>
                 <p class="band-marker" id="band-marker" hidden></p>
                 <div class="band-detail" id="band-detail" aria-live="polite">
                   <p class="band-detail-title">Chọn một mức ở trên</p>
                   <p class="band-detail-text">Mỗi mức hiển thị ngưỡng, tác động tới sức khỏe và việc nên làm.</p>
                 </div>
               </div>
-              <p class="model-note">Số liệu gắn trên dải AQI lấy từ bản ghi mẫu trong <code>assets/data/db.json</code>, dùng để minh hoạ cách đọc chỉ số.</p>
+              <p class="model-note">Dải màu minh họa cách GreenLesson phân nhóm số liệu US AQI từ mô hình CAMS.</p>
               <p class="theory-cta">
                 <button class="btn btn-primary btn-sm" type="button" data-go-quiz>Làm kiểm tra cuối chặng · 15 câu</button>
               </p>

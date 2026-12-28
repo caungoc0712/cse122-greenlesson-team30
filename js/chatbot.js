@@ -579,14 +579,17 @@ const GreenLessonChatbot = (() => {
 
     if (question.includes('aqi')) {
       return {
-        text: 'AQI là chỉ số chất lượng không khí. GreenLesson hiển thị US AQI: 0–50 Tốt, 51–100 Trung bình, 101–150 Không tốt cho nhóm nhạy cảm, 151–200 Không tốt, 201–300 Rất không tốt và từ 301 là Nguy hại. Chỉ số càng cao, rủi ro sức khỏe càng lớn.',
+        text: 'AQI là chỉ số chất lượng không khí. GreenLesson chia số liệu US AQI thành 6 mức: '
+          + window.GreenLessonAPI.AQI_LEVELS.map((level) =>
+            window.GreenLessonAPI.rangeLabel(level) + ' ' + level.label
+          ).join(', ') + '. Chỉ số càng cao, rủi ro sức khỏe càng lớn.',
         action: { label: 'Xem bản tin AQI', href: '#ban-tin' },
       };
     }
 
     if (includesAny(question, ['pm2 5', 'pm 2 5', 'pm25', 'bui min'])) {
       return {
-        text: 'PM2.5 là các hạt bụi có đường kính không quá 2,5 µm, có thể đi sâu vào đường hô hấp. Khi US AQI từ mức Không tốt cho nhóm nhạy cảm trở lên, nên giảm hoạt động ngoài trời kéo dài; nhóm nhạy cảm cần thận trọng hơn.',
+        text: 'PM2.5 là các hạt bụi có đường kính không quá 2,5 µm, có thể đi sâu vào đường hô hấp. Khi US AQI từ mức Kém trở lên, nên giảm hoạt động ngoài trời kéo dài; nhóm nhạy cảm cần thận trọng hơn.',
         action: { label: 'Xem số liệu PM2.5', href: '#ban-tin' },
       };
     }

@@ -2,36 +2,31 @@
 (() => {
   const BANDS = {
     tot: {
-      label: 'Tốt',
-      range: '0–50',
       impact: 'Chất lượng không khí an toàn cho mọi hoạt động ngoài trời.',
       action: 'Theo dõi bình thường, có thể tập thể dục ngoài trời.',
       risk: 'Không nhóm nào bị ảnh hưởng rõ.',
     },
     tb: {
-      label: 'Trung bình',
-      range: '51–100',
       impact: 'Chấp nhận được, nhưng người rất nhạy cảm có thể bắt đầu khó chịu.',
       action: 'Hạn chế hoạt động cường độ cao kéo dài ngoài trời nếu thấy cay mắt.',
       risk: 'Người mắc hen phế quản, trẻ nhỏ.',
     },
     kem: {
-      label: 'Kém',
-      range: '101–150',
       impact: 'Bắt đầu ảnh hưởng tới nhóm nhạy cảm; người bình thường thấy tức ngực khi vận động mạnh.',
       action: 'Giảm thời gian ngoài trời buổi sáng sớm và tối, đeo khẩu trang chống bụi mịn.',
       risk: 'Trẻ em, người cao tuổi, người bệnh hô hấp – tim mạch.',
     },
     xau: {
-      label: 'Xấu',
-      range: '151–200',
       impact: 'Ảnh hưởng tới sức khỏe của tất cả mọi người.',
       action: 'Chuyển hoạt động mạnh vào trong nhà, đóng cửa sổ, dùng máy lọc không khí.',
       risk: 'Toàn bộ cư dân, nhóm nhạy cảm bị nặng hơn.',
     },
+    ratxau: {
+      impact: 'Nguy cơ ảnh hưởng sức khỏe tăng cao ngay cả khi vận động nhẹ ngoài trời.',
+      action: 'Trì hoãn các hoạt động ngoài trời, đặc biệt là thể thao.',
+      risk: 'Mọi người, nhất là nhóm nhạy cảm.',
+    },
     nguyhai: {
-      label: 'Nguy hại',
-      range: 'trên 200',
       impact: 'Tác động nghiêm trọng, có thể gây cấp cứu cộng đồng.',
       action: 'Ở trong nhà, tránh ra ngoài trừ khi thật cần thiết, theo dõi cảnh báo của cơ quan y tế.',
       risk: 'Mọi người, đặc biệt trẻ em và người bệnh.',
@@ -68,7 +63,7 @@
         q: 'Trong dải AQI ở chặng này, mức Trung bình (51–100) gắn với màu nào?',
         options: ['Xanh lá', 'Vàng', 'Da cam', 'Đỏ'],
         answer: 1,
-        why: 'Thang màu đi từ xanh lá (Tốt) → vàng (Trung bình) → da cam (Kém) → đỏ (Xấu) → tím (Nguy hại).',
+        why: 'Thang màu đi từ xanh lá (Tốt) → vàng (Trung bình) → da cam (Kém) → đỏ (Xấu) → tím (Rất xấu) → nâu đỏ (Nguy hại).',
       },
       {
         q: 'Chỉ số nào sau đây KHÔNG phải thành phần của AQI?',
@@ -125,10 +120,10 @@
         why: 'WHO khuyến nghị 5 µg/m³ trung bình năm; nhiều thành phố lớn châu Á vẫn vượt con số này nhiều lần.',
       },
       {
-        q: 'Số liệu AQI hiển thị trên trang GreenLesson là dữ liệu gì?',
-        options: ['Quan trắc thật theo thời gian thực từ trạm quốc gia', 'Dữ liệu minh hoạ mô phỏng trong db.json phục vụ bản nguyên mẫu', 'Số liệu dự báo thời tiết', 'Kết quả tự tính từ lượng mưa'],
+        q: 'Bản tin Top 5 US AQI trên trang chủ GreenLesson dùng dữ liệu gì?',
+        options: ['Quan trắc thật theo thời gian thực từ trạm quốc gia', 'Dữ liệu mô hình CAMS qua Open-Meteo', 'Số liệu dự báo thời tiết', 'Kết quả tự tính từ lượng mưa'],
         answer: 1,
-        why: 'Bản prototype dùng dữ liệu mẫu để trình bày luồng nghiệp vụ nên trang luôn ghi rõ "minh hoạ".',
+        why: 'Bản tin trang chủ xếp hạng các đô thị theo US AQI từ mô hình CAMS. Bảng cảm biến của sinh viên dùng dữ liệu mẫu.',
       },
     ],
     2: [
@@ -526,7 +521,8 @@
 
   function showBand(key) {
     const band = BANDS[key];
-    if (!band) return;
+    const level = window.GreenLessonAPI.AQI_LEVELS.find((item) => item.key === key);
+    if (!band || !level) return;
     document.querySelectorAll('.band-seg').forEach((seg) => {
       seg.setAttribute('aria-pressed', seg.dataset.band === key ? 'true' : 'false');
     });
@@ -534,7 +530,7 @@
     if (!detail) return;
     detail.textContent = '';
     detail.classList.add('is-filled');
-    detail.append(element('p', 'band-detail-title', band.label + ' · ' + band.range));
+    detail.append(element('p', 'band-detail-title', level.label + ' · ' + window.GreenLessonAPI.rangeLabel(level)));
     detail.append(element('p', null, band.impact));
     const actions = element('ul', 'band-actions');
     actions.append(element('li', null, 'Việc nên làm: ' + band.action));
@@ -545,13 +541,19 @@
   function initBand() {
     const rail = document.querySelector('.band-rail');
     if (!rail) return;
+    window.GreenLessonAPI.AQI_LEVELS.forEach((level) => {
+      const button = element('button', 'band-seg seg-' + level.key);
+      button.type = 'button';
+      button.dataset.band = level.key;
+      button.append(element('span', null, level.label), element('small', null, window.GreenLessonAPI.rangeLabel(level)));
+      rail.append(button);
+    });
     rail.addEventListener('click', (event) => {
       const seg = event.target.closest('.band-seg');
       if (seg) showBand(seg.dataset.band);
     });
     showBand('tb');
 
-    if (!window.GreenLessonAPI || typeof window.GreenLessonAPI.getNews !== 'function') return;
     window.GreenLessonAPI.getNews()
       .then((items) => {
         if (!Array.isArray(items) || !items.length) return;
@@ -560,7 +562,7 @@
         if (marker) {
           marker.hidden = false;
           marker.textContent =
-            'Bản ghi demo mới nhất: ' + worst.sensor + ' đạt AQI ' + worst.aqi + ' → mức ' + worst.level.label + '.';
+            'Bản tin US AQI: ' + worst.sensor + ' đạt AQI ' + worst.aqi + ' → mức ' + worst.level.label + '.';
         }
         showBand(worst.level.key);
       })

@@ -211,18 +211,24 @@ const GreenLessonExercisePage = (() => {
     if (scenarioBox) ui.loading(scenarioBox, 2, 'row');
     try {
       const data = await Promise.all([
-        api.getExercise(exerciseId),
-        api.getSubmissions(user.id),
+        api.getExercises({ status: 'Đã xuất bản' }),
+        api.getSubmissions({ userId: user.id }),
         api.getExercises({ includeClosed: true }),
         api.getDraft(user.id, exerciseId).catch(() => null),
       ]);
-      const exercise = data[0];
+      const exercises = data[0];
+      allExercises = data[2];
+      const exercise = exercises.find((row) => row.id === exerciseId) || null;
+      if (!exercise) throw new Error('Bài tập chưa xuất bản hoặc đã đóng.');
+      exercise.steps = window.GreenLessonApiCompat.shapeSteps(exercise.id, exercise.steps);
+      exercise.rubric = (exercise.rubric || []).map((item) =>
+        typeof item === 'string' ? item : item.criterion + ' (' + item.points + ' điểm)'
+      );
       const submission = data[1].find((item) => item.exerciseId === exercise.id) || null;
       currentExercise = exercise;
-      allExercises = data[2];
       renderMeta(exercise, submission);
       renderScenario(exercise);
-      renderSwitch(data[2], exercise);
+      renderSwitch(exercises, exercise);
       resetStepperDom();
       stepper = window.GreenLessonStepper.start({
         exercise: exercise,

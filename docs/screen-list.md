@@ -18,7 +18,7 @@ Bốn trang chặng học tách từ `index.html` (mỗi chặng một trang ri�
 
 | # | Tệp | Giao diện | CRUD | Chức năng chính | Tương tác JS | Trạng thái phải phủ | Người |
 |---|---|---|---|---|---|---|---|
-| 1a | `pages/visitor-track-air-quality.html` | Chặng 1 · Ô nhiễm không khí | R | Lý thuyết AQI/PM2.5 + dải 5 mức, kiểm tra 15 câu | Bước 1/Bước 2 (ẩn lý thuyết khi làm bài), dải AQI bấm được, quiz xáo đáp án, lưu LocalStorage | Chưa làm, Đã làm (Đạt/Cần làm lại) | SV3 |
+| 1a | `pages/visitor-track-air-quality.html` | Chặng 1 · Ô nhiễm không khí | R | Lý thuyết AQI/PM2.5 + dải 6 mức, kiểm tra 15 câu | Bước 1/Bước 2 (ẩn lý thuyết khi làm bài), dải AQI bấm được, quiz xáo đáp án, lưu LocalStorage | Chưa làm, Đã làm (Đạt/Cần làm lại) | SV3 |
 | 1b | `pages/visitor-track-water.html` | Chặng 2 · Nước và sinh thái | R | COD, DO, phú dưỡng, chuỗi thức ăn + kiểm tra 15 câu | Thanh trượt COD → DO, bước kiểm tra riêng | Chưa làm, Đã làm | SV3 |
 | 1c | `pages/visitor-track-climate.html` | Chặng 3 · Biến đổi khí hậu | R | Hiệu ứng nhà kính, khí nhà kính, nước biển dâng + kiểm tra 15 câu | Sơ đồ khí nhà kính, khối số liệu, bước kiểm tra riêng | Chưa làm, Đã làm | SV3 |
 | 1d | `pages/visitor-track-recycle.html` | Chặng 4 · Tái chế và giải pháp | R | 3R/5R, vòng đời vật liệu, thời gian phân hủy + kiểm tra 15 câu | Ba thùng phân loại, dải thời gian phân hủy, bước kiểm tra riêng | Chưa làm, Đã làm | SV3 |
@@ -87,7 +87,7 @@ Màn 1e là điểm nhấn tương tác mở từ mục "Trò chơi" trên menu 
 
 | Tính năng | Màn hình | Ghi chú triển khai |
 |---|---|---|
-| Lộ trình 4 chặng, mỗi chặng một trang riêng: lý thuyết tương tác + 15 câu kiểm tra | `pages/visitor-track-air-quality.html` · `visitor-track-water.html` · `visitor-track-climate.html` · `visitor-track-recycle.html` | Module `js/modules/tracks.js` — cùng một module chạy trên trang chủ (thẻ + chip tiến độ) và trên trang chặng (nút Bước 1/Bước 2, dải AQI 5 mức, thanh trượt COD→DO, quiz 60 câu có lời giải); làm bài ở bước riêng nên lý thuyết bị ẩn, đáp án xáo trộn, tiến độ lưu LocalStorage, trang chủ hiển thị lại kết quả |
+| Lộ trình 4 chặng, mỗi chặng một trang riêng: lý thuyết tương tác + 15 câu kiểm tra | `pages/visitor-track-air-quality.html` · `visitor-track-water.html` · `visitor-track-climate.html` · `visitor-track-recycle.html` | Module `js/modules/tracks.js` — cùng một module chạy trên trang chủ (thẻ + chip tiến độ) và trên trang chặng (nút Bước 1/Bước 2, dải AQI 6 mức, thanh trượt COD→DO, quiz 60 câu có lời giải); làm bài ở bước riêng nên lý thuyết bị ẩn, đáp án xáo trộn, tiến độ lưu LocalStorage, trang chủ hiển thị lại kết quả |
 | Biểu đồ xu hướng Canvas + dải ngưỡng | `pages/student-sensor-dashboard.html` | Module `js/modules/chart.js`, hỗ trợ devicePixelRatio, tooltip |
 | Mô phỏng phân loại tái chế từng bước | `pages/student-recycle-sim.html` | Kéo thả + click, chấm điểm, giải thích quy tắc |
 | Trò chơi phân loại rác 4 thùng có điểm, thời gian, bảng xếp hạng | `pages/visitor-recycle-game.html` · khối `#tro-choi` ở `index.html` | Module `js/recycle-game.js`: kéo–thả HTML5 + bấm chọn + Tab/Enter, 30 món rác kèm lý do, điểm chuỗi, trừ điểm và trừ giây khi sai, đồng hồ 60 giây có tạm dừng, bảng xếp hạng top 10 trong LocalStorage |
@@ -112,7 +112,7 @@ Màn 1e là điểm nhấn tương tác mở từ mục "Trò chơi" trên menu 
 
 Đã có mã chạy được: `index.html` (kèm chatbot Trợ lý Xanh), `pages/login.html`, `pages/register.html`, 4 trang chặng học `pages/visitor-track-*.html` và màn trò chơi `pages/visitor-recycle-game.html` (màn bổ trợ, xem mục 1A).
 
-Về thiết kế: bộ nguồn SVG có **41 tệp**, trong đó **40 frame** đã nhập vào Figma (`design/wireframes/`, thêm 2 khung trạng thái ngày 05/12: `06b` cho giảng viên/quản trị nhập số liệu và `17b` cho bước 2 đăng nhập, cùng `00-prototype-flow` là sơ đồ luồng prototype, để tham khảo chứ không nhập thành frame). Tình trạng cập nhật 14/12/2026: **đã nhập đủ 40 frame, chia 6 page** — `01 · Sitemap` (1), `02 · Desktop nghiệp vụ` (17, gồm cả `06b`), `03 · Desktop bổ trợ` (5), `04 · Di động` (6), `05 · Trợ lý Xanh` (2), `06 · Desktop dùng chung` (9, vì màn 17 tách hai bước `17-login` và `17b-login-dang-nhap`). Bảng đối chiếu từng frame xem `design/figma-link.txt`. Nhờ đó cả 24 màn bắt buộc đều có wireframe riêng, không chỉ nằm trong sitemap; chi tiết xem `design/figma-link.txt`.
+Về thiết kế: bộ nguồn SVG có **41 frame** (`design/wireframes/`, thêm 2 khung trạng thái ngày 05/12: `06b` cho giảng viên/quản trị nhập số liệu và `17b` cho bước 2 đăng nhập, cùng `00-prototype-flow` là sơ đồ luồng prototype). Đã nhập 30 frame vào file Figma hôm 02/12, chia 5 page — `01 · Sitemap` (1), `02 · Desktop nghiệp vụ` (16 màn 01–16), `03 · Desktop bổ trợ` (4 trang chặng + trò chơi), `04 · Di động` (6 frame 375px), `05 · Trợ lý Xanh` (2 frame chatbot). Tám frame màn dùng chung 17–24 (`17-login` … `24-404`) thêm hôm 04/12, **còn chờ nhập vào page `06 · Desktop dùng chung`**; màn 06 và 17 vẽ lại ngày 05/12 nên cần thay frame cũ, còn `06b`/`17b` là tệp mới cần thêm vào. Nhờ đó cả 24 màn bắt buộc đều có wireframe riêng, không chỉ nằm trong sitemap; chi tiết xem `design/figma-link.txt`.
 
 Còn lại 21 màn (Khách 2, Sinh viên 5, Giảng viên 5, Admin 3, dùng chung 6) — thuộc Mốc 2 (hạn 20/12/2026). Riêng đăng nhập hiện chuyển về trang chủ; điều hướng theo vai trò hoàn thiện khi có dashboard các vai trò.
 

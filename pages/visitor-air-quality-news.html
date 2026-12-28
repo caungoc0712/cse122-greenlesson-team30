@@ -44,7 +44,7 @@
             <div class="section-head">
               <div>
                 <h2 class="section-title">Bảng ngưỡng AQI</h2>
-                <p class="section-sub">Năm mức theo thang 0–500, dùng chung cho toàn hệ thống.</p>
+                <p class="section-sub">Sáu mức AQI từ 0 đến 500 theo Quyết định 1459/QĐ-TCMT.</p>
               </div>
             </div>
             <div class="threshold-grid" id="aqi-table" aria-live="polite" aria-busy="true"></div>
@@ -80,11 +80,6 @@
 
             <div class="filter-bar" id="level-filter" role="group" aria-label="Lọc bản tin theo mức AQI">
               <button class="chip" type="button" data-level="all" aria-pressed="true">Tất cả mức</button>
-              <button class="chip" type="button" data-level="tot" aria-pressed="false">Tốt</button>
-              <button class="chip" type="button" data-level="tb" aria-pressed="false">Trung bình</button>
-              <button class="chip" type="button" data-level="kem" aria-pressed="false">Kém</button>
-              <button class="chip" type="button" data-level="xau" aria-pressed="false">Xấu</button>
-              <button class="chip" type="button" data-level="nguyhai" aria-pressed="false">Nguy hại</button>
             </div>
 
             <div class="state state-loading" data-page-state="loading" aria-live="polite" hidden>
@@ -93,7 +88,7 @@
             </div>
             <div class="state state-empty" data-page-state="empty" aria-live="polite" hidden>
               <p class="state-title">Không có bản tin khớp bộ lọc</p>
-              <p class="state-text">Khu vực, khoảng thời gian và mức AQI bạn chọn chưa intersect với điểm đo nào. Bấm "Xóa bộ lọc" để xem toàn bộ.</p>
+              <p class="state-text">Bấm “Xóa bộ lọc” để xem tất cả điểm đo hiện có.</p>
             </div>
             <div class="state state-error" data-page-state="error" role="alert" aria-live="assertive" hidden>
               <p class="state-title">Không đọc được dữ liệu cảm biến</p>
@@ -102,7 +97,7 @@
             </div>
             <div class="state state-success" data-page-state="success" aria-live="polite" hidden>
               <p class="state-title">Đã hiển thị bản tin mới nhất</p>
-              <p class="state-text">Danh sách dưới đây gồm các điểm đo vừa tải, sắp từ bản tin cũ nhất tới bản tin mới nhất.</p>
+              <p class="state-text">Danh sách bên dưới hiển thị điểm đo mới nhất trước.</p>
             </div>
             <div id="news-list" class="news-grid" data-state-host aria-live="polite" aria-busy="true"></div>
             <div class="list-more" id="news-more"></div>

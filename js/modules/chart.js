@@ -15,7 +15,7 @@ const GreenLessonChart = (() => {
     let rect = { width: 0, height: 0 };
 
     function setPoints(next) {
-      points = (next || []).filter((p) => Number.isFinite(Number(p.aqi)));
+      points = (next || []).filter((p) => Number.isFinite(p.aqi));
       active = points.length ? points.length - 1 : -1;
       if (tooltip) tooltip.hidden = !points.length;
       draw();

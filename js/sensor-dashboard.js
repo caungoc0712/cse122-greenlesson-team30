@@ -119,7 +119,7 @@ const GreenLessonSensorDashboard = (() => {
   }
 
   async function fetchReadings() {
-    readings = await api.getReadings({ order: 'asc' });
+    readings = await api.getStationReadings({ order: 'asc' });
   }
 
   function renderLegend() {
@@ -146,13 +146,14 @@ const GreenLessonSensorDashboard = (() => {
       const vals = rows.map((row) => row[key]).filter((value) => Number.isFinite(value));
       return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
     };
-    const warnings = rows.filter((row) => row.aqi >= aqi.WARN_FROM).length;
-    const peak = rows.reduce((best, row) => (row.aqi > best.aqi ? row : best), rows[0]);
+    const measured = rows.filter((row) => Number.isFinite(row.aqi));
+    const warnings = measured.filter((row) => row.aqi >= aqi.WARN_FROM).length;
+    const peak = measured.reduce((best, row) => (!best || row.aqi > best.aqi ? row : best), null);
     kpiBox.append(
-      kpiCard(String(latest.aqi), 'AQI gần nhất', aqi.formatTime(latest.time) + ' · ' + latest.level.label, 'level-' + latest.level.key),
+      kpiCard(latest.aqi === null ? '—' : String(latest.aqi), 'AQI gần nhất', aqi.formatTime(latest.time) + ' · ' + latest.level.label, 'level-' + latest.level.key),
       kpiCard(avg('pm25') === null ? '—' : avg('pm25') + ' µg/m³', 'PM2.5 trung bình', rows.length + ' điểm đo trong bộ lọc'),
       kpiCard(avg('cod') === null ? '—' : avg('cod') + ' mg/L', 'COD trung bình', 'Ngưỡng tham khảo 30 mg/L'),
-      kpiCard(String(warnings), 'Điểm đo vượt ngưỡng 101', 'Đỉnh ' + peak.aqi + ' lúc ' + aqi.formatTime(peak.time), warnings ? 'warn' : 'ok'),
+      kpiCard(peak ? String(warnings) : '—', 'Điểm đo có AQI từ ' + aqi.WARN_FROM, peak ? 'Đỉnh ' + peak.aqi + ' lúc ' + aqi.formatTime(peak.time) : 'Chưa có số liệu AQI', warnings ? 'warn' : 'ok'),
     );
   }
 
@@ -199,7 +200,7 @@ const GreenLessonSensorDashboard = (() => {
         tr.append(
           ui.el('td', null, aqi.formatTime(row.time)),
           ui.el('td', null, row.sensor),
-          ui.el('td', 'num', String(row.aqi)),
+          ui.el('td', 'num', row.aqi === null ? '—' : String(row.aqi)),
           ui.el('td', 'num', row.pm25 === null ? '—' : row.pm25 + ' µg/m³'),
           ui.el('td', 'num', row.cod === null ? '—' : row.cod + ' mg/L'),
         );
@@ -227,15 +228,24 @@ const GreenLessonSensorDashboard = (() => {
 
   function render() {
     const rows = filtered();
+    const station = stations.find((item) => item.id === (stationSelect ? stationSelect.value : ''));
     if (window.GLPageState) {
-      if (!readings.length || !rows.length) window.GLPageState.show('empty');
-      else window.GLPageState.clear();
+      if (!rows.length) {
+        const message = document.querySelector('[data-page-state="empty"] .state-text');
+        if (message) {
+          message.textContent = station && !station.count
+            ? 'Trạm ' + station.name + ' chưa có số liệu. Chọn trạm khác để xem biểu đồ.'
+            : 'Chọn “Toàn bộ” để xem các điểm đo ngoài khoảng thời gian đã lọc.';
+        }
+        window.GLPageState.show('empty');
+      } else {
+        window.GLPageState.clear();
+      }
     }
     renderKpi(rows);
     renderChart(rows);
     renderTable(rows);
     syncQuickChips();
-    const station = stations.find((item) => item.id === (stationSelect ? stationSelect.value : ''));
     const note = document.getElementById('station-note');
     if (note) {
       note.textContent = station
@@ -294,7 +304,7 @@ const GreenLessonSensorDashboard = (() => {
   }
 
   function applyQuick(range) {
-    const end = new Date(Math.max(reference(), Date.now()));
+    const end = new Date(reference());
     if (toInput) toInput.value = range === 'all' ? '' : isoDay(end);
     if (fromInput) {
       if (range === 'all') fromInput.value = '';
@@ -313,7 +323,7 @@ const GreenLessonSensorDashboard = (() => {
     if (formTitle) formTitle.textContent = 'Sửa số liệu ' + row.sensor + ' · ' + aqi.formatTime(row.time);
     if (stationField) stationField.value = row.sensorId;
     if (timeField) timeField.value = toLocalInput(row.time);
-    if (aqiField) aqiField.value = String(row.aqi);
+    if (aqiField) aqiField.value = row.aqi === null ? '' : String(row.aqi);
     if (pmField) pmField.value = row.pm25 === null ? '' : String(row.pm25);
     if (codField) codField.value = row.cod === null ? '' : String(row.cod);
     if (submitBtn) submitBtn.textContent = 'Lưu thay đổi';
@@ -369,7 +379,7 @@ const GreenLessonSensorDashboard = (() => {
         await api.updateReading(editing, { aqi: Number(payload.aqi), pm25: Number(payload.pm25 || 0), cod: Number(payload.cod || 0), time: new Date(payload.time).toISOString() });
         ui.message(formMessage, 'success', 'Đã cập nhật điểm đo lúc ' + aqi.formatTime(payload.time) + '.');
       } else {
-        saved = await api.createReading(payload);
+        saved = await api.createStationReading(payload);
         ui.message(formMessage, 'success', 'Đã thêm số liệu AQI ' + saved.aqi + ' cho ' + saved.sensor + ' lúc ' + aqi.formatTime(saved.time) + '.');
       }
       const keepStation = stationSelect ? stationSelect.value : 'all';
@@ -688,7 +698,7 @@ const GreenLessonSensorDashboard = (() => {
       applyDefaults();
       render();
       await loadRequests();
-      if (readings.length && window.GLPageState) window.GLPageState.flash('success');
+      if (filtered().length && window.GLPageState) window.GLPageState.flash('success');
       if (chartBox) ui.busy(chartBox, false);
     } catch (error) {
       if (window.GLPageState) window.GLPageState.show('error');
@@ -701,7 +711,7 @@ const GreenLessonSensorDashboard = (() => {
   }
 
   function applyDefaults() {
-    const end = new Date(Math.max(reference(), Date.now()));
+    const end = new Date(reference());
     if (toInput && !toInput.value) toInput.value = isoDay(end);
     if (fromInput && !fromInput.value) fromInput.value = isoDay(new Date(end.getTime() - 72 * 3600 * 1000));
     activeQuick = '72h';
@@ -758,11 +768,14 @@ const GreenLessonSensorDashboard = (() => {
     ? new URLSearchParams(window.location.search).get('state') : '';
 
 
+  var stateTimer;
   function showState(kind) {
+    clearTimeout(stateTimer);
+    const state = DEMO_PIN || kind;
     stateBoxes.forEach(function (box) {
-      box.hidden = box.getAttribute('data-page-state') !== (DEMO_PIN || kind);
+      box.hidden = box.getAttribute('data-page-state') !== state;
     });
-    if (stateHost) stateHost.hidden = Boolean(kind);
+    if (stateHost) stateHost.hidden = Boolean(state) && state !== 'success';
   }
 
   window.GLPageState = {
@@ -770,7 +783,7 @@ const GreenLessonSensorDashboard = (() => {
     clear: function () { showState(''); },
     flash: function (kind) {
       showState(kind);
-      setTimeout(showState.bind(null, ''), 2500);
+      stateTimer = setTimeout(showState.bind(null, ''), 2500);
     },
   };
 

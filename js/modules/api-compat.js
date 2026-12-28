@@ -1,14 +1,11 @@
-// Cầu nối tạm cho 7 màn SV1 trên nhánh demo.
-// Lý do: js/api.js của nhánh demo (bản có Open-Meteo + chatbot) chỉ export
-// { getAirQuality, getNews, getTips, classifyAqi, login, register }, trong khi các màn
-// SV1 (student-dashboard / sensor / lesson / exercise / sim, visitor news / guide) gọi
-// getStations, getReadings, createReading, updateReading, validateReading, getAreas,
-// getLessons, getLesson, getExercises, getExercise, getSubmissions, submitExercise,
-// getSimSetup, resetLocalData — những hàm chỉ tồn tại ở js/api.js nhánh
-// origin/feature/sv1-student-screens. Vì không được sửa js/api.js nên module này bổ sung
-// phần còn thiếu vào window.GreenLessonAPI (không ghi đè hàm đã có), đọc/ghi qua GLStore
-// (assets/data/db.json -> LocalStorage). Khi API SV1 được merge thật thì xoá file này.
-// Mốc 3 bổ sung thêm nghiệp vụ ghi của sinh viên: saveDraft/getDrafts/deleteDraft,
+// Cầu nối dữ liệu cho các màn sinh viên và bản tin trạm: đọc/ghi qua GLStore
+// (assets/data/db.json -> LocalStorage), còn kho dữ liệu thô của js/api.js giữ riêng.
+// js/api.js chỉ export { getAirQuality, getNews, getTips, AQI_LEVELS, classifyAqi, rangeLabel,
+// login, register }, nên module này bổ sung các hàm còn thiếu vào window.GreenLessonAPI
+// (không ghi đè hàm đã có): getStations, getReadings, createReading, updateReading,
+// validateReading, getAreas, getPublishedLessons, getExercises, getExercise, getSubmissions,
+// getSubmission, submitExercise, validateSubmission, getSimSetup, resetLocalData.
+// Mốc 3 bổ sung nghiệp vụ ghi của sinh viên: saveDraft/getDrafts/deleteDraft,
 // saveSimResult/getSimResults, saveLessonProgress/getLessonProgress, createReadingRequest +
 // approve/reject/update/delete, saveStudyGoal/getStudyGoal và các hàm validate* tương ứng.
 const GreenLessonApiCompat = (() => {
@@ -16,41 +13,11 @@ const GreenLessonApiCompat = (() => {
   const store = window.GLStore;
 
   if (!store) {
-    api.getStations = api.getReadings = function () {
+    api.getStations = api.getStationReadings = function () {
       return Promise.reject(new Error('Thiếu js/store.js để chạy dữ liệu demo.'));
     };
     window.GreenLessonAPI = api;
     return null;
-  }
-
-  const LEVELS = [
-    [50, 'Tốt', 'tot'],
-    [100, 'Trung bình', 'tb'],
-    [150, 'Không tốt cho nhóm nhạy cảm', 'kem'],
-    [200, 'Không tốt', 'xau'],
-    [300, 'Rất không tốt', 'ratxau'],
-    [Infinity, 'Nguy hại', 'nguyhai'],
-  ];
-
-  // Bảng màu/tên rút gọn khớp css/style.css (.badge-tot/.badge-kem/...) dùng cho bản tin SV1.
-  const BANDS = [
-    { max: 50, label: 'Tốt', key: 'tot' },
-    { max: 100, label: 'Trung bình', key: 'tb' },
-    { max: 150, label: 'Kém', key: 'kem' },
-    { max: 200, label: 'Xấu', key: 'xau' },
-    { max: 500, label: 'Nguy hại', key: 'nguyhai' },
-  ];
-
-  function classify(value) {
-    const n = Number(value);
-    if (!Number.isFinite(n)) return { label: 'Không xác định', key: 'tb' };
-    return LEVELS.filter((row) => n <= row[0]).map((row) => ({ label: row[1], key: row[2] }))[0]
-      || { label: 'Nguy hại', key: 'nguyhai' };
-  }
-
-  function bandOf(value) {
-    const n = Number(value) || 0;
-    return BANDS.filter((band) => n <= band.max)[0] || BANDS[BANDS.length - 1];
   }
 
   function num(value) {
@@ -85,10 +52,43 @@ const GreenLessonApiCompat = (() => {
     s3: { area: 'Ven biển', zone: 'Ven biển', params: ['AQI', 'PM2.5'] },
     s4: { area: 'Nội thành', zone: 'Nội thành', params: ['AQI', 'PM2.5', 'COD'] },
     s5: { area: 'Nông thôn', zone: 'Nông thôn', params: ['AQI', 'COD'] },
+    s7: { area: 'Nội thành', zone: 'Nội thành' },
   };
 
   // Bài tập trong db.json chưa có hạn nộp nên tạm tính theo mốc demo để màn 4/7 hiển thị danh sách sắp hạn.
   const FALLBACK_DUE = ['2026-12-12T23:59:00+07:00', '2026-12-20T23:59:00+07:00'];
+
+  // js/api.js là nguồn duy nhất của sáu mức AQI (AQI_LEVELS + classifyAqi). Ở môi trường chưa nạp
+  // js/api.js — ví dụ Node chạy tests/ — cầu nối vẫn phải xếp mức được, nên giữ bảng nội bộ
+  // cùng ngưỡng và cùng câu chữ; có api.classifyAqi thì luôn ưu tiên dùng hàm của js/api.js.
+  const AQI_BANDS = [
+    { key: 'tot', label: 'Tốt', min: 0, max: 50, color: '#16a34a', tip: 'Không khí sạch, an toàn cho mọi hoạt động ngoài trời.' },
+    { key: 'tb', label: 'Trung bình', min: 51, max: 100, color: '#eab308', tip: 'Chất lượng không khí chấp nhận được, người nhạy cảm nên theo dõi khi hoạt động kéo dài.' },
+    { key: 'kem', label: 'Kém', min: 101, max: 150, color: '#f97316', tip: 'Nhóm nhạy cảm nên rút ngắn thời gian hoạt động ngoài trời.' },
+    { key: 'xau', label: 'Xấu', min: 151, max: 200, color: '#dc2626', tip: 'Mọi người nên hạn chế hoạt động gắng sức ngoài trời.' },
+    { key: 'ratxau', label: 'Rất xấu', min: 201, max: 300, color: '#7c3aed', tip: 'Hạn chế ra ngoài, nhóm nhạy cảm nên ở trong nhà.' },
+    { key: 'nguyhai', label: 'Nguy hại', min: 301, max: 500, color: '#7f1d1d', tip: 'Tránh hoạt động ngoài trời, đóng cửa và dùng máy lọc khí.' },
+  ].map(function (band) {
+    return { ...band, tip: 'AQI ' + band.min + '–' + band.max + ': ' + band.tip };
+  });
+
+  // Nạp lúc khởi tạo: mọi trang đều xếp js/api.js trước js/modules/api-compat.js.
+  const externalClassify = typeof api.classifyAqi === 'function' ? api.classifyAqi : null;
+
+  function classifyAqi(value) {
+    if (externalClassify) return externalClassify(value);
+    const n = typeof value === 'string' ? Number(value.trim() || NaN) : Number(value);
+    if (!Number.isFinite(n) || n < 0) {
+      return { key: 'unknown', label: 'Không xác định', tip: 'Chưa có đủ số liệu để xếp mức chất lượng không khí.' };
+    }
+    const rounded = Math.round(n);
+    return AQI_BANDS.filter(function (band) { return rounded <= band.max; })[0] || AQI_BANDS[AQI_BANDS.length - 1];
+  }
+
+  function readingAqi(value) {
+    const level = classifyAqi(value);
+    return { aqi: level.key === 'unknown' ? null : Math.round(value), level };
+  }
 
   async function getStations() {
     const s = await db();
@@ -96,7 +96,10 @@ const GreenLessonApiCompat = (() => {
     return s.list('sensors').map(function (sensor) {
       const meta = SENSOR_META[sensor.id] || {};
       const mine = readings.filter(function (r) { return r.sensorId === sensor.id; });
-      const latest = mine.length ? mine[mine.length - 1] : null;
+      const latest = mine.reduce(function (best, row) {
+        if (!best || new Date(row.time || row.recordedAt) > new Date(best.time || best.recordedAt)) return row;
+        return best;
+      }, null);
       return {
         id: sensor.id,
         name: sensor.name,
@@ -105,7 +108,7 @@ const GreenLessonApiCompat = (() => {
         params: sensor.params || meta.params || ['AQI', 'PM2.5'],
         status: sensor.status || 'Hoạt động',
         count: mine.length,
-        latest: latest ? { aqi: latest.aqi, time: latest.time || latest.recordedAt } : null,
+        latest: latest ? { ...readingAqi(latest.aqi), time: latest.time || latest.recordedAt } : null,
       };
     });
   }
@@ -121,20 +124,19 @@ const GreenLessonApiCompat = (() => {
     const stations = await getStations();
     const byId = {};
     stations.forEach(function (item) { byId[item.id] = item; });
-    const rows = s.list('readings').map(function (row) {
+    const rows = s.list('readings').filter(function (row) {
+      return !opts.sensorId || row.sensorId === opts.sensorId;
+    }).map(function (row) {
       const station = byId[row.sensorId] || { name: 'Trạm ẩn', area: '—', location: 'Việt Nam' };
-      const level = bandOf(row.aqi);
       return {
-        id: row.id,
-        sensorId: row.sensorId,
+        ...row,
         sensor: station.name,
         location: station.location,
         area: station.area,
         time: row.time || row.recordedAt,
-        aqi: num(row.aqi) === null ? 0 : Math.round(num(row.aqi)),
+        ...readingAqi(row.aqi),
         pm25: num(row.pm25),
         cod: num(row.cod),
-        level: level,
         source: row.source || 'demo',
       };
     });
@@ -653,13 +655,15 @@ const GreenLessonApiCompat = (() => {
   /* ---------- bài giảng (màn 4, 5) ---------- */
 
   function shapeLesson(lesson) {
-    const body = lesson.body || [];
+    const body = lesson.body || toList(lesson.content);
     const outline = lesson.outline || [];
     const sections = body.map(function (text, i) {
+      const hasAqiTable = lesson.id === 'l1' && i === 1;
       return {
-        id: (lesson.id || 'l') + '-' + (i + 1),
+        id: lesson.id + '-' + (i + 1),
+        hasAqiTable,
         heading: outline[i] || ('Mục ' + (i + 1)),
-        body: text,
+        body: hasAqiTable ? 'Đối chiếu chỉ số với các khoảng dưới đây để đọc mức chất lượng không khí.' : text,
         list: [],
       };
     });
@@ -669,7 +673,7 @@ const GreenLessonApiCompat = (() => {
       topic: lesson.topic,
       minutes: lesson.minutes,
       status: lesson.status,
-      summary: body[0] ? String(body[0]).slice(0, 150) + '…' : '',
+      summary: lesson.summary || (body[0] ? String(body[0]).slice(0, 150) + '…' : ''),
       authorId: lesson.authorId || 'teacher-02',
       updatedAt: lesson.updatedAt || lesson.publishedAt || '2026-12-01T08:00:00+07:00',
       sections: sections,
@@ -685,22 +689,14 @@ const GreenLessonApiCompat = (() => {
     };
   }
 
-  // js/api.js của SV1 quy ước: danh sách bài trả sections = số mục, chi tiết trả sections = mảng nội dung.
-  async function getLessons() {
+  // Lấy trạng thái xuất bản từ danh sách CRUD, bổ sung nội dung tương tác nếu có.
+  async function getPublishedLessons() {
     const s = await db();
-    return s.list('lessonsFull')
-      .filter(function (l) { return l.status !== 'Nháp'; })
-      .map(shapeLesson)
-      .map(function (lesson) { return Object.assign({}, lesson, { sections: lesson.sections.length }); });
-  }
-
-  async function getLesson(id) {
-    const s = await db();
-    const row = s.list('lessonsFull').filter(function (l) { return l.id === id; })[0];
-    if (row) return shapeLesson(row);
-    const first = s.list('lessonsFull').filter(function (l) { return l.status !== 'Nháp'; })[0];
-    if (first) return shapeLesson(first);
-    throw new Error('Không tìm thấy bài giảng này.');
+    return s.list('lessons')
+      .filter(function (lesson) { return lesson.status === 'Đã xuất bản'; })
+      .map(function (lesson) {
+        return shapeLesson({ ...s.find('lessonsFull', lesson.id), ...lesson });
+      });
   }
 
   /* ---------- bài tập + bản nộp (màn 4, 7) ---------- */
@@ -711,7 +707,7 @@ const GreenLessonApiCompat = (() => {
       return {
         id: step.id || step.key || (exerciseId + '-s' + (i + 1)),
         title: step.title || step.label || ('Bước ' + (i + 1)),
-        prompt: step.prompt || step.detail || '',
+        prompt: typeof step === 'string' ? step : step.prompt || step.detail || '',
         hint: step.hint || '',
         minChars: step.minChars || 20,
       };
@@ -733,12 +729,13 @@ const GreenLessonApiCompat = (() => {
         dueAt: row.dueAt || row.due || FALLBACK_DUE[index % FALLBACK_DUE.length],
         status: row.status || 'Đang mở',
         rubric: toList(row.rubric || extra.rubric || []),
-        steps: shapeSteps(row.id, extra.steps || row.steps || []),
+        steps: shapeSteps(row.id, row.steps || extra.steps || []),
         // js/modules/stepper.js đọc exercise.solutionSteps cho phần lời giải từng bước.
-        solution: toList(extra.solution || row.solution || []),
-        solutionSteps: toList(extra.solution || row.solution || []),
+        solution: toList(row.solutionSteps || extra.solution || row.solution || []),
+        solutionSteps: toList(row.solutionSteps || extra.solution || row.solution || []),
       };
     });
+    if (opts.status) return rows.filter(function (row) { return row.status === opts.status; });
     return opts.includeClosed ? rows : rows.filter(function (row) { return row.status !== 'Đã đóng'; });
   }
 
@@ -750,7 +747,8 @@ const GreenLessonApiCompat = (() => {
     throw new Error('Chưa có bài tập nào đang mở.');
   }
 
-  async function getSubmissions(userId) {
+  async function getSubmissions(options) {
+    const userId = options && typeof options === 'object' ? options.userId : options;
     const s = await db();
     return s.list('submissions').filter(function (row) { return !userId || row.userId === userId; });
   }
@@ -859,15 +857,13 @@ const GreenLessonApiCompat = (() => {
   }
 
   const SHIM = {
-    AQI_LEVELS: LEVELS,
     getAreas: getAreas,
     getStations: getStations,
-    getReadings: getReadings,
     validateReading: validateReading,
-    createReading: createReading,
+    getStationReadings: getReadings,
+    createStationReading: createReading,
     updateReading: updateReading,
-    getLessons: getLessons,
-    getLesson: getLesson,
+    getPublishedLessons,
     getExercises: getExercises,
     getExercise: getExercise,
     getSubmissions: getSubmissions,
@@ -876,7 +872,8 @@ const GreenLessonApiCompat = (() => {
     submitExercise: submitExercise,
     getSimSetup: getSimSetup,
     resetLocalData: resetLocalData,
-    classifyAqi: api.classifyAqi || classify,
+    // Chỉ lấp chỗ trống: nếu js/api.js chưa nạp thì vẫn xếp được sáu mức AQI.
+    classifyAqi: classifyAqi,
     // Nghiệp vụ ghi mới cho 5 màn sinh viên (Mốc 3).
     validateAnswer: validateAnswer,
     validateDraft: validateDraft,
@@ -907,7 +904,7 @@ const GreenLessonApiCompat = (() => {
   });
 
   window.GreenLessonAPI = api;
-  return { applied: Object.keys(SHIM) };
+  return { applied: Object.keys(SHIM), shapeSteps };
 })();
 
 window.GreenLessonApiCompat = GreenLessonApiCompat;

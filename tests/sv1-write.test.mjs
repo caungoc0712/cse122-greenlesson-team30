@@ -151,14 +151,14 @@ await throws('Tiến độ chỉ ghi cho chính mình', () => api.saveLessonProg
 /* ---------- 4. màn 6 · điểm đo sinh viên gửi, giảng viên duyệt ---------- */
 console.log('\n[4] createReadingRequest / update / delete / approve (màn 6)');
 const requestTime = iso(-30);
-const readingsBefore = (await api.getReadings({})).length;
+const readingsBefore = (await api.getStationReadings({})).length;
 const request = await api.createReadingRequest({
   userId: 'u3', sensorId: 's3', time: requestTime, aqi: 88, pm25: 21, cod: null,
   note: 'Trạm ven biển thiếu dữ liệu buổi tối, em đo tay tại khách sạn.',
 });
 ok('Gửi điểm đo tạo bản ghi chờ duyệt', request.status === 'Chờ duyệt' && request.userId === 'u3', request);
 ok('Bản ghi lưu tên trạm để bảng hiển thị', typeof request.station === 'string' && request.station.length > 0, request.station);
-ok('Sinh viên chưa tự đẩy vào bảng số liệu', (await api.getReadings({})).length === readingsBefore);
+ok('Sinh viên chưa tự đẩy vào bảng số liệu', (await api.getStationReadings({})).length === readingsBefore);
 ok('Có thông báo cho giảng viên', GLStore.notifications().some((n) => n.title.indexOf('chờ duyệt') >= 0));
 await throws('Gửi trùng trạm + thời gian bị chặn', () => api.createReadingRequest({ userId: 'u3', sensorId: 's3', time: iso(-29.5), aqi: 90, note: 'Một lý do đủ dài cho điểm đo.' }), 'chờ duyệt');
 await throws('Thời gian ở tương lai bị chặn', () => api.createReadingRequest({ userId: 'u3', sensorId: 's3', time: iso(5), aqi: 90, note: 'Lý do đủ dài cho điểm đo này.' }), 'tương lai');
@@ -174,7 +174,7 @@ await throws('Sinh viên không tự duyệt được', () => api.approveReading
 state.session = TEACHER;
 const reading = await api.approveReadingRequest(request.id, 'u2');
 ok('Giảng viên duyệt thì điểm đo vào bảng readings', Boolean(reading) && reading.aqi === 92, reading && { id: reading.id, aqi: reading.aqi });
-ok('Bảng số liệu tăng đúng một điểm đo', (await api.getReadings({})).length === readingsBefore + 1);
+ok('Bảng số liệu tăng đúng một điểm đo', (await api.getStationReadings({})).length === readingsBefore + 1);
 const afterApprove = (await api.getReadingRequests('u3'))[0];
 ok('Bản gửi chuyển sang Đã duyệt và liên kết tới reading', afterApprove.status === 'Đã duyệt' && afterApprove.readingId === reading.id, afterApprove);
 ok('Duyệt xong có thông báo cho sinh viên', GLStore.notifications().some((n) => n.title.indexOf('Điểm đo đã duyệt') === 0));

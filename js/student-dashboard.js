@@ -111,12 +111,17 @@ const GreenLessonDashboard = (() => {
 
   function renderBanner(stations) {
     ui.clear(bannerBox);
-    const risky = stations
-      .filter((station) => station.latest && station.latest.aqi >= aqi.WARN_FROM)
+    const measured = stations.filter((station) => station.latest && Number.isFinite(station.latest.aqi));
+    if (!measured.length) {
+      bannerBox.appendChild(ui.el('p', 'banner', 'Chưa có số liệu AQI để đánh giá chất lượng không khí.'));
+      return;
+    }
+    const risky = measured
+      .filter((station) => station.latest.aqi >= aqi.WARN_FROM)
       .sort((a, b) => b.latest.aqi - a.latest.aqi);
     if (!risky.length) {
       const ok = ui.el('p', 'banner banner-ok');
-      ok.textContent = 'Chưa trạm nào vượt ngưỡng cảnh báo 101 AQI trong dữ liệu mới nhất.';
+      ok.textContent = 'Các trạm có số liệu mới nhất đều ghi nhận AQI dưới ' + aqi.WARN_FROM + '.';
       bannerBox.appendChild(ok);
       return;
     }
@@ -124,7 +129,7 @@ const GreenLessonDashboard = (() => {
     const level = aqi.classify(worst.latest.aqi);
     const box = ui.el('div', 'banner banner-' + level.key);
     const head = ui.el('p', 'banner-title');
-    head.textContent = '⚠ AQI ' + worst.latest.aqi + ' vượt ngưỡng an toàn — ' + worst.name;
+    head.textContent = '⚠ AQI ' + worst.latest.aqi + ' · ' + level.label + ' — ' + worst.name;
     const text = ui.el('p', 'banner-text');
     text.textContent = level.tip + ' (cập nhật ' + aqi.formatTime(worst.latest.time) + ')' +
       (risky.length > 1 ? ' · ' + (risky.length - 1) + ' trạm khác cũng đang vượt ngưỡng.' : '');
@@ -207,7 +212,7 @@ const GreenLessonDashboard = (() => {
     lessons.forEach((lesson) => {
       const card = ui.el('article', 'lesson-card');
       card.append(ui.el('h3', 'lesson-card-title', lesson.title));
-      card.append(ui.el('p', 'lesson-card-meta', lesson.topic + (lesson.minutes ? ' · ' + lesson.minutes + ' phút' : '') + ' · ' + lesson.sections + ' mục'));
+      card.append(ui.el('p', 'lesson-card-meta', lesson.topic + (lesson.minutes ? ' · ' + lesson.minutes + ' phút' : '') + ' · ' + lesson.sections.length + ' mục'));
       card.append(ui.el('p', 'lesson-card-summary', lesson.summary));
       const foot = ui.el('p', 'lesson-card-foot');
       const link = ui.el('a', 'btn btn-ghost btn-sm', 'Đọc bài giảng');
@@ -394,9 +399,9 @@ const GreenLessonDashboard = (() => {
     try {
       const data = await Promise.all([
         api.getStations(),
-        api.getExercises({ includeClosed: true }),
-        api.getSubmissions(user.id),
-        api.getLessons(),
+        api.getExercises({ status: 'Đã xuất bản' }),
+        api.getSubmissions({ userId: user.id }),
+        api.getPublishedLessons(),
         api.getStudyGoal(user.id).catch(() => null),
       ]);
       goal = data[4];
