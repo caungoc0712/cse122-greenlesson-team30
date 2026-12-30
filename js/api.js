@@ -591,7 +591,7 @@
     return user;
   }
 
-  return { getAirQuality, getNews, getTips, AQI_LEVELS, classifyAqi, rangeLabel, login, register };
+  return { getAirQuality, getNews, getTips, AQI_LEVELS, classifyAqi, rangeLabel, login, register, allUsers };
 })();
 
 window.GreenLessonAPI = GreenLessonAPI;
