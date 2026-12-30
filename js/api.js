@@ -545,9 +545,21 @@
   async function allUsers() {
     const users = await collection('users');
     const extra = readLocalUsers();
-    if (!extra.length) return users;
-    const emails = new Set(users.map((item) => String(item.email).toLowerCase()));
-    return users.concat(extra.filter((item) => !emails.has(String(item.email).toLowerCase())));
+    let remote = [];
+    try {
+      const res = await fetch('https://6b328b2200e8d9460310d893.mockapi.io/api/v1/users');
+      if (res.ok) remote = await res.json();
+    } catch (error) {
+      remote = [];
+    }
+    const merged = (Array.isArray(remote) ? remote : []).concat(users, extra);
+    const seen = new Set();
+    return merged.filter((item) => {
+      const key = String((item && item.email) || '').toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }
 
   async function login(email, password) {
