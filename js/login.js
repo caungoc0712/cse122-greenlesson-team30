@@ -161,7 +161,7 @@ const GreenLessonLogin = (() => {
       setError(email, emailError, 'Nhập email đăng nhập.');
       valid = false;
     } else if (!EMAIL_RE.test(emailValue)) {
-      setError(email, emailError, 'Email chưa đúng định dạng, ví dụ ten@e.tlu.edu.vn.');
+      setError(email, emailError, 'Email chưa đúng định dạng, ví dụ ten@gmail.com.');
       valid = false;
     }
 
