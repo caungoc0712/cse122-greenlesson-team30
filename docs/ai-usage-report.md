@@ -14,6 +14,7 @@
 | SV2 | OpenAI Codex | Hỗ trợ lập trình luồng phản hồi Trợ lý Xanh, viết kiểm thử và đối chiếu số liệu báo cáo trên trình duyệt. |
 | SV3 – Phạm Hải Đăng | Qoder (trợ lý lập trình AI) | Dựng khung design system CSS, form đăng nhập/đăng ký kèm kiểm tra hợp lệ, sitemap + bộ wireframe SVG; thử nghiệm widget trợ lý quy tắc (đã gỡ khi nhóm chọn chatbot của SV2) |
 | SV3 – Phạm Hải Đăng | Qoder (trợ lý lập trình AI) | Trò chơi phân loại rác: `pages/visitor-recycle-game.html` + `js/recycle-game.js` (kéo–thả 4 thùng, tính điểm, đồng hồ, bảng xếp hạng LocalStorage) và hai khung wireframe tương ứng |
+| SV3 – Phạm Hải Đăng | Antigravity (Google Deepmind AI) | Nối MockAPI.io vào `js/store.js` và `js/api.js` cho tài khoản thật, thêm link Quên mật khẩu trên `login.html`, cập nhật `README.md`, chuẩn bị kịch bản quay video Mốc 4 và rà soát đồng bộ GitHub |
 
 ## 2. Prompt chính
 
