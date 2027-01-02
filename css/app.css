@@ -829,6 +829,11 @@
   color: var(--ink);
 }
 
+[data-theme="dark"] .site-header {
+  background: #1C4533;
+  border-bottom-color: var(--border);
+}
+
 [data-theme="dark"] input,
 [data-theme="dark"] select,
 [data-theme="dark"] textarea {
