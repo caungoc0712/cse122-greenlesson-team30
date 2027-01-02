@@ -1046,7 +1046,7 @@
 }
 
 .notif.is-unread .notif-dot {
-  background: var(--green-600);
+  background: #ef4444;
 }
 
 .notif-main {
