@@ -830,8 +830,8 @@
 }
 
 [data-theme="dark"] .site-header {
-  background: #1C4533;
-  border-bottom-color: var(--border);
+  background: #1C4533 !important;
+  border-bottom-color: var(--border) !important;
 }
 
 [data-theme="dark"] input,
