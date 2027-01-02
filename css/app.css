@@ -812,20 +812,29 @@
 /* ---------- bản dark + cỡ chữ ---------- */
 
 [data-theme="dark"] {
-  --white: #10201a;
-  --ink: #e7f4ea;
-  --muted: #a4bdae;
-  --border: #24402f;
-  --green-50: #14271f;
-  --green-100: #1a3527;
-  --green-200: #2c6144;
+  --white: #15221c;
+  --ink: #ecf7f0;
+  --muted: #9eb8a8;
+  --border: #2a4638;
+  --green-50: #1a2d24;
+  --green-100: #213a2e;
+  --green-200: #2e5943;
   --green-800: #86efac;
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
-  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 [data-theme="dark"] body {
-  background: #0b1712;
+  background: #0b1310;
+  color: var(--ink);
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: #0f1b16;
+  color: var(--ink);
+  border-color: var(--border);
 }
 
 [data-theme="dark"] .menu-panel::before,
