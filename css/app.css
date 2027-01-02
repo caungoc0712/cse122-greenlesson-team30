@@ -812,28 +812,28 @@
 /* ---------- bản dark + cỡ chữ ---------- */
 
 [data-theme="dark"] {
-  --white: #15221c;
-  --ink: #ecf7f0;
-  --muted: #9eb8a8;
-  --border: #2a4638;
-  --green-50: #1a2d24;
-  --green-100: #213a2e;
-  --green-200: #2e5943;
+  --white: #1C4533;
+  --ink: #F4F6F0;
+  --muted: #c2d4c8;
+  --border: #2e634b;
+  --green-50: #163829;
+  --green-100: #1f4d39;
+  --green-200: #357056;
   --green-800: #86efac;
   --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
   --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 [data-theme="dark"] body {
-  background: #0b1310;
+  background: #0D2C1E;
   color: var(--ink);
 }
 
 [data-theme="dark"] input,
 [data-theme="dark"] select,
 [data-theme="dark"] textarea {
-  background: #0f1b16;
-  color: var(--ink);
+  background: #0D2C1E;
+  color: #F4F6F0;
   border-color: var(--border);
 }
 
