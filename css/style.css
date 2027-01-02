@@ -233,7 +233,7 @@ a:hover {
 }
 
 .btn-primary {
-  background: var(--green-900);
+  background: var(--green-600);
   color: var(--white);
 }
 
